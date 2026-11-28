@@ -154,6 +154,40 @@ importers:
         specifier: ^4.10.2
         version: 4.10.3
 
+  platform/cli:
+    dependencies:
+      '@onestrand/business':
+        specifier: workspace:*
+        version: link:../business
+      '@onestrand/client':
+        specifier: workspace:*
+        version: link:../client
+      '@onestrand/contract':
+        specifier: workspace:*
+        version: link:../contract
+      '@onestrand/core':
+        specifier: workspace:*
+        version: link:../core
+      '@onestrand/manifest':
+        specifier: workspace:*
+        version: link:../manifest
+      '@onestrand/storage':
+        specifier: workspace:*
+        version: link:../storage
+    devDependencies:
+      '@onestrand/access':
+        specifier: workspace:*
+        version: link:../access
+      '@onestrand/features':
+        specifier: workspace:*
+        version: link:../features
+      '@onestrand/testing':
+        specifier: workspace:*
+        version: link:../testing
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
   platform/client:
     dependencies:
       '@onestrand/contract':
