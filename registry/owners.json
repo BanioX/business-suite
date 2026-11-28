@@ -167,7 +167,7 @@
     },
     "F-01": {
       "role": "facts",
-      "write": ["docs/fakten/**", "docs/auftraege/f-01-fakten-zahlungsverkehr.md"]
+      "write": ["docs/fakten/**"]
     }
   },
   "orderRules": [
