@@ -116,12 +116,6 @@ describe('Erfassen and the settings', () => {
       ]),
     );
   });
-
-  it('gives the pages of stage 3b a named route with an empty state', async () => {
-    const world = await makeWorld();
-    world.show('owner', '/einstellungen/team');
-    await screen.findByText('Diese Seite ist noch leer');
-  });
 });
 
 describe('routes of an industry', () => {

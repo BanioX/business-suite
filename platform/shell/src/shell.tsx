@@ -1,6 +1,6 @@
 import { useMemo, type ComponentType, type ReactNode } from 'react';
 import { Link, RouterProvider, type DataRouter } from 'react-router';
-import type { AccessContext, Profile } from '@onestrand/access';
+import type { AccessContext, Profile, RightRegistry } from '@onestrand/access';
 import type { Clock, IdGenerator } from '@onestrand/contract';
 import type { CurrencyCode, Id } from '@onestrand/core';
 import type { FeatureRegistry } from '@onestrand/features';
@@ -9,6 +9,7 @@ import { SCHEME_ATTRIBUTE, ToastProvider, UiProvider, type KitLinkProps } from '
 import type { DeviceStore } from '@onestrand/web-data';
 import type { Device } from '@onestrand/web-device';
 import { DeviceProvider } from '@onestrand/web-device/web';
+import type { DataTools } from './data-tools';
 import { AppDataProvider, useAppData, type AppData } from './app-data';
 import { ShellConfigProvider } from './config';
 import type { IndustryWeb } from './industry-web';
@@ -47,6 +48,12 @@ export interface EditionShellProps {
   readonly roleOf?: ((profile: Profile) => Role) | undefined;
   /** The name of the app for the title of the tab: «Heute – Name». Without it the title is the page's. */
   readonly appName?: string | undefined;
+  /** The version of the edition for the page «Über». */
+  readonly appVersion?: string | undefined;
+  /** What the page «Daten» needs: storage, backup kit, envelope, tables. */
+  readonly data?: DataTools | undefined;
+  /** The sensitive rights of the edition: the page «Team» offers them to give. */
+  readonly rights?: RightRegistry | undefined;
   /** A router made by `createShellRouter`; the shell makes the browser's own when left out. */
   readonly router?: DataRouter | undefined;
   readonly fallback?: ReactNode;
@@ -70,7 +77,7 @@ function Providers({ device, children }: { device: Device; children: ReactNode }
  * edition's), after `EditionStart` opened the data.
  */
 export function EditionShell(props: EditionShellProps) {
-  const { industries, router, device, texts, roleOf, appName } = props;
+  const { industries, router, device, texts, roleOf, appName, appVersion } = props;
   const made = useMemo(() => router ?? createShellRouter(industries), [router, industries]);
   return (
     <ShellConfigProvider
@@ -79,6 +86,7 @@ export function EditionShell(props: EditionShellProps) {
         ...(texts === undefined ? {} : { texts }),
         ...(roleOf === undefined ? {} : { roleOf }),
         ...(appName === undefined ? {} : { appName }),
+        ...(appVersion === undefined ? {} : { appVersion }),
       }}
     >
       <AppDataProvider
@@ -91,6 +99,8 @@ export function EditionShell(props: EditionShellProps) {
         features={props.features}
         catalogue={props.catalogue}
         device={props.deviceStore}
+        data={props.data}
+        rights={props.rights}
         loadAccess={props.loadAccess}
         fallback={props.fallback}
       >

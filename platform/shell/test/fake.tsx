@@ -12,11 +12,18 @@ import {
 } from '@onestrand/contract';
 import { DEFAULT_CURRENCY, nameSchema, syncFields, type Id } from '@onestrand/core';
 import { composeEdition, defineEdition, defineIndustry, startEdition } from '@onestrand/manifest';
-import { alive, createMemoryStorage, defineTable, type AnyTableRegistry } from '@onestrand/storage';
+import {
+  alive,
+  createBackupCipher,
+  createMemoryStorage,
+  defineTable,
+  type AnyTableRegistry,
+} from '@onestrand/storage';
 import { fixedClock, sequentialIds, testHasher } from '@onestrand/testing';
 import { createMemoryDeviceStore, type DeviceStore } from '@onestrand/web-data';
-import { createBrowserDevice } from '@onestrand/web-device';
+import { createBrowserDevice, type Device } from '@onestrand/web-device';
 import { render } from '@testing-library/react';
+import { vi } from 'vitest';
 import { z } from 'zod';
 import {
   AppDataProvider,
@@ -25,6 +32,7 @@ import {
   defineIndustryWeb,
   useAppData,
   useCommand,
+  type DataTools,
   type IndustryWeb,
 } from '../src';
 
@@ -88,7 +96,10 @@ export const fakeIndustry = defineIndustry({
   },
   catalog: {
     groups: [{ id: 'fake.notes' }],
-    features: [{ id: 'fake.notes', group: 'fake.notes' }],
+    features: [
+      { id: 'fake.notes', group: 'fake.notes' },
+      { id: 'fake.extras', group: 'fake.notes', requires: ['fake.notes'] },
+    ],
   },
   events: ['fake_note.added'],
 });
@@ -227,7 +238,7 @@ export interface World {
   readonly managerId: Id;
   readonly storage: ReturnType<typeof createMemoryStorage<AnyTableRegistry, Business>>;
   /** Renders the app for the owner or for a staff member with `operate` in `fake.notes`. */
-  show: (who: Who, path?: string) => ReturnType<typeof render>;
+  show: (who: Who, path?: string, device?: Device) => ReturnType<typeof render>;
   /** Renders a component that uses the hooks, inside the data of the open business. */
   within: (
     who: Who,
@@ -236,6 +247,10 @@ export interface World {
   ) => ReturnType<typeof render>;
   readonly store: DeviceStore;
   readonly composed: ReturnType<typeof composeEdition>;
+  /** What the page «Daten» gets: the storage, the backup kit of the edition, an envelope. */
+  readonly data: DataTools;
+  /** Called where the app would reload itself (after a restore or a delete). */
+  readonly reload: ReturnType<typeof vi.fn>;
 }
 
 export async function makeWorld(): Promise<World> {
@@ -290,6 +305,16 @@ export async function makeWorld(): Promise<World> {
   })) as { person: { id: Id } };
   const managerId = manager.person.id;
   const store = createMemoryDeviceStore('sample:');
+  const reload = vi.fn();
+  const data: DataTools = {
+    storage,
+    backups: owner.backups,
+    cipher: createBackupCipher({ crypto: globalThis.crypto, format: 'sample-encrypted' }),
+    tables: composed.tables,
+    clock,
+    fileName: 'sicherung',
+    reload,
+  };
   const actorOf = (who: Who): Id =>
     who === 'owner'
       ? ownerId
@@ -322,6 +347,8 @@ export async function makeWorld(): Promise<World> {
         features={composed.features}
         catalogue={composed.catalogue}
         device={store}
+        data={data}
+        rights={composed.rights}
         loadAccess={loadAccess}
       >
         {ui}
@@ -329,7 +356,7 @@ export async function makeWorld(): Promise<World> {
     );
   };
 
-  const show: World['show'] = (who, path = '/') => {
+  const show: World['show'] = (who, path = '/', deviceOverride) => {
     const { actor, running, loadAccess } = providerFor(who);
     const router = createShellRouter([web], { memory: [path] });
     return render(
@@ -343,7 +370,9 @@ export async function makeWorld(): Promise<World> {
         features={composed.features}
         catalogue={composed.catalogue}
         deviceStore={store}
-        device={createBrowserDevice()}
+        data={data}
+        rights={composed.rights}
+        device={deviceOverride ?? createBrowserDevice()}
         loadAccess={loadAccess}
         industries={[web]}
         appName="Beispiel"
@@ -363,6 +392,8 @@ export async function makeWorld(): Promise<World> {
     within,
     store,
     composed,
+    data,
+    reload,
   };
 }
 

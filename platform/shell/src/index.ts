@@ -29,7 +29,8 @@ export { useNavigation, PlaceBar, type BarItem, type Navigation } from './naviga
 export { Frame } from './frame';
 export { createShellRoutes, createShellRouter } from './routes';
 export { NotFoundPage, RouteError } from './errors';
-export { SETTINGS_PAGES, SETTINGS_PATH } from './pages';
+export { SETTINGS_PAGES, SETTINGS_PATH, type SettingsPageId } from './pages';
+export type { DataTools } from './data-tools';
 export {
   EditionShell,
   SCHEME_NAME,

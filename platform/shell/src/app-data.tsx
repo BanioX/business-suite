@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { AccessContext } from '@onestrand/access';
+import type { AccessContext, RightRegistry } from '@onestrand/access';
 import type { Clock, IdGenerator } from '@onestrand/contract';
 import type { CurrencyCode, Id, LocalDate } from '@onestrand/core';
 import type { MessageTree } from '@onestrand/i18n';
@@ -16,6 +16,7 @@ import { Button } from '@onestrand/ui';
 import type { DeviceStore } from '@onestrand/web-data';
 import { RefreshCw } from 'lucide-react';
 import { useShellTexts } from './config';
+import type { DataTools } from './data-tools';
 
 /**
  * What every page of the app may ask: who acts, in which business, on which day, with which
@@ -40,6 +41,10 @@ export interface AppData {
   /** The catalogue of the edition in the language of the person. */
   readonly catalogue: MessageTree;
   readonly device: DeviceStore;
+  /** The storage and the backup kit for the page «Daten»; none where the edition gives none. */
+  readonly data: DataTools | undefined;
+  /** The sensitive rights of the edition, for the page «Team»; none where the edition gives none. */
+  readonly rights: RightRegistry | undefined;
   /** Counts the commands that ran; a query reads again when it changes. */
   readonly revision: number;
   /** Tell the app that data changed: queries read again and the rights are read anew. */
@@ -91,6 +96,8 @@ export interface AppDataProviderProps {
   readonly features: FeatureRegistry;
   readonly catalogue: MessageTree;
   readonly device: DeviceStore;
+  readonly data?: DataTools | undefined;
+  readonly rights?: RightRegistry | undefined;
   /** Reads the profile of the person and the functions that are on; asked at the start and after every command. */
   readonly loadAccess: () => Promise<AccessContext>;
   /** Shown until the rights are read. */
@@ -113,6 +120,8 @@ export function AppDataProvider({
   features,
   catalogue,
   device,
+  data: dataTools,
+  rights,
   loadAccess,
   fallback = null,
   children,
@@ -174,6 +183,8 @@ export function AppDataProvider({
             features,
             catalogue,
             device,
+            data: dataTools,
+            rights,
             revision,
             invalidate,
           },
@@ -188,6 +199,8 @@ export function AppDataProvider({
       features,
       catalogue,
       device,
+      dataTools,
+      rights,
       revision,
       invalidate,
     ],

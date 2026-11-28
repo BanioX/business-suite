@@ -175,17 +175,3 @@ export function SettingsPage() {
     </>
   );
 }
-
-/** A page of the settings that stage 3b fills: an empty state with the way back. */
-export function PendingPage({ page }: { page: SettingsPageId }) {
-  const texts = useShellTexts();
-  return (
-    <>
-      <PageHeader
-        title={texts.settings[page]}
-        back={{ href: SETTINGS_PATH, label: texts.settings.title }}
-      />
-      <EmptyState icon={Inbox} title={texts.pending.title} text={texts.pending.text} />
-    </>
-  );
-}

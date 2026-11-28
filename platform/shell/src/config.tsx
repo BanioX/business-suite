@@ -12,9 +12,17 @@ export interface ShellConfig {
   readonly roleOf: (profile: Profile) => Role;
   /** The name of the app in the title of the tab; empty means the title of the page alone. */
   readonly appName: string;
+  /** The version of the edition, as the page «Über» shows it; empty says nothing. */
+  readonly appVersion: string;
 }
 
-const DEFAULT_CONFIG: ShellConfig = { industries: [], texts: shellMessages, roleOf, appName: '' };
+const DEFAULT_CONFIG: ShellConfig = {
+  industries: [],
+  texts: shellMessages,
+  roleOf,
+  appName: '',
+  appVersion: '',
+};
 
 const ConfigContext = createContext<ShellConfig>(DEFAULT_CONFIG);
 

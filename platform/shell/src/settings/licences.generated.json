@@ -1,0 +1,197 @@
+[
+  {
+    "name": "@babel/runtime",
+    "version": "7.29.15",
+    "licence": "MIT"
+  },
+  {
+    "name": "@napi-rs/canvas",
+    "version": "1.2.1",
+    "licence": "MIT"
+  },
+  {
+    "name": "@napi-rs/canvas-linux-x64-gnu",
+    "version": "1.2.1",
+    "licence": "MIT"
+  },
+  {
+    "name": "@remix-run/route-pattern",
+    "version": "0.22.1",
+    "licence": "MIT"
+  },
+  {
+    "name": "@types/pako",
+    "version": "2.0.4",
+    "licence": "MIT"
+  },
+  {
+    "name": "@types/raf",
+    "version": "3.4.3",
+    "licence": "MIT"
+  },
+  {
+    "name": "@types/react",
+    "version": "19.3.1",
+    "licence": "MIT"
+  },
+  {
+    "name": "@types/react-dom",
+    "version": "19.3.0",
+    "licence": "MIT"
+  },
+  {
+    "name": "@types/trusted-types",
+    "version": "2.0.7",
+    "licence": "MIT"
+  },
+  {
+    "name": "base64-arraybuffer",
+    "version": "1.0.2",
+    "licence": "MIT"
+  },
+  {
+    "name": "canvg",
+    "version": "3.0.11",
+    "licence": "MIT"
+  },
+  {
+    "name": "cookie-es",
+    "version": "3.1.1",
+    "licence": "MIT"
+  },
+  {
+    "name": "core-js",
+    "version": "3.51.0",
+    "licence": "MIT"
+  },
+  {
+    "name": "css-line-break",
+    "version": "2.1.0",
+    "licence": "MIT"
+  },
+  {
+    "name": "csstype",
+    "version": "3.2.4",
+    "licence": "MIT"
+  },
+  {
+    "name": "dompurify",
+    "version": "3.5.0",
+    "licence": "(MPL-2.0 OR Apache-2.0)"
+  },
+  {
+    "name": "fast-png",
+    "version": "6.4.0",
+    "licence": "MIT"
+  },
+  {
+    "name": "fflate",
+    "version": "0.8.3",
+    "licence": "MIT"
+  },
+  {
+    "name": "html2canvas",
+    "version": "1.4.1",
+    "licence": "MIT"
+  },
+  {
+    "name": "iobuffer",
+    "version": "5.4.0",
+    "licence": "MIT"
+  },
+  {
+    "name": "jspdf",
+    "version": "4.2.1",
+    "licence": "MIT"
+  },
+  {
+    "name": "jsqr",
+    "version": "1.4.0",
+    "licence": "Apache-2.0"
+  },
+  {
+    "name": "lucide-react",
+    "version": "1.80.0",
+    "licence": "ISC"
+  },
+  {
+    "name": "pako",
+    "version": "2.2.0",
+    "licence": "(MIT AND Zlib)"
+  },
+  {
+    "name": "pdfjs-dist",
+    "version": "6.5.438",
+    "licence": "Apache-2.0"
+  },
+  {
+    "name": "performance-now",
+    "version": "2.1.0",
+    "licence": "MIT"
+  },
+  {
+    "name": "raf",
+    "version": "3.4.1",
+    "licence": "MIT"
+  },
+  {
+    "name": "react",
+    "version": "19.3.1",
+    "licence": "MIT"
+  },
+  {
+    "name": "react-dom",
+    "version": "19.3.1",
+    "licence": "MIT"
+  },
+  {
+    "name": "react-router",
+    "version": "8.5.3",
+    "licence": "MIT"
+  },
+  {
+    "name": "regenerator-runtime",
+    "version": "0.13.11",
+    "licence": "MIT"
+  },
+  {
+    "name": "rgbcolor",
+    "version": "1.0.1",
+    "licence": "MIT"
+  },
+  {
+    "name": "scheduler",
+    "version": "0.28.0",
+    "licence": "MIT"
+  },
+  {
+    "name": "stackblur-canvas",
+    "version": "2.7.0",
+    "licence": "MIT"
+  },
+  {
+    "name": "svg-pathdata",
+    "version": "6.0.3",
+    "licence": "MIT"
+  },
+  {
+    "name": "tailwindcss",
+    "version": "4.3.5",
+    "licence": "MIT"
+  },
+  {
+    "name": "text-segmentation",
+    "version": "1.0.3",
+    "licence": "MIT"
+  },
+  {
+    "name": "utrie",
+    "version": "1.0.2",
+    "licence": "MIT"
+  },
+  {
+    "name": "zod",
+    "version": "4.6.7",
+    "licence": "MIT"
+  }
+]
