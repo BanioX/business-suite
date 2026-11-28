@@ -1,8 +1,8 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { QR_FORMAT, type CodeDetectorPort } from '../src/index';
-import { QrReaderPanel } from '../src/web/index';
+import { QR_SCAN_INTERVAL_MS, QrReaderPanel } from '../src/web/index';
 import { createFakeDevice, fakeCamera, fakeCodes, fakeStream } from './fake-device';
 import { renderWithDevice } from './render';
 
@@ -99,6 +99,29 @@ describe('QrReaderPanel', () => {
     expect(device.log.filter((entry) => entry === 'wakeLock:release')).toHaveLength(2);
   });
 
+  it('stops the camera and the loop when the page is hidden', async () => {
+    const stream = fakeStream();
+    const camera = fakeCamera(() => Promise.resolve(stream));
+    const codes = codesFrom(1_000);
+    const device = createFakeDevice({ camera, codes });
+    renderWithDevice(<QrReaderPanel onCode={vi.fn()} />, device);
+    await userEvent.click(screen.getByRole('button', { name: 'Kamera öffnen' }));
+    await screen.findByRole('button', { name: 'Kamera schliessen' });
+    await waitFor(() => {
+      expect(codes.reads).toBeGreaterThan(0);
+    });
+    act(() => {
+      device.setVisible(false);
+    });
+    expect(stream.track.stopped).toBe(true);
+    expect(screen.getByRole('button', { name: 'Kamera öffnen' })).toBeTruthy();
+    expect(device.log).toContain('wakeLock:release');
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const reads = codes.reads;
+    await new Promise((resolve) => setTimeout(resolve, QR_SCAN_INTERVAL_MS * 2));
+    expect(codes.reads).toBe(reads);
+  });
+
   it('reads a code from a photo, and says when the photo holds none', async () => {
     const onCode = vi.fn();
     const device = createFakeDevice({
@@ -134,6 +157,17 @@ describe('QrReaderPanel', () => {
       `  ${CODE} `,
     );
     await userEvent.click(screen.getByRole('button', { name: 'Übernehmen' }));
+    expect(onCode).toHaveBeenCalledWith(CODE);
+  });
+
+  it('takes the typed code on Enter, and nothing for an empty field', async () => {
+    const onCode = vi.fn();
+    renderWithDevice(<QrReaderPanel onCode={onCode} />);
+    const field = screen.getByRole('textbox', { name: 'Code eintippen' });
+    await userEvent.type(field, '{Enter}');
+    expect(onCode).not.toHaveBeenCalled();
+    await userEvent.type(field, `${CODE}{Enter}`);
+    expect(onCode).toHaveBeenCalledTimes(1);
     expect(onCode).toHaveBeenCalledWith(CODE);
   });
 

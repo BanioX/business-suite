@@ -157,31 +157,34 @@ function isMetadata(marker: number): boolean {
   return (marker > APP0 && marker <= APP15) || marker === COMMENT;
 }
 
-/**
- * The JPEG without its metadata: every application segment after APP0 (Exif with the place and
- * the time a photo was taken, XMP, ICC, maker notes) and every comment, up to the start of the
- * picture data, which stays as it is. Bytes that are no JPEG, or a JPEG that ends early, come
- * back unchanged: they are not ours to repair, and the caller wrote them itself.
- */
-export function stripJpegMetadata(bytes: Uint8Array): Uint8Array {
+/** The walk through the segments of a JPEG: the result, and whether it reached the picture data. */
+function walkJpeg(bytes: Uint8Array): { bytes: Uint8Array; walked: boolean } {
+  const unwalked = { bytes, walked: false };
   if (bytes.length < 4 || bytes[0] !== MARKER || bytes[1] !== START_OF_IMAGE) {
-    return bytes;
+    return unwalked;
   }
   const kept: Uint8Array[] = [bytes.subarray(0, 2)];
   let at = 2;
   let removed = false;
+  let reached = false;
   while (at + 4 <= bytes.length) {
+    // Any number of 0xFF fill bytes may stand before a marker.
+    if (bytes[at] === MARKER && bytes[at + 1] === MARKER) {
+      at += 1;
+      continue;
+    }
     if (bytes[at] !== MARKER) {
-      return bytes;
+      return unwalked;
     }
     const marker = bytes[at + 1] ?? 0;
     if (marker === START_OF_SCAN) {
+      reached = true;
       break;
     }
     const length = ((bytes[at + 2] ?? 0) << 8) | (bytes[at + 3] ?? 0);
     const end = at + 2 + length;
     if (length < 2 || end > bytes.length) {
-      return bytes;
+      return unwalked;
     }
     if (isMetadata(marker)) {
       removed = true;
@@ -190,8 +193,11 @@ export function stripJpegMetadata(bytes: Uint8Array): Uint8Array {
     }
     at = end;
   }
+  if (!reached) {
+    return unwalked;
+  }
   if (!removed) {
-    return bytes;
+    return { bytes, walked: true };
   }
   kept.push(bytes.subarray(at));
   const result = new Uint8Array(kept.reduce((sum, part) => sum + part.length, 0));
@@ -200,10 +206,29 @@ export function stripJpegMetadata(bytes: Uint8Array): Uint8Array {
     result.set(part, offset);
     offset += part.length;
   }
-  return result;
+  return { bytes: result, walked: true };
 }
 
-/** True if the JPEG carries a segment `stripJpegMetadata` would remove. */
+/**
+ * The JPEG without its metadata: every application segment after APP0 (Exif with the place and
+ * the time a photo was taken, XMP, ICC, maker notes) and every comment, up to the start of the
+ * picture data, which stays as it is. Bytes that are no JPEG, or a JPEG that ends early, come
+ * back unchanged: they are not ours to repair, and the caller wrote them itself. Use
+ * `hasJpegMetadata` to learn that such bytes were not cleaned.
+ */
+export function stripJpegMetadata(bytes: Uint8Array): Uint8Array {
+  return walkJpeg(bytes).bytes;
+}
+
+/**
+ * True if the JPEG carries a segment `stripJpegMetadata` would remove, and also true for a JPEG it
+ * cannot walk to the picture data (cut short, broken): such a file is never reported clean.
+ * False for bytes that are no JPEG at all, and for a JPEG that was walked and holds none.
+ */
 export function hasJpegMetadata(bytes: Uint8Array): boolean {
-  return stripJpegMetadata(bytes) !== bytes;
+  const walk = walkJpeg(bytes);
+  if (!walk.walked) {
+    return bytes.length >= 2 && bytes[0] === MARKER && bytes[1] === START_OF_IMAGE;
+  }
+  return walk.bytes !== bytes;
 }

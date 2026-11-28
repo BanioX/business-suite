@@ -69,6 +69,35 @@ describe('stripJpegMetadata', () => {
   });
 });
 
+describe('stripJpegMetadata on awkward files', () => {
+  it('skips 0xFF fill bytes before a marker and still removes the Exif', () => {
+    const plain = jpeg([
+      [EXIF, PLACE],
+      [QUANT, [9, 9]],
+    ]);
+    // Two fill bytes in front of the Exif marker and one in front of the quantisation table.
+    const exifAt = 2;
+    const filled = new Uint8Array([
+      ...plain.subarray(0, exifAt),
+      0xff,
+      0xff,
+      ...plain.subarray(exifAt),
+    ]);
+    expect(hasJpegMetadata(filled)).toBe(true);
+    const clean = stripJpegMetadata(filled);
+    expect(hasJpegMetadata(clean)).toBe(false);
+    expect([...clean]).toEqual([...jpeg([[QUANT, [9, 9]]])]);
+  });
+
+  it('never calls a JPEG clean that it could not walk, such as one cut inside the Exif', () => {
+    const cut = jpeg([[EXIF, PLACE]]).subarray(0, 10);
+    expect(stripJpegMetadata(cut)).toBe(cut);
+    expect(hasJpegMetadata(cut)).toBe(true);
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0]);
+    expect(hasJpegMetadata(png)).toBe(false);
+  });
+});
+
 describe('the size of a photo', () => {
   it('keeps the proportions and never makes a picture larger', () => {
     expect(fitWithin(4000, 3000, 1600)).toEqual([1600, 1200]);

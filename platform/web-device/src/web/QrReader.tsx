@@ -172,6 +172,19 @@ export function QrReaderPanel({ onCode, typedLabel, typedHint }: QrReaderProps) 
 
   const live = state !== 'idle';
 
+  // A hidden page keeps no camera: the stream and the loop stop, and the reader is idle again.
+  useEffect(() => {
+    if (!live) {
+      return;
+    }
+    return device.screen.onVisibilityChange((visible) => {
+      if (!visible) {
+        stop();
+        setState('idle');
+      }
+    });
+  }, [device, live, stop]);
+
   return (
     <div className="space-y-3">
       <div className={live ? 'relative overflow-hidden rounded-2xl bg-surface-muted' : 'hidden'}>
@@ -235,13 +248,23 @@ export function QrReaderPanel({ onCode, typedLabel, typedHint }: QrReaderProps) 
 
       {/* No <form> here: the reader may sit inside a form, and forms must not nest. */}
       <div className="space-y-2">
-        <TextField
-          label={typedLabel ?? texts.qr.typed}
-          hint={typedHint ?? texts.qr.typedHint}
-          value={typed}
-          onChange={setTyped}
-          autoComplete="off"
-        />
+        {/* Enter in the field takes the code: the key bubbles up from the input. */}
+        <div
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
+              event.preventDefault();
+              submitTyped();
+            }
+          }}
+        >
+          <TextField
+            label={typedLabel ?? texts.qr.typed}
+            hint={typedHint ?? texts.qr.typedHint}
+            value={typed}
+            onChange={setTyped}
+            autoComplete="off"
+          />
+        </div>
         <Button variant="secondary" onClick={submitTyped}>
           {texts.qr.use}
         </Button>

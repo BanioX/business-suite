@@ -135,6 +135,22 @@ describe('ShareButton', () => {
     expect(await screen.findByText(/bei deinen Downloads/)).toBeTruthy();
   });
 
+  it('does not call a preview «gesichert» in the installed iPhone app', async () => {
+    const device = createFakeDevice({
+      userAgent: IPHONE_AGENT,
+      standalone: true,
+      share: undefined,
+    });
+    renderWithDevice(<ShareButton file={file()} />, device);
+    await act(async () => {
+      screen.getByRole('button', { name: 'Teilen' }).click();
+      await settle();
+    });
+    expect(await screen.findByText(/noch nicht gesichert/)).toBeTruthy();
+    expect(screen.getByText(/Teilen › In Dateien sichern/)).toBeTruthy();
+    expect(screen.queryByText(/Die Datei ist gesichert/)).toBeNull();
+  });
+
   it('says so when the file could not leave the app', async () => {
     const device = createFakeDevice({ share: undefined, download: () => false });
     renderWithDevice(<ShareButton file={file()} />, device);

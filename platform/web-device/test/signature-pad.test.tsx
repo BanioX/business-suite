@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { IsoDateTime } from '@onestrand/core';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SignatureRecord } from '../src/index';
@@ -82,6 +82,35 @@ describe('SignaturePad', () => {
       },
     });
     expect(record.method === 'drawn' && /^[0-9a-f]{64}$/.test(record.image.checksum)).toBe(true);
+  });
+
+  it('draws again when the pad changes size, and the PNG still holds every stroke', async () => {
+    const onSign = vi.fn();
+    const device = createFakeDevice();
+    renderWithDevice(
+      <SignaturePad documentChecksum={DOCUMENT} now={() => AT} onSign={onSign} signer="Kundin" />,
+      device,
+    );
+    const canvas = screen.getByRole<HTMLCanvasElement>('img');
+    expect(canvas.width).toBe(300);
+    fireEvent.pointerDown(canvas, { button: 0, pointerId: 1, clientX: 290, clientY: 40 });
+    fireEvent.pointerUp(canvas, { pointerId: 1 });
+    // The iPad is turned: the pad gets narrower.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockImplementation(
+      () => ({ left: 10, top: 20, width: 100, height: 160 }) as DOMRect,
+    );
+    act(() => {
+      window.dispatchEvent(new Event('resize'));
+    });
+    expect(canvas.width).toBe(100);
+    fireEvent.pointerDown(canvas, { button: 0, pointerId: 1, clientX: 30, clientY: 40 });
+    fireEvent.pointerUp(canvas, { pointerId: 1 });
+    await userEvent.click(screen.getByRole('button', { name: 'Übernehmen' }));
+    await waitFor(() => {
+      expect(onSign).toHaveBeenCalledTimes(1);
+    });
+    // The first stroke stands at x = 280: the PNG is wider than the narrowed pad (100 * 2).
+    expect(device.canvases[0]?.width).toBeGreaterThanOrEqual(560);
   });
 
   it('asks for the name and for a drawing before it records anything', async () => {

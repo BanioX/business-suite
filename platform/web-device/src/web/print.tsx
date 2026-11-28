@@ -4,7 +4,7 @@ import { Printer, Share, type LucideIcon } from 'lucide-react';
 import { Button, Sheet, useToast, type ButtonSize, type ButtonVariant } from '@onestrand/ui';
 import { useCallback, useEffect, useState } from 'react';
 import { needsPdf, printMode, printPage, type PrintMode } from '../print';
-import { shareOrDownload, type ShareOutcome } from '../share';
+import { fileHandedOver, isInstalledIos, shareOrDownload, type ShareOutcome } from '../share';
 import { useDevice, useDeviceTexts } from './context';
 
 /** The PDF of a page. Every print button has one: no page prints without it. */
@@ -283,7 +283,12 @@ export function ShareButton({
           if (outcome === 'failed') {
             toast({ text: texts.failed, tone: 'bad' });
           } else if (outcome === 'downloaded') {
-            toast({ text: texts.downloaded, tone: 'ok' });
+            // In the installed app on iPhone and iPad a download only opens a preview.
+            if (fileHandedOver(outcome, isInstalledIos(device.environment))) {
+              toast({ text: texts.downloaded, tone: 'ok' });
+            } else {
+              toast({ text: texts.previewOnly, tone: 'neutral' });
+            }
           }
           onOutcome?.(outcome);
         });

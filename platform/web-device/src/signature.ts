@@ -88,13 +88,25 @@ export class SignatureError extends Error {
   }
 }
 
-/** The drawing as a PNG: ink on a transparent ground, `SIGNATURE_SCALE` pixels per pixel of the pad. */
+/**
+ * The drawing as a PNG: ink on a transparent ground, `SIGNATURE_SCALE` pixels per pixel of the
+ * pad. The picture is at least the box of the pad and grows to the bounding box of every point
+ * (with half a line width), so a pad that got narrower between two strokes crops none.
+ */
 export async function signaturePng(device: Device, strokes: SignatureStrokes): Promise<Uint8Array> {
   if (isBlank(strokes)) {
     throw new SignatureError('blank', 'Nothing was drawn');
   }
-  const width = Math.max(1, Math.round(strokes.width * SIGNATURE_SCALE));
-  const height = Math.max(1, Math.round(strokes.height * SIGNATURE_SCALE));
+  let reachX = strokes.width;
+  let reachY = strokes.height;
+  for (const stroke of strokes.strokes) {
+    for (const [x, y] of stroke) {
+      reachX = Math.max(reachX, x + SIGNATURE_LINE / 2);
+      reachY = Math.max(reachY, y + SIGNATURE_LINE / 2);
+    }
+  }
+  const width = Math.max(1, Math.ceil(reachX * SIGNATURE_SCALE));
+  const height = Math.max(1, Math.ceil(reachY * SIGNATURE_SCALE));
   const canvas = device.images.createCanvas(width, height);
   const context = canvas.getContext('2d');
   if (context === null) {

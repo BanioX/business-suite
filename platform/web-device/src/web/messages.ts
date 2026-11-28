@@ -30,6 +30,9 @@ export const deviceMessages = {
     share: 'Teilen',
     failed: 'Die Datei liess sich weder weitergeben noch sichern. Tippe noch einmal auf «Teilen».',
     downloaded: 'Die Datei ist gesichert. Du findest sie bei deinen Downloads.',
+    /** Installed app on an iPhone or iPad: a download only opens a preview, nothing is kept yet. */
+    previewOnly:
+      'Die Datei ist noch nicht gesichert. Tippe in der Vorschau auf «Teilen › In Dateien sichern», damit du sie behältst.',
   },
   photo: {
     take: 'Foto aufnehmen',

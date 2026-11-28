@@ -8,6 +8,7 @@ import {
   isBlank,
   roundPoint,
   SIGNATURE_INK,
+  SIGNATURE_LINE,
   SIGNATURE_SCALE,
   SignatureError,
   signaturePng,
@@ -89,6 +90,25 @@ describe('signaturePng', () => {
     const [canvas] = device.canvases;
     expect([canvas?.width, canvas?.height]).toEqual([300 * SIGNATURE_SCALE, 120 * SIGNATURE_SCALE]);
     expect(canvas?.written).toEqual([['image/png', undefined]]);
+  });
+
+  it('covers every stroke, also those outside a smaller box, and never less than the box', async () => {
+    const device = createFakeDevice();
+    await signaturePng(device, {
+      width: 100,
+      height: 50,
+      strokes: [
+        [
+          [10, 10],
+          [240, 90],
+        ],
+      ],
+    });
+    const [canvas] = device.canvases;
+    expect([canvas?.width, canvas?.height]).toEqual([
+      Math.ceil((240 + SIGNATURE_LINE / 2) * SIGNATURE_SCALE),
+      Math.ceil((90 + SIGNATURE_LINE / 2) * SIGNATURE_SCALE),
+    ]);
   });
 
   it('refuses a blank pad and a device that cannot write PNG', async () => {

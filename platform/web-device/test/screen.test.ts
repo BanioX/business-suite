@@ -112,10 +112,12 @@ describe('showActionCount', () => {
     expect(await showActionCount(refusing, 2)).toBe(false);
   });
 
-  it('takes only whole numbers of at least 0', async () => {
+  it('never throws: a number that is no whole number of at least 0 clears the badge', async () => {
     const device = createFakeDevice();
-    await expect(showActionCount(device, -1)).rejects.toThrow(RangeError);
-    await expect(showActionCount(device, 1.5)).rejects.toThrow(RangeError);
+    for (const count of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 53]) {
+      expect(await showActionCount(device, count)).toBe(true);
+    }
+    expect(device.log).toEqual(Array.from({ length: 5 }, () => 'badge:clear'));
   });
 });
 

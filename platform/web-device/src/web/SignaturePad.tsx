@@ -59,22 +59,33 @@ export function SignaturePad({
   const [busy, setBusy] = useState(false);
   useWakeLock(true);
 
-  // Draws what is recorded, sharp on the screen of the device, in the colour of the text.
+  // Draws what is recorded, sharp on the screen of the device, in the colour of the text. A pad
+  // that changes size (an iPad turned) is measured and drawn again, so no stroke is lost.
   useEffect(() => {
     const element = canvas.current;
     if (element === null) {
       return;
     }
-    const box = element.getBoundingClientRect();
-    const ratio = window.devicePixelRatio || 1;
-    element.width = Math.max(1, Math.round(box.width * ratio));
-    element.height = Math.max(1, Math.round(box.height * ratio));
-    const context = element.getContext('2d');
-    if (context === null) {
-      return;
-    }
-    context.clearRect(0, 0, element.width, element.height);
-    drawSignature(context, strokes, ratio, window.getComputedStyle(element).color);
+    const paint = () => {
+      const box = element.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      element.width = Math.max(1, Math.round(box.width * ratio));
+      element.height = Math.max(1, Math.round(box.height * ratio));
+      const context = element.getContext('2d');
+      if (context === null) {
+        return;
+      }
+      context.clearRect(0, 0, element.width, element.height);
+      drawSignature(context, strokes, ratio, window.getComputedStyle(element).color);
+    };
+    paint();
+    window.addEventListener('resize', paint);
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(paint);
+    observer?.observe(element);
+    return () => {
+      window.removeEventListener('resize', paint);
+      observer?.disconnect();
+    };
   }, [strokes, mode]);
 
   function point(event: PointerEvent<HTMLCanvasElement>): SignaturePoint {

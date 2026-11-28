@@ -114,20 +114,19 @@ export function holdWakeLock(
 
 /**
  * Shows a number on the app icon of an installed app: the count of what needs the person's
- * action (decision S-26: no counter as a lure; never news, never what others did). Nothing at 0.
+ * action (decision S-26: no counter as a lure; never news, never what others did). Nothing at 0,
+ * and nothing for a number that is no whole number of at least 0 (1.5, -1, NaN, Infinity): the
+ * badge is cleared, never a wrong number shown.
  * A quiet no-op where the browser has no Badging API or refuses (iOS without the permission for
  * notifications); never throws. Returns true if the browser took the number.
  */
 export async function showActionCount(device: Device, count: number): Promise<boolean> {
-  if (!Number.isInteger(count) || count < 0) {
-    throw new RangeError('The number on the app icon is a whole number of at least 0');
-  }
   const badge: BadgePort | undefined = device.badge;
   if (badge === undefined) {
     return false;
   }
   try {
-    if (count > 0) {
+    if (Number.isSafeInteger(count) && count > 0) {
       await badge.set(count);
     } else {
       await badge.clear();
