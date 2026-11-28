@@ -1,4 +1,4 @@
-import { CommandError, type ContractFragment } from '@onestrand/contract';
+import { CommandError } from '@onestrand/contract';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { createClient, createInvoker, inProcessTransport, type Client } from '../src';
 import { notesContract, setup } from './fixtures';
@@ -37,10 +37,15 @@ describe('the client of a contract', () => {
   it('cannot call an operation that does not exist: not by type, not at run time', async () => {
     const { client, transport, t } = await build();
     // @ts-expect-error the contract has no `notes.remove`
-    expect(() => client.notes.remove({ noteId: t.ids.next() })).toThrow(TypeError);
+    const remove: unknown = client.notes.remove;
+    expect(remove).toBeUndefined();
     // @ts-expect-error no namespace `customers`
-    expect(client.customers).toBeUndefined();
-    const invoke = createInvoker(notesContract, transport, { businessId: t.businessId, ids: t.ids });
+    const customers: unknown = client.customers;
+    expect(customers).toBeUndefined();
+    const invoke = createInvoker(notesContract, transport, {
+      businessId: t.businessId,
+      ids: t.ids,
+    });
     await expect(invoke('notes.remove', {})).rejects.toMatchObject({
       name: 'CommandError',
       code: 'not_found',
@@ -92,7 +97,9 @@ describe('the client of a contract', () => {
 
   it('needs an id for a command, from the call or from the generator', async () => {
     const { t, useCases } = await setup();
-    const bare = createClient(notesContract, inProcessTransport(useCases), { businessId: t.businessId });
+    const bare = createClient(notesContract, inProcessTransport(useCases), {
+      businessId: t.businessId,
+    });
     await expect(bare.notes.add({ text: 'x' })).rejects.toBeInstanceOf(TypeError);
     const { note } = await bare.notes.add({ text: 'x' }, { commandId: t.cmd() });
     // A query needs none.
@@ -101,10 +108,14 @@ describe('the client of a contract', () => {
 
   it('checks what comes back against the output schema', async () => {
     const { t } = await build();
-    const client = createClient(notesContract, { send: () => Promise.resolve({ wrong: true }) }, {
-      businessId: t.businessId,
-      ids: t.ids,
-    });
+    const client = createClient(
+      notesContract,
+      { send: () => Promise.resolve({ wrong: true }) },
+      {
+        businessId: t.businessId,
+        ids: t.ids,
+      },
+    );
     await expect(client.notes.add({ text: 'x' })).rejects.toMatchObject({ code: 'invalid' });
   });
 
@@ -124,9 +135,7 @@ describe('the client of a contract', () => {
     const [add, get] = [notesContract['notes.add'], notesContract['notes.get']];
     const options = { businessId: t.businessId, ids: t.ids };
     const transport = { send: () => Promise.resolve({}) };
-    expect(() => createClient({ 'notes.other': add } as ContractFragment, transport, options)).toThrow(
-      /not the name/,
-    );
+    expect(() => createClient({ 'notes.other': add }, transport, options)).toThrow(/not the name/);
     const asNamespace = { 'notes.add': add, 'notes.add.more': { ...get, name: 'notes.add.more' } };
     expect(() => createClient(asNamespace, transport, options)).toThrow(/same path/);
     const reverse = { 'notes.add.more': { ...get, name: 'notes.add.more' }, 'notes.add': add };

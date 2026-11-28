@@ -57,7 +57,12 @@ export async function setup() {
       const operation = notesContract['notes.add'];
       const input = operation.input.parse(raw);
       return runCommand(operation, input, async () => {
-        const note = { id: t.ctx.ids.next(), businessId: input.businessId, text: input.text, ...stamps() };
+        const note = {
+          id: t.ctx.ids.next(),
+          businessId: input.businessId,
+          text: input.text,
+          ...stamps(),
+        };
         await notes.add(note);
         await emit(input.businessId, 'note.added', { noteId: note.id });
         return { note };

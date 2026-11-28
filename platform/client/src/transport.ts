@@ -24,9 +24,7 @@ export interface Transport {
  * a use case is not asked beyond «takes an input, gives a promise», because the client has
  * checked the input.
  */
-export interface UseCaseMap {
-  readonly [operation: string]: ((input: never) => Promise<unknown>) | undefined;
-}
+export type UseCaseMap = Readonly<Record<string, ((input: never) => Promise<unknown>) | undefined>>;
 
 /**
  * The transport that calls the use cases of the same process, for example the ones of

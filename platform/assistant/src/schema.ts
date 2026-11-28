@@ -7,6 +7,11 @@ import type { JsonSchema } from '@onestrand/contract';
 
 type Plain = Record<string, unknown>;
 
+/** A deep copy of plain data (what JSON can carry). */
+export function cloneJson<TValue>(value: TValue): TValue {
+  return JSON.parse(JSON.stringify(value)) as TValue;
+}
+
 function isPlain(value: unknown): value is Plain {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -17,7 +22,7 @@ function isPlain(value: unknown): value is Plain {
  */
 export function withoutFields(schema: JsonSchema, names: ReadonlySet<string>): JsonSchema {
   if (names.size === 0) {
-    return structuredClone(schema);
+    return cloneJson(schema);
   }
   const strip = (value: unknown): unknown => {
     if (Array.isArray(value)) {
@@ -65,7 +70,7 @@ export function requiresAnyOf(schema: JsonSchema, names: ReadonlySet<string>): b
 
 /** The names of the properties of an object schema, at the top level. */
 export function topLevelFields(schema: JsonSchema): readonly string[] {
-  const properties: unknown = isPlain(schema) ? schema['properties'] : undefined;
+  const properties: unknown = isPlain(schema) ? schema.properties : undefined;
   return isPlain(properties) ? Object.keys(properties) : [];
 }
 
@@ -113,7 +118,9 @@ function literal(value: unknown): string {
 
 function union(parts: readonly string[], joiner: string): string {
   const unique = [...new Set(parts)];
-  return unique.length === 0 ? 'unknown' : unique.map((part) => (part.includes(' ') ? `(${part})` : part)).join(joiner);
+  return unique.length === 0
+    ? 'unknown'
+    : unique.map((part) => (part.includes(' ') ? `(${part})` : part)).join(joiner);
 }
 
 /**
@@ -121,33 +128,49 @@ function union(parts: readonly string[], joiner: string): string {
  * numbers, booleans, null, enums, constants, unions and intersections. A reference is looked up in
  * `$defs` of the root; what it cannot express becomes `unknown`, never a guess.
  */
-export function typeText(schema: JsonSchema, indent = '', root: JsonSchema = schema, depth = 0): string {
+export function typeText(
+  schema: JsonSchema,
+  indent = '',
+  root: JsonSchema = schema,
+  depth = 0,
+): string {
   if (!isPlain(schema) || depth > MAX_DEPTH) {
     return 'unknown';
   }
   const next = (inner: unknown, extra = ''): string =>
     typeText(inner as JsonSchema, indent + extra, root, depth + 1);
-  const ref = schema['$ref'];
+  const ref = schema.$ref;
   if (typeof ref === 'string') {
-    const defs: unknown = isPlain(root) ? root['$defs'] : undefined;
-    const target = ref.startsWith('#/$defs/') && isPlain(defs) ? defs[ref.slice('#/$defs/'.length)] : undefined;
+    const defs: unknown = isPlain(root) ? root.$defs : undefined;
+    const target =
+      ref.startsWith('#/$defs/') && isPlain(defs) ? defs[ref.slice('#/$defs/'.length)] : undefined;
     return target === undefined ? 'unknown' : next(target);
   }
-  if (Array.isArray(schema['enum'])) {
-    return union(schema['enum'].map(literal), ' | ');
+  if (Array.isArray(schema.enum)) {
+    return union(schema.enum.map(literal), ' | ');
   }
   if ('const' in schema) {
-    return literal(schema['const']);
+    return literal(schema.const);
   }
-  for (const [word, joiner] of [['anyOf', ' | '], ['oneOf', ' | '], ['allOf', ' & ']] as const) {
+  for (const [word, joiner] of [
+    ['anyOf', ' | '],
+    ['oneOf', ' | '],
+    ['allOf', ' & '],
+  ] as const) {
     const parts = schema[word];
     if (Array.isArray(parts)) {
-      return union(parts.map((part) => next(part)), joiner);
+      return union(
+        parts.map((part) => next(part)),
+        joiner,
+      );
     }
   }
-  const type = schema['type'];
+  const type = schema.type;
   if (Array.isArray(type)) {
-    return union(type.map((single) => next({ ...schema, type: single })), ' | ');
+    return union(
+      type.map((single) => next({ ...schema, type: single })),
+      ' | ',
+    );
   }
   switch (type) {
     case 'string':
@@ -160,17 +183,18 @@ export function typeText(schema: JsonSchema, indent = '', root: JsonSchema = sch
     case 'null':
       return 'null';
     case 'array': {
-      const prefix = schema['prefixItems'];
+      const prefix = schema.prefixItems;
       if (Array.isArray(prefix)) {
         return `[${prefix.map((item) => next(item)).join(', ')}]`;
       }
-      const item = next(schema['items'] ?? {});
+      const item = next(schema.items ?? {});
       return item.includes(' ') ? `(${item})[]` : `${item}[]`;
     }
     case 'object':
       return objectText(schema, indent, next);
+    case undefined:
     default:
-      return isPlain(schema['properties']) ? objectText(schema, indent, next) : 'unknown';
+      return isPlain(schema.properties) ? objectText(schema, indent, next) : 'unknown';
   }
 }
 
@@ -179,15 +203,17 @@ function objectText(
   indent: string,
   next: (inner: unknown, extra?: string) => string,
 ): string {
-  const properties = isPlain(schema['properties']) ? schema['properties'] : {};
+  const properties = isPlain(schema.properties) ? schema.properties : {};
   const required = new Set(
-    Array.isArray(schema['required']) ? schema['required'].filter((item): item is string => typeof item === 'string') : [],
+    Array.isArray(schema.required)
+      ? schema.required.filter((item): item is string => typeof item === 'string')
+      : [],
   );
   const lines = Object.entries(properties).map(
     ([name, inner]) =>
-      `${comment(isPlain(inner) ? inner['description'] : undefined, `${indent}  `)}${indent}  ${key(name)}${required.has(name) ? '' : '?'}: ${next(inner, '  ')};`,
+      `${comment(isPlain(inner) ? inner.description : undefined, `${indent}  `)}${indent}  ${key(name)}${required.has(name) ? `: ${next(inner, '  ')}` : `?: ${next(inner, '  ')} | undefined`};`,
   );
-  const extra = schema['additionalProperties'];
+  const extra = schema.additionalProperties;
   if (isPlain(extra)) {
     lines.push(`${indent}  [key: string]: ${next(extra, '  ')};`);
   } else if (extra === true) {

@@ -1,4 +1,9 @@
-import { CommandError, type ContractFragment, type IdGenerator, type Operation } from '@onestrand/contract';
+import {
+  CommandError,
+  type ContractFragment,
+  type IdGenerator,
+  type Operation,
+} from '@onestrand/contract';
 import type { CallOptions, Client } from './types';
 import type { Transport } from './transport';
 
@@ -29,7 +34,9 @@ function checkedContract(contract: ContractFragment): ReadonlyMap<string, Operat
   const operations = new Map<string, Operation>();
   for (const [key, operation] of Object.entries(contract)) {
     if (operation.name !== key) {
-      throw new TypeError(`The key ${key} of the contract is not the name ${operation.name} of its operation`);
+      throw new TypeError(
+        `The key ${key} of the contract is not the name ${operation.name} of its operation`,
+      );
     }
     operations.set(key, operation);
   }
@@ -59,14 +66,19 @@ export function createInvoker(
     }
     for (const field of BASE_FIELDS) {
       if (Object.hasOwn(input, field)) {
-        throw new CommandError('invalid', `The input of ${name} must not carry ${field}: the client sets it`);
+        throw new CommandError(
+          'invalid',
+          `The input of ${name} must not carry ${field}: the client sets it`,
+        );
       }
     }
     let full: Record<string, unknown>;
     if (operation.kind === 'command') {
       const commandId = callOptions?.commandId ?? ids?.next();
       if (commandId === undefined) {
-        throw new TypeError(`A command needs a commandId: pass one with the call or give the client an id generator`);
+        throw new TypeError(
+          `A command needs a commandId: pass one with the call or give the client an id generator`,
+        );
       }
       full = { ...input, businessId, commandId };
     } else {
@@ -74,19 +86,27 @@ export function createInvoker(
     }
     const checked = operation.input.safeParse(full);
     if (!checked.success) {
-      throw new CommandError('invalid', `Input of ${name} does not fit: ${issuesOf(checked.error)}`);
+      throw new CommandError(
+        'invalid',
+        `Input of ${name} does not fit: ${issuesOf(checked.error)}`,
+      );
     }
     const result = await transport.send({ operation: name, kind: operation.kind, input: full });
     const output = operation.output.safeParse(result);
     if (!output.success) {
-      throw new CommandError('invalid', `Result of ${name} does not fit its schema: ${issuesOf(output.error)}`);
+      throw new CommandError(
+        'invalid',
+        `Result of ${name} does not fit its schema: ${issuesOf(output.error)}`,
+      );
     }
     return output.data;
   };
 }
 
 type Call = (input: unknown, options?: CallOptions) => Promise<unknown>;
-type Node = { [segment: string]: Node | Call };
+interface Node {
+  [segment: string]: Node | Call;
+}
 
 function nodeAt(root: Node, path: readonly string[], name: string): Node {
   let node = root;

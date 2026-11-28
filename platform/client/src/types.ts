@@ -1,4 +1,9 @@
-import type { ContractFragment, Operation, OperationInput, OperationOutput } from '@onestrand/contract';
+import type {
+  ContractFragment,
+  Operation,
+  OperationInput,
+  OperationOutput,
+} from '@onestrand/contract';
 
 /**
  * The types of the client are functions of the contract it is built from: one call for every

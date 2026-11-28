@@ -69,7 +69,10 @@ export function exposureOf(feature: string, policy: ExposurePolicy | undefined):
     }
     for (const field of fieldsOf(table)) {
       const level = fieldSensitivity(table, field);
-      if (level === 'sensitive' || (level === 'internal' && !wholeTableAllowed && !allowed.has(`${table.name}.${field}`))) {
+      if (
+        level === 'sensitive' ||
+        (level === 'internal' && !wholeTableAllowed && !allowed.has(`${table.name}.${field}`))
+      ) {
         hidden.add(field);
       }
     }
@@ -97,7 +100,10 @@ export function exposureProblems(policy: ExposurePolicy): readonly string[] {
   for (const entry of policy.allowInternal ?? []) {
     const [tableName = '', field] = entry.split('.');
     const table = tables.get(tableName);
-    if (table !== undefined && (field === undefined ? table.sensitivity : fieldSensitivity(table, field)) === 'sensitive') {
+    if (
+      table !== undefined &&
+      (field === undefined ? table.sensitivity : fieldSensitivity(table, field)) === 'sensitive'
+    ) {
       problems.push(`allowInternal ${entry}: sensitive data cannot be allowed`);
     }
   }

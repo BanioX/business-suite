@@ -57,4 +57,4 @@ Was gebaut ist, was die Oberfläche (W0-03, Welle 1) für die Vorschlags-Ansicht
 
 ## Stand
 
-offen
+Stufe a (28.11.2026): Schritte 1 bis 4 und der Teil von 7, der `client` und `assistant` betrifft, sind gebaut. `@onestrand/client` (`createClient`, `createInvoker`, `inProcessTransport`) und `@onestrand/assistant` (Werkzeuge nach Recht und Heikelkeit, Code-Schnittstelle als Text, Vorschlags-Pult mit Einzelbestätigung, Port `AssistantModel` mit festen Antworten); Schichten in `eslint.config.js` mit Tests, Namen im Register, `api.md` je Paket, Schulden TD-170 bis TD-174. Offen: Schritt 5 (Kommandozeile `@onestrand/cli`), Schritt 6 (Schemas für den Editor), der Wächter der Nebenwirkungen für `cli`, der Abnahmepunkt zur Kommandozeile und der Beweis mit `muster` selbst (die Plattform-Tests dürfen keine Branche laden; ein Test unter `tools/` kann den Client und die Werkzeuge gegen die gestartete Ausgabe mit `muster` prüfen).
