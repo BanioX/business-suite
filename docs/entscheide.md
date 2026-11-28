@@ -221,6 +221,18 @@ Angeschaut am Klickentwurf, Stand 27.11.2026. Pakete und Wellen wie im [Katalog]
 
 **Empfehlung: (a).** Geld hereinholen ist für kleine Dienstleister der grösste Nutzen. Eine Datei zu lesen, die die Person selbst lädt, ist keine Anbindung (wie Randen E-18).
 
+
+### S-30 Buchungssätze, Debitoren und Kreditoren [offen]
+
+**Alban, 28.11.2026, wörtlich:** «Kannst du es automatisch mit Schweizer Buchungssatz verbinden mit diesen Buchhaltungssätzen debitoren kreditorennetc wo man Buchhaltung machen kann..»
+
+**Was gilt heute:** Die Suite ist ein Vorsystem, keine Buchhaltung (S-08, P-29, P-30): Rechnungen, Zahlungseingänge, Kasse und Belege, dazu das Monatspaket für die Treuhand. Pflicht zur doppelten Buchhaltung haben GmbH, AG und Genossenschaft immer, Einzelunternehmen und Personengesellschaften ab 500'000 Franken Umsatz; darunter genügt eine Einnahmen-Ausgaben-Rechnung ([`fakten/geld-steuern.md`](fakten/geld-steuern.md), OR 957). Die Unterlagen dürfen sich nicht unbemerkt ändern lassen und bleiben 10 Jahre (GeBüV, OR 958f); das Ledger der Suite (nur anfügen, Prüfsummen-Kette) passt dazu.
+
+- (a) **Vorsystem mit Buchungssätzen:** Jede Rechnung, Gutschrift, Zahlung, Kassenbewegung und jeder Beleg erzeugt einen Buchungsvorschlag (Datum, Beleg, Soll, Haben, Betrag, MWST-Code) nach dem Kontenrahmen KMU des Verbands; der Betrieb kann die Konten ändern (Richtwert). **Debitoren** (offene Posten der Kundschaft) und **Kreditoren** (Lieferantenrechnungen, bezahlt mit einer Zahlungsdatei pain.001 fürs E-Banking) als Nebenbücher in der App. Export der Buchungssätze als Datei für die Treuhand oder den Import in eine Buchhaltung; Zahlungseingänge aus camt.054 und camt.053. Keine Anbindung, keine Bilanz in der App.
+- (b) **Wie (a), dazu Hauptbuch und Auswertungen in der App:** Kontenblätter, Saldo je Konto, Erfolgsrechnung und Bilanz als Übersicht, MWST-Abrechnung als Vorbereitung. Der Abschluss bleibt bei der Treuhand. Grösser, und eine Prüfung durch eine Fachperson vor dem Pilot (S-17) [Geld].
+- (c) **Volle Finanzbuchhaltung mit Abschluss** in der App. Weicht von S-21 ab (Treuhand bleibt ausserhalb), gross, und die Haftung steigt.
+
+**Empfehlung: (a) in Welle 2, so gebaut, dass (b) später ohne Umbau folgt** (das Datenmodell ist von Anfang an doppelt: jede Buchung hat Soll und Haben). Über (b) nach den Zeichen aus dem Pilot entscheiden.
 ### S-09 Reihenfolge der Branchen
 
 - (a) **Facility** (Reinigung, Hauswartung) zuerst, dann **Maler und Umzug**, dann **Gebäudehülle, Haustechnik und Holz, Garten**, dann **Termine und Fitness**, dann **Beherbergung**.
