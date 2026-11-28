@@ -38,14 +38,19 @@ function subscribe(listener: () => void): () => void {
 }
 
 /** The view of this device and a way to switch it, live: every surface follows a switch at once. */
-export function useDetailedSwitch(store: DeviceStore): readonly [boolean, (detailed: boolean) => void] {
+export function useDetailedSwitch(
+  store: DeviceStore,
+): readonly [boolean, (detailed: boolean) => void] {
   const detailed = useSyncExternalStore(
     subscribe,
     () => readDetailed(store),
     () => readDetailed(store),
   );
-  const set = useCallback((value: boolean) => {
-    writeDetailed(store, value);
-  }, [store]);
+  const set = useCallback(
+    (value: boolean) => {
+      writeDetailed(store, value);
+    },
+    [store],
+  );
   return [detailed, set];
 }

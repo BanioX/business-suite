@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Inbox } from 'lucide-react';
 import { Outlet, useLocation } from 'react-router';
 import { EmptyState, GroupedList, ListRow, Sheet } from '@onestrand/ui';
@@ -17,12 +17,9 @@ export function Frame() {
   const { catalogue } = useAppData();
   const { pathname } = useLocation();
   const navigation = useNavigation(pathname);
-  const [captureOpen, setCaptureOpen] = useState(false);
-
-  // Choosing an action leaves the page; the sheet goes with it.
-  useEffect(() => {
-    setCaptureOpen(false);
-  }, [pathname]);
+  // The sheet belongs to the page it was opened on: choosing an action leaves the page and closes it.
+  const [openedAt, setOpenedAt] = useState<string | undefined>(undefined);
+  const captureOpen = openedAt === pathname;
 
   return (
     <div className="min-h-dvh bg-app text-fg md:pl-24 lg:pl-60 print:pl-0">
@@ -42,19 +39,24 @@ export function Frame() {
         items={navigation.items}
         label={texts.navLabel}
         onCapture={() => {
-          setCaptureOpen(true);
+          setOpenedAt(pathname);
         }}
       />
       <Sheet
         open={captureOpen}
         onClose={() => {
-          setCaptureOpen(false);
+          setOpenedAt(undefined);
         }}
         title={texts.capture.title}
       >
         <p className="mb-3 text-muted">{texts.capture.summary}</p>
         {navigation.capture.length === 0 ? (
-          <EmptyState variant="plain" icon={Inbox} title={texts.capture.title} text={texts.capture.empty} />
+          <EmptyState
+            variant="plain"
+            icon={Inbox}
+            title={texts.capture.title}
+            text={texts.capture.empty}
+          />
         ) : (
           <GroupedList label={texts.capture.title}>
             {navigation.capture.map((entry) => (

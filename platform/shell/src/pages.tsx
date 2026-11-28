@@ -50,7 +50,12 @@ function EntryRows({ entries }: { entries: readonly NavigationEntry<MessageTree>
   return (
     <GroupedList>
       {entries.map((entry) => (
-        <ListRow key={entry.id} title={entry.label(catalogue)} href={entry.path} {...(entry.icon === undefined ? {} : { icon: entry.icon })} />
+        <ListRow
+          key={entry.id}
+          title={entry.label(catalogue)}
+          href={entry.path}
+          {...(entry.icon === undefined ? {} : { icon: entry.icon })}
+        />
       ))}
     </GroupedList>
   );
@@ -72,7 +77,8 @@ export function PlacePage({ place }: { place: PlaceId }) {
   const texts = useShellTexts();
   const { pathname } = useLocation();
   const navigation = useNavigation(pathname);
-  const entries = navigation.model.places.find((candidate) => candidate.id === place)?.entries ?? [];
+  const entries =
+    navigation.model.places.find((candidate) => candidate.id === place)?.entries ?? [];
   return (
     <>
       <PageHeader title={texts.places[place]} />
@@ -127,7 +133,12 @@ export function SettingsPage() {
       />
       <GroupedList label={texts.settings.title}>
         {SETTINGS_PAGES.map((page) => (
-          <ListRow key={page.id} title={texts.settings[page.id]} href={page.path} icon={page.icon} />
+          <ListRow
+            key={page.id}
+            title={texts.settings[page.id]}
+            href={page.path}
+            icon={page.icon}
+          />
         ))}
       </GroupedList>
     </>

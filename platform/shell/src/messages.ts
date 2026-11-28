@@ -19,7 +19,8 @@ export const shellMessages = {
     label: 'Erfassen',
     title: 'Erfassen',
     summary: 'Was möchtest du festhalten?',
-    empty: 'Hier gibt es noch nichts zu erfassen. Sobald du eine Funktion einschaltest, erscheint sie hier.',
+    empty:
+      'Hier gibt es noch nichts zu erfassen. Sobald du eine Funktion einschaltest, erscheint sie hier.',
     close: 'Schliessen',
   },
   settings: {
@@ -37,7 +38,8 @@ export const shellMessages = {
     meTitle: 'Ich',
     others: 'Weiteres',
     settings: 'Einstellungen',
-    empty: 'Hier liegt noch nichts. Was nicht in die fünf Punkte unten passt, findest du künftig hier.',
+    empty:
+      'Hier liegt noch nichts. Was nicht in die fünf Punkte unten passt, findest du künftig hier.',
   },
   place: {
     empty: 'Hier gibt es noch nichts. Sobald eine Funktion dazu da ist, steht sie hier.',

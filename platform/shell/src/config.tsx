@@ -24,7 +24,9 @@ export function ShellConfigProvider({
   children: ReactNode;
 }) {
   return (
-    <ConfigContext.Provider value={{ ...DEFAULT_CONFIG, ...config }}>{children}</ConfigContext.Provider>
+    <ConfigContext.Provider value={{ ...DEFAULT_CONFIG, ...config }}>
+      {children}
+    </ConfigContext.Provider>
   );
 }
 

@@ -1,7 +1,12 @@
 import type { ComponentType } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import type { IndustryTerms, MessageTree } from '@onestrand/i18n';
-import { SLOT_IDS, type SectionSlotEntry, type SlotEntries, type SlotEntry } from '@onestrand/manifest';
+import {
+  SLOT_IDS,
+  type SectionSlotEntry,
+  type SlotEntries,
+  type SlotEntry,
+} from '@onestrand/manifest';
 import { FEATURE_ID_PATTERN } from '@onestrand/contract';
 import { PLACE_PATHS, type PlaceId } from './places';
 
@@ -151,7 +156,7 @@ export function industryWebProblems<TMessages extends MessageTree>(
       add('duplicate_id', entry.id, `${slot} has this id twice`);
     }
     ids.add(key);
-    if (place !== undefined && !(Object.keys(PLACE_PATHS) as string[]).includes(place)) {
+    if (place !== undefined && !Object.keys(PLACE_PATHS).includes(place)) {
       add('unknown_place', entry.id, `"${place}" is no place of the bar`);
     }
     if (path === undefined) {
@@ -219,8 +224,8 @@ export function defineIndustryWeb<const TMessages extends MessageTree>(
     messages: input.messages,
     lexicon: { industry: input.id, terms: input.terms ?? {} },
     routes: Object.freeze([...(input.routes ?? [])]),
-    navigation: Object.freeze([...erased(input.navigation ?? [])]) as IndustryWeb['navigation'],
-    capture: Object.freeze([...erased(input.capture ?? [])]) as IndustryWeb['capture'],
+    navigation: Object.freeze([...erased(input.navigation ?? [])]),
+    capture: Object.freeze([...erased(input.capture ?? [])]),
     today: Object.freeze([...(input.today ?? [])]),
     sections: Object.freeze([...(input.sections ?? [])]),
     other: Object.freeze({ ...(input.other ?? {}) }),

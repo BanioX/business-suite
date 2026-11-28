@@ -23,24 +23,24 @@ export const GUARD_MS = 30_000;
 
 export type MarkStore = Pick<Storage, 'getItem' | 'setItem'>;
 
-function sessionStore(): MarkStore | undefined {
+function sessionStore(): MarkStore | null {
   try {
     return window.sessionStorage;
   } catch {
     // Storage can be blocked (private mode, settings): then no automatic reload.
-    return undefined;
+    return null;
   }
 }
 
 /** True if no automatic reload happened in the last 30 seconds. */
 export function mayReloadForUpdate(
   key = RELOAD_MARK,
-  store: MarkStore | undefined = sessionStore(),
+  store: MarkStore | null = sessionStore(),
   now = Date.now(),
 ): boolean {
   try {
     const last = Number(store?.getItem(key) ?? 0);
-    return store !== undefined && now - last > GUARD_MS;
+    return store !== null && now - last > GUARD_MS;
   } catch {
     return false;
   }
@@ -49,7 +49,7 @@ export function mayReloadForUpdate(
 /** Reloads once for a new version; returns false if the guard stops it. */
 export function reloadForUpdate(
   key = RELOAD_MARK,
-  store: MarkStore | undefined = sessionStore(),
+  store: MarkStore | null = sessionStore(),
   now = Date.now(),
   reload: () => void = () => {
     window.location.reload();

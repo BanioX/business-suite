@@ -13,7 +13,10 @@ import { useAppData } from './app-data';
 import { useDetailedSwitch } from './detailed';
 
 /** What a page passes to a query: everything but the business, which the app knows. */
-export type QueryInput<TOperation extends QueryOperation> = Omit<OperationInput<TOperation>, 'businessId'>;
+export type QueryInput<TOperation extends QueryOperation> = Omit<
+  OperationInput<TOperation>,
+  'businessId'
+>;
 /** What a page passes to a command: the app adds the business and a fresh `commandId`. */
 export type CommandInput<TOperation extends CommandOperation> = Omit<
   OperationInput<TOperation>,
@@ -61,7 +64,11 @@ export function useQueryResult<TOperation extends QueryOperation>(
       }
     };
     if (run === undefined) {
-      settle({ status: 'error', data: undefined, error: new Error(`No use case for ${operation.name}`) });
+      settle({
+        status: 'error',
+        data: undefined,
+        error: new Error(`No use case for ${operation.name}`),
+      });
       return;
     }
     run({ ...(JSON.parse(key) as object), businessId }).then(
@@ -113,7 +120,11 @@ export function useCommand() {
         throw new Error(`No use case for ${operation.name}`);
       }
       try {
-        return (await run({ ...input, businessId, commandId: ids.next() })) as OperationOutput<TOperation>;
+        return (await run({
+          ...input,
+          businessId,
+          commandId: ids.next(),
+        })) as OperationOutput<TOperation>;
       } finally {
         // A refused or failed command may still have changed what the person may see.
         invalidate();
@@ -128,7 +139,7 @@ export function useErrorText(): (error: unknown) => string {
   const { catalogue } = useAppData();
   return useCallback(
     (error) => {
-      const errors = catalogue['errors'];
+      const errors = catalogue.errors;
       const table = typeof errors === 'object' ? errors : {};
       const code = error instanceof CommandError ? error.code : 'unknown';
       const text = (table as Record<string, unknown>)[code];

@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { AccessContext } from '@onestrand/access';
 import type { Clock, IdGenerator } from '@onestrand/contract';
 import type { CurrencyCode, Id, LocalDate } from '@onestrand/core';
@@ -118,8 +126,34 @@ export function AppDataProvider({
     () =>
       access === undefined
         ? undefined
-        : { businessId, actor, currency, today, ids, useCases, access, features, catalogue, device, revision, invalidate },
-    [access, businessId, actor, currency, today, ids, useCases, features, catalogue, device, revision, invalidate],
+        : {
+            businessId,
+            actor,
+            currency,
+            today,
+            ids,
+            useCases,
+            access,
+            features,
+            catalogue,
+            device,
+            revision,
+            invalidate,
+          },
+    [
+      access,
+      businessId,
+      actor,
+      currency,
+      today,
+      ids,
+      useCases,
+      features,
+      catalogue,
+      device,
+      revision,
+      invalidate,
+    ],
   );
 
   return data === undefined ? (

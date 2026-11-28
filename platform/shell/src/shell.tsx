@@ -5,7 +5,7 @@ import type { Clock, IdGenerator } from '@onestrand/contract';
 import type { CurrencyCode, Id } from '@onestrand/core';
 import type { FeatureRegistry } from '@onestrand/features';
 import type { MessageTree } from '@onestrand/i18n';
-import { ToastProvider, UiProvider, type KitLinkProps, type Translation } from '@onestrand/ui';
+import { SCHEME_ATTRIBUTE, ToastProvider, UiProvider, type KitLinkProps } from '@onestrand/ui';
 import type { DeviceStore } from '@onestrand/web-data';
 import type { Device } from '@onestrand/web-device';
 import { DeviceProvider } from '@onestrand/web-device/web';
@@ -26,7 +26,7 @@ function RouterLink({ href, className, children, ...rest }: KitLinkProps) {
 }
 
 /** The theme choice of the person: light or dark on `<html>` (`data-scheme`), or the device's own. */
-export type Scheme = 'light' | 'dark' | 'device';
+export type SchemeChoice = 'light' | 'dark' | 'device';
 
 export interface EditionShellProps {
   readonly businessId: Id;
@@ -43,8 +43,6 @@ export interface EditionShellProps {
   readonly device: Device;
   readonly loadAccess: () => Promise<AccessContext>;
   readonly industries: readonly IndustryWeb[];
-  /** Translation of the kit and the shell in the language of the person; de-CH when left out. */
-  readonly kitTranslation?: Translation<never> | undefined;
   readonly texts?: ShellMessages | undefined;
   readonly roleOf?: ((profile: Profile) => Role) | undefined;
   /** A router made by `createShellRouter`; the shell makes the browser's own when left out. */
@@ -53,13 +51,7 @@ export interface EditionShellProps {
 }
 
 /** Mounts the kit, the toasts and the device once, on top of the data of the open business. */
-function Providers({
-  device,
-  children,
-}: {
-  device: Device;
-  children: ReactNode;
-}) {
+function Providers({ device, children }: { device: Device; children: ReactNode }) {
   const { today, currency } = useAppData();
   return (
     <UiProvider today={today} currency={currency} link={RouterLink as ComponentType<KitLinkProps>}>
@@ -109,11 +101,38 @@ export function EditionShell(props: EditionShellProps) {
 
 export const SCHEME_NAME = 'view.scheme';
 
-/** Sets light or dark on `<html>` as `data-scheme`; `device` removes it so `prefers-color-scheme` decides. */
-export function applyScheme(scheme: Scheme, root: HTMLElement = document.documentElement): void {
+/** Reads the choice of the person from the store of the device; anything else is «device». */
+export function readScheme(store: DeviceStore): SchemeChoice {
+  try {
+    const value = store.get(SCHEME_NAME);
+    return value === 'light' || value === 'dark' ? value : 'device';
+  } catch {
+    return 'device';
+  }
+}
+
+/** Stores the choice on the device (never in a backup, row SE-02) and applies it. */
+export function writeScheme(store: DeviceStore, scheme: SchemeChoice, root?: HTMLElement): void {
+  try {
+    if (scheme === 'device') {
+      store.remove(SCHEME_NAME);
+    } else {
+      store.set(SCHEME_NAME, scheme);
+    }
+  } catch {
+    // The device refused to store it: the choice holds until the page closes.
+  }
+  applyScheme(scheme, root);
+}
+
+/** Sets light or dark on `<html>` as `data-scheme`; «device» removes it so `prefers-color-scheme` decides. */
+export function applyScheme(
+  scheme: SchemeChoice,
+  root: HTMLElement = document.documentElement,
+): void {
   if (scheme === 'device') {
-    root.removeAttribute('data-scheme');
+    root.removeAttribute(SCHEME_ATTRIBUTE);
   } else {
-    root.setAttribute('data-scheme', scheme);
+    root.setAttribute(SCHEME_ATTRIBUTE, scheme);
   }
 }

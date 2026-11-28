@@ -1,0 +1,295 @@
+import { type ReactNode } from 'react';
+import type { AccessContext } from '@onestrand/access';
+import { businessContract, createAccessSource, type Business } from '@onestrand/business';
+import {
+  command,
+  commandBase,
+  createCommandKit,
+  query,
+  queryBase,
+  type ContractFragment,
+} from '@onestrand/contract';
+import { nameSchema, syncFields, type Id } from '@onestrand/core';
+import { composeEdition, defineEdition, defineIndustry, startEdition } from '@onestrand/manifest';
+import { alive, createMemoryStorage, defineTable, type AnyTableRegistry } from '@onestrand/storage';
+import { fixedClock, sequentialIds, testHasher } from '@onestrand/testing';
+import { createMemoryDeviceStore, type DeviceStore } from '@onestrand/web-data';
+import { createBrowserDevice } from '@onestrand/web-device';
+import { render } from '@testing-library/react';
+import { z } from 'zod';
+import {
+  AppDataProvider,
+  EditionShell,
+  createShellRouter,
+  defineIndustryWeb,
+  type IndustryWeb,
+  type PlaceId,
+} from '../src';
+
+/**
+ * A made-up industry `fake` for the tests of the shell: one table, one command, one query and
+ * one function (`fake.notes`), and a web half that puts entries in every kind of place.
+ */
+const NoteSchema = z.object({ ...syncFields, text: nameSchema(200) });
+const notesTable = defineTable({
+  name: 'fake_notes',
+  schema: NoteSchema,
+  indexes: ['updatedAt'],
+  sensitivity: 'normal',
+  sync: 'single_writer',
+});
+
+export const fakeContract = {
+  'fake.notes.add': command({
+    name: 'fake.notes.add',
+    summary: 'Adds a note.',
+    access: { feature: 'fake.notes', level: 'operate' },
+    input: z.object({ ...commandBase, text: nameSchema(200) }),
+    output: z.object({ note: NoteSchema }),
+  }),
+  'fake.notes.list': query({
+    name: 'fake.notes.list',
+    summary: 'Lists the notes.',
+    access: { feature: 'fake.notes', level: 'view' },
+    input: z.object({ ...queryBase }),
+    output: z.object({ notes: z.array(NoteSchema) }),
+  }),
+} as const satisfies ContractFragment;
+
+export const fakeIndustry = defineIndustry({
+  id: 'fake',
+  tables: [notesTable],
+  contract: fakeContract,
+  useCases: ({ ctx }) => {
+    const { emit, runCommand, stamps } = createCommandKit(ctx);
+    const notes = ctx.storage.table(notesTable);
+    return {
+      'fake.notes.add': async (raw) => {
+        const input = fakeContract['fake.notes.add'].input.parse(raw);
+        return runCommand(fakeContract['fake.notes.add'], input, async () => {
+          const note = {
+            id: ctx.ids.next(),
+            businessId: input.businessId,
+            text: input.text,
+            ...stamps(),
+          };
+          await notes.add(note);
+          await emit(input.businessId, 'fake_note.added', { noteId: note.id });
+          return { note };
+        });
+      },
+      'fake.notes.list': async (raw) => {
+        const input = fakeContract['fake.notes.list'].input.parse(raw);
+        return { notes: alive(await notes.ofBusiness(input.businessId)) };
+      },
+    };
+  },
+  catalog: {
+    groups: [{ id: 'fake.notes' }],
+    features: [{ id: 'fake.notes', group: 'fake.notes' }],
+  },
+  events: ['fake_note.added'],
+});
+
+const messages = {
+  nav: {
+    orders: 'Notizen',
+    customers: 'Kontakte',
+    hours: 'Zeitnotiz',
+    extra: 'Sechster Eintrag',
+    lost: 'Ohne Platz',
+  },
+  capture: { note: 'Notiz erfassen' },
+  errors: { forbidden: 'Dafür fehlt dir das Recht.' },
+};
+
+function Page({ label }: { label: string }) {
+  return <p>{label}</p>;
+}
+
+/** Entries: two in places of the office, one for staff, one that names no place, one of a function that is off. */
+export function fakeWeb(): IndustryWeb {
+  return defineIndustryWeb({
+    id: 'fake',
+    messages,
+    routes: [
+      {
+        id: 'fake.notes.page',
+        feature: 'fake.notes',
+        path: 'fake/notizen',
+        Page: () => <Page label="Seite Notizen" />,
+      },
+      {
+        id: 'fake.off.page',
+        feature: 'fake.off',
+        path: 'fake/aus',
+        Page: () => <Page label="Seite aus" />,
+      },
+    ],
+    navigation: [
+      {
+        id: 'fake.nav.orders',
+        feature: 'fake.notes',
+        path: '/fake/notizen',
+        label: (m) => m.nav.orders,
+        place: 'orders',
+      },
+      {
+        id: 'fake.nav.customers',
+        feature: 'fake.notes',
+        path: '/fake/kontakte',
+        label: (m) => m.nav.customers,
+        place: 'customers',
+      },
+      {
+        id: 'fake.nav.hours',
+        feature: 'fake.notes',
+        path: '/fake/zeit',
+        label: (m) => m.nav.hours,
+        place: 'hours',
+      },
+      {
+        id: 'fake.nav.extra',
+        feature: 'fake.notes',
+        path: '/fake/extra',
+        label: (m) => m.nav.extra,
+      },
+      {
+        id: 'fake.nav.off',
+        feature: 'fake.off',
+        path: '/fake/aus',
+        label: (m) => m.nav.lost,
+        place: 'orders',
+      },
+    ],
+    capture: [
+      {
+        id: 'fake.capture.note',
+        feature: 'fake.notes',
+        level: 'operate',
+        path: '/fake/notizen',
+        label: (m) => m.capture.note,
+      },
+    ],
+  });
+}
+
+export type Who = 'owner' | 'staff' | 'viewer';
+
+export interface World {
+  readonly web: IndustryWeb;
+  readonly ownerId: Id;
+  readonly businessId: Id;
+  readonly staffId: Id;
+  readonly viewerId: Id;
+  readonly storage: ReturnType<typeof createMemoryStorage<AnyTableRegistry, Business>>;
+  /** Renders the app for the owner or for a staff member with `operate` in `fake.notes`. */
+  show: (who: Who, path?: string) => ReturnType<typeof render>;
+  /** Renders a component that uses the hooks, inside the data of the open business. */
+  within: (who: Who, ui: ReactNode) => ReturnType<typeof render>;
+  readonly store: DeviceStore;
+  readonly composed: ReturnType<typeof composeEdition>;
+}
+
+export async function makeWorld(): Promise<World> {
+  const web = fakeWeb();
+  const edition = defineEdition({
+    id: 'sample',
+    database: 'sample',
+    storagePrefix: 'sample:',
+    backupFormat: 'sample-backup',
+    backupVersion: 1,
+    title: 'Beispiel',
+    industries: [fakeIndustry],
+    texts: [web.messages],
+  });
+  const composed = composeEdition(edition);
+  const clock = fixedClock('2026-11-28');
+  const ids = sequentialIds(1);
+  const ports = { hasher: testHasher, clock, ids };
+  const storage = createMemoryStorage<AnyTableRegistry, Business>(composed.tables, ports);
+  const ownerId = ids.next();
+  const businessId = ids.next();
+  const owner = startEdition(composed, { storage, ...ports, actor: ownerId });
+  const run = (name: string, input: object) => {
+    const runCase = owner.useCases[name];
+    if (runCase === undefined) {
+      throw new Error(name);
+    }
+    return runCase({ ...input, commandId: ids.next(), businessId });
+  };
+  await run('business.create', {
+    name: 'Betrieb Muster',
+    ownerName: 'Person Muster',
+    features: ['fake.notes'],
+  });
+  const added = (await run('business.people.add', {
+    name: 'Person Beispiel',
+    profile: { type: 'custom', levels: { 'fake.notes': 'operate' }, rights: [] },
+  })) as { person: { id: Id } };
+  const staffId = added.person.id;
+  const viewer = (await run('business.people.add', {
+    name: 'Person Dritte',
+    profile: { type: 'custom', levels: { 'fake.notes': 'view' }, rights: [] },
+  })) as { person: { id: Id } };
+  const viewerId = viewer.person.id;
+  const store = createMemoryDeviceStore('sample:');
+  const actorOf = (who: Who): Id =>
+    who === 'owner' ? ownerId : who === 'staff' ? staffId : viewerId;
+
+  const providerFor = (who: Who) => {
+    const actor = actorOf(who);
+    const running = startEdition(composed, { storage, ...ports, actor });
+    const source = createAccessSource({ storage, features: composed.features, actor });
+    const loadAccess = (): Promise<AccessContext> =>
+      Promise.resolve(source({ operation: businessContract['business.get'], businessId }));
+    return { actor, running, loadAccess };
+  };
+
+  const within: World['within'] = (who, ui) => {
+    const { actor, running, loadAccess } = providerFor(who);
+    return render(
+      <AppDataProvider
+        businessId={businessId}
+        actor={actor}
+        currency="CHF"
+        clock={clock}
+        ids={ids}
+        useCases={running.useCases}
+        features={composed.features}
+        catalogue={composed.catalogue}
+        device={store}
+        loadAccess={loadAccess}
+      >
+        {ui}
+      </AppDataProvider>,
+    );
+  };
+
+  const show: World['show'] = (who, path = '/') => {
+    const { actor, running, loadAccess } = providerFor(who);
+    const router = createShellRouter([web], { memory: [path] });
+    return render(
+      <EditionShell
+        businessId={businessId}
+        actor={actor}
+        currency="CHF"
+        clock={clock}
+        ids={ids}
+        useCases={running.useCases}
+        features={composed.features}
+        catalogue={composed.catalogue}
+        deviceStore={store}
+        device={createBrowserDevice()}
+        loadAccess={loadAccess}
+        industries={[web]}
+        router={router}
+      />,
+    );
+  };
+  return { web, ownerId, businessId, staffId, viewerId, storage, show, within, store, composed };
+}
+
+export function Wrap({ children }: { children: ReactNode }) {
+  return <>{children}</>;
+}

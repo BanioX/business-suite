@@ -52,7 +52,10 @@ export interface Navigation {
 }
 
 /** The place that holds a path: the one whose address it is, or whose entry it is; else the overflow place. */
-function placeOfPath(pathname: string, model: NavigationModel<NavigationEntry<MessageTree>>): PlaceId {
+function placeOfPath(
+  pathname: string,
+  model: NavigationModel<NavigationEntry<MessageTree>>,
+): PlaceId {
   const home = model.places.find(
     (place) => place.id !== 'today' && matches(pathname, PLACE_PATHS[place.id]),
   );
