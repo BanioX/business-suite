@@ -1085,3 +1085,153 @@ describe('a package of the layer «Browser» with a React part', () => {
     }
   });
 });
+
+describe('a pure package with a React part', () => {
+  // `pdf` is the first (P-11): its `src/` is a pure package (it makes the file with jsPDF and
+  // reaches no global of the browser), and its `src/web/` is the view of the document, published
+  // as `@onestrand/pdf/web`. The part may take the React part of the device, by name, and draws
+  // its pages with pdf.js, loaded on demand in one file. Written down here a second time on
+  // purpose (`PLATFORM_LAYERS`, `REACT_PARTS` and `LAZY_FILES` of `eslint.config.js`).
+  const NAME = 'pdf';
+  const logic = (file = 'boundary-probe.ts') => source(NAME, file);
+  const part = (file = 'boundary-probe.tsx') => source(NAME, `web/${file}`);
+  const LAZY = source(NAME, 'web/render-pages.ts');
+  const LOGIC_LAYERS = ['core', 'i18n'];
+  const PART_LAYERS = ['core', 'i18n', 'ui', 'web-device'];
+  const NEVER = [
+    'contract',
+    'storage',
+    'ledger',
+    'testing',
+    'features',
+    'access',
+    'business',
+    'manifest',
+    'web-data',
+  ];
+  const PURE_GLOBALS = [
+    'window',
+    'document',
+    'localStorage',
+    'sessionStorage',
+    'indexedDB',
+    'fetch',
+    'navigator',
+    'process',
+    'Buffer',
+    'crypto',
+  ];
+
+  it.each(LOGIC_LAYERS)('lets the logic import %s', async (layer) => {
+    await expectAccepted(logic(), importing(`@onestrand/${layer}`));
+  });
+
+  it.each(PART_LAYERS)('lets the React part import %s', async (layer) => {
+    await expectAccepted(part(), importing(`@onestrand/${layer}`));
+  });
+
+  it.each([...NEVER, 'ui', 'web-device', NAME])('refuses %s in the logic', async (layer) => {
+    await expectNoImport(logic(), `@onestrand/${layer}`);
+  });
+
+  it.each([...NEVER, NAME])('refuses %s in the React part', async (layer) => {
+    await expectNoImport(part(), `@onestrand/${layer}`);
+  });
+
+  it.each(PURE_GLOBALS)(
+    'refuses the global %s in the logic: it runs without a browser',
+    async (name) => {
+      await expectRefused(logic(), reading(name), 'no-restricted-globals', name);
+    },
+  );
+
+  it('lets the React part reach window and document, and no other global', async () => {
+    await expectAccepted(part(), reading('window'));
+    await expectAccepted(part(), reading('document'));
+    for (const name of PURE_GLOBALS.filter(
+      (global) => global !== 'window' && global !== 'document',
+    )) {
+      await expectRefused(part(), reading(name), 'no-restricted-globals', name);
+    }
+  });
+
+  it('lets the React part take the React part of the device, and no other React part', async () => {
+    await expectAccepted(part(), importing('@onestrand/web-device/web'));
+    await expectNoImport(part(), '@onestrand/storage/web');
+    await expectNoImport(part(), '@onestrand/ui/web');
+    await expectNoImport(part(), '@onestrand/web-device/src/print');
+  });
+
+  it('keeps the logic free of every React part, by name and by path', async () => {
+    await expectNoImport(logic(), '@onestrand/web-device/web');
+    await expectNoImport(logic(), './web/DocumentView');
+    await expectNoImport(logic('deep/probe.ts'), '../web/index');
+    await expectNoImport(logic(), '@onestrand/pdf/web');
+    await expectAccepted(logic(), importing('./webcam'));
+  });
+
+  it.each(['react', 'react/jsx-runtime', 'lucide-react', 'react-dom'])(
+    'refuses %s in the logic',
+    async (specifier) => {
+      await expectNoImport(logic(), specifier);
+    },
+  );
+
+  it.each(['react', 'react/jsx-runtime', 'lucide-react'])(
+    'lets %s through in the React part',
+    async (specifier) => {
+      await expectAccepted(part(), importing(specifier));
+    },
+  );
+
+  it.each(['react-dom', 'react-dom/client', 'node:fs'])(
+    'refuses %s in the React part',
+    async (specifier) => {
+      await expectNoImport(part(), specifier);
+    },
+  );
+
+  it('lets jsPDF through in the logic: the file is made there', async () => {
+    await expectAccepted(logic(), importing('jspdf'));
+  });
+
+  it('allows a dynamic import of pdf.js in one file, and of nothing else', async () => {
+    await expectAccepted(LAZY, loading('pdfjs-dist'));
+    await expectAccepted(LAZY, loading('pdfjs-dist/build/pdf.worker.min.mjs?url'));
+    await expectRefusedBy(LAZY, loading('react'), DYNAMIC);
+    await expectRefusedBy(LAZY, loading('../DocumentView'), DYNAMIC);
+    await expectRefusedBy(LAZY, loading('@onestrand/storage'), DYNAMIC);
+    await expectRefusedBy(LAZY, loading('../../../../industries/muster/core/src/index'), DYNAMIC);
+    await expectRefusedBy(LAZY, 'export const load = (name: string) => import(name);\n', DYNAMIC);
+  });
+
+  it('keeps every other file at import statements only', async () => {
+    await expectRefusedBy(part(), loading('pdfjs-dist'), DYNAMIC);
+    await expectRefusedBy(part('render-pages-copy.ts'), loading('pdfjs-dist'), DYNAMIC);
+    await expectRefusedBy(logic(), loading('pdfjs-dist'), DYNAMIC);
+  });
+
+  it('refuses a static import of another package in the file that loads on demand', async () => {
+    await expectNoImport(LAZY, '@onestrand/storage');
+    await expectAccepted(LAZY, importing('pdfjs-dist'));
+  });
+
+  it('is imported by no package below it', async () => {
+    for (const lower of [...PACKAGES, 'manifest', 'business', 'web-data', 'ui', 'web-device']) {
+      await expectNoImport(source(lower), `@onestrand/${NAME}`);
+    }
+  });
+
+  it('keeps the boundary rules of the real config for the logic, the part and the lazy file', async () => {
+    for (const file of [logic(), part(), LAZY]) {
+      const path = join(REPO_ROOT, file);
+      const [before, after] = (await Promise.all([
+        real.calculateConfigForFile(path),
+        linter.calculateConfigForFile(path),
+      ])) as { rules?: Record<string, unknown> }[];
+      for (const rule of BOUNDARY_RULES) {
+        expect(after?.rules?.[rule], rule).toEqual(before?.rules?.[rule]);
+      }
+    }
+  });
+});

@@ -9,11 +9,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { DocumentView, viewMessages, type PageRenderer } from '../src/web/index';
 
 /** A device with the parts printing and sharing read; the rest of the port is not touched by the view. */
-function fakeDevice(
-  options: { print?: () => void; share?: (data: ShareData) => Promise<void> } = {},
-) {
-  const print = options.print ?? vi.fn();
-  const share = options.share ?? vi.fn(() => Promise.resolve());
+function fakeDevice() {
+  const print = vi.fn<() => void>();
+  const share = vi.fn<(data: ShareData) => Promise<void>>(() => Promise.resolve());
   const device = {
     environment: {
       secureContext: true,
@@ -113,9 +111,7 @@ describe('the document view', () => {
     const { print } = setup();
     await screen.findAllByRole('img');
     expect(screen.getAllByRole('button', { name: 'Schliessen' }).length).toBeGreaterThanOrEqual(1);
-    expect((screen.getByRole('button', { name: 'Teilen' }) as HTMLButtonElement).disabled).toBe(
-      false,
-    );
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Teilen' }).disabled).toBe(false);
     await user.click(screen.getByRole('button', { name: 'Drucken' }));
     expect(print).toHaveBeenCalledTimes(1);
   });
@@ -151,9 +147,7 @@ describe('the document view', () => {
       .mockResolvedValue(blob());
     setup({ buildPdf });
     expect((await screen.findByRole('alert')).textContent).toContain(viewMessages.failed);
-    expect((screen.getByRole('button', { name: 'Drucken' }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Drucken' }).disabled).toBe(true);
     await user.click(screen.getByRole('button', { name: viewMessages.retry }));
     expect(await screen.findAllByRole('img')).toHaveLength(3);
     expect(buildPdf).toHaveBeenCalledTimes(2);

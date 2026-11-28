@@ -1,4 +1,4 @@
-// Origin: BanioX/Randen apps/web/src/ui/pdf/kit.ts @ e0f0907 — unchanged: pdfText and the helpers under it
+// Origin: BanioX/Randen apps/web/src/ui/pdf/kit.ts @ e0f0907 — adapted: pdfText and the helpers under it, moved into a file of their own; the code is the same
 /** The characters of the standard font beyond Latin-1 (WinAnsiEncoding). */
 const WIN_ANSI_EXTRA = new Set('€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ');
 
