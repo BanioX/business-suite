@@ -169,6 +169,12 @@ export const shellMessages = {
     lastDays: (days: number) => `Letzte Sicherung vor ${String(days)} Tagen.`,
     reminder:
       'Deine letzte Sicherung ist schon eine Weile her. Sichere die Daten wieder, dann ist alles geschützt.',
+    reminderNever:
+      'Du hast noch nie gesichert. Sichere die Daten, dann sind sie auch geschützt, wenn das Gerät verloren geht.',
+    needSettings:
+      'Dafür brauchst du das Recht «Einstellungen». Frage die Inhaber:in oder jemanden mit diesem Recht.',
+    backupNeedsOwner:
+      'Dieser Betrieb hält heikle Daten. Nur die Inhaber:in kann ihn sichern, weil die Datei sie enthält.',
     reminderDays: 'Erinnern nach',
     reminderDaysSuffix: 'Tagen ohne Sicherung',
     reminderDaysHint: 'Eine Zahl von 1 bis 365.',
@@ -207,6 +213,8 @@ export const shellMessages = {
     previewRows: 'Einträge',
     previewFiles: 'Dateien',
     previewTables: 'Einträge je Tabelle',
+    previewOtherBusiness: (name: string) =>
+      `Diese Sicherung gehört zu einem anderen Betrieb: ${name}. Dein geöffneter Betrieb bleibt, wie er ist.`,
     previewProblems: 'Diese Datei lässt sich nicht zurückholen',
     problemFormat: 'Die Datei hat ein anderes Format.',
     problemVersion: 'Die Datei stammt aus einer neueren Version der App.',
@@ -215,7 +223,10 @@ export const shellMessages = {
     restoreConfirmTitle: 'Sicherung zurückholen',
     restoreConfirmText: (name: string, day: string, rows: number) =>
       `Dein Betrieb ${name} wird auf diesem Gerät durch die Sicherung vom ${day} ersetzt (${String(rows)} Einträge). Was seither dazukam, geht verloren.`,
+    restoreConfirmOther: (name: string, day: string, rows: number) =>
+      `Der Betrieb ${name} wird aus der Sicherung vom ${day} neben deinem geöffneten Betrieb auf diesem Gerät angelegt (${String(rows)} Einträge). Liegt er hier schon, wird er ersetzt. Danach wählst du, wer du bist.`,
     restoreConfirm: 'Ersetzen',
+    restoreConfirmOtherAction: 'Zurückholen',
     restoring: 'Die Sicherung wird zurückgeholt',
     restored: 'Die Sicherung ist zurückgeholt.',
     restoreFailed: 'Das Zurückholen hat nicht geklappt. Auf deinem Gerät hat sich nichts geändert.',
@@ -223,6 +234,7 @@ export const shellMessages = {
     exportIntro: 'Die Tabellen als Datei, für Tabellenkalkulation oder zum Aufbewahren.',
     exportFormat: 'Format',
     exportCsv: 'CSV',
+    exportCsvHint: 'Die CSV-Datei trennt mit Strichpunkt, wie es Schweizer Tabellenkalkulationen erwarten.',
     exportJson: 'JSON',
     exportTable: 'Tabelle',
     exportAction: 'Exportieren',
@@ -230,7 +242,7 @@ export const shellMessages = {
     exportEmpty: 'Diese Tabelle hat keine Einträge.',
     exported: 'Der Export wurde heruntergeladen.',
     exportFailed: 'Der Export hat nicht geklappt.',
-    deleteTitle: 'Alles auf diesem Gerät löschen',
+    deleteTitle: 'Diesen Betrieb auf diesem Gerät löschen',
     deleteIntro:
       'Löscht deinen Betrieb mit allen Einträgen, Fotos und Dateien von diesem Gerät. Das lässt sich nicht rückgängig machen.',
     deleteBackupFirst: 'Sichere zuerst, wenn du die Daten noch brauchst.',

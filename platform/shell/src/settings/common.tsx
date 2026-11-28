@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { PageHeader } from '@onestrand/ui';
+import { Card, Notice, PageHeader, Section } from '@onestrand/ui';
 import type { MessageTree } from '@onestrand/i18n';
 import { useShellTexts } from '../config';
 import { SETTINGS_PATH, type SettingsPageId } from '../pages';
@@ -17,6 +17,22 @@ export function catalogueText(
     node = (node as Record<string, unknown>)[key];
   }
   return typeof node === 'string' && node !== '' ? node : undefined;
+}
+
+/** The label of a table: its de-CH name in the catalogue of the edition (`tables.<name>`), otherwise the id (TD-160). */
+export function tableLabel(catalogue: MessageTree, name: string): string {
+  return catalogueText(catalogue, 'tables', name) ?? name;
+}
+
+/** A section of «Daten» that the person may not use, and the reason; no button, nothing that changes data. */
+export function LockedSection({ title, text }: { title: string; text: string }) {
+  return (
+    <Section title={title} titleStyle="group">
+      <Card>
+        <Notice tone="info">{text}</Notice>
+      </Card>
+    </Section>
+  );
 }
 
 /** The page of the settings: the title of its row and the way back to the list. */

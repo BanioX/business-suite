@@ -9,12 +9,13 @@ import {
   SelectField,
   useToast,
 } from '@onestrand/ui';
-import type { TableDefinition } from '@onestrand/storage';
+import { alive, fieldSensitivity, type TableDefinition } from '@onestrand/storage';
 import { downloadFile } from '@onestrand/web-device';
 import { useDevice } from '@onestrand/web-device/web';
 import { useAppData } from '../app-data';
 import { useShellTexts } from '../config';
 import type { DataTools } from '../data-tools';
+import { tableLabel } from './common';
 
 export type ExportFormat = 'csv' | 'json';
 
@@ -24,11 +25,31 @@ export type ExportFormat = 'csv' | 'json';
  * file from here (TD-155).
  */
 export function exportableTables(tables: readonly TableDefinition[]): readonly TableDefinition[] {
-  return tables.filter(
-    (table) =>
-      table.backup &&
-      table.sensitivity !== 'sensitive' &&
-      !Object.values(table.fields).includes('sensitive'),
+  return tables.filter((table) => table.backup && !holdsSensitive(table));
+}
+
+/** Whether a table is `sensitive` as a whole or has a `sensitive` field. */
+function holdsSensitive(table: TableDefinition): boolean {
+  return table.sensitivity === 'sensitive' || Object.values(table.fields).includes('sensitive');
+}
+
+/** Whether a backup of these tables would hold sensitive data. */
+export function holdsSensitiveData(tables: readonly TableDefinition[]): boolean {
+  return tables.some((table) => table.backup && holdsSensitive(table));
+}
+
+/**
+ * The rows of an export: soft-deleted rows stay out (storage rule 6), and so does every field
+ * that is `sensitive`, even where a table slipped through the list.
+ */
+export function exportRows(
+  table: TableDefinition,
+  rows: readonly Record<string, unknown>[],
+): Record<string, unknown>[] {
+  return alive(rows).map((row) =>
+    Object.fromEntries(
+      Object.entries(row).filter(([field]) => fieldSensitivity(table, field) !== 'sensitive'),
+    ),
   );
 }
 
@@ -50,7 +71,12 @@ const cell = (value: unknown): string => {
 };
 
 /** The rows as CSV: one column for every field that any row has, in the order they first appear. */
-export function rowsToCsv(rows: readonly Record<string, unknown>[]): string {
+export const CSV_SEPARATOR = ';';
+
+export function rowsToCsv(
+  rows: readonly Record<string, unknown>[],
+  separator: string = CSV_SEPARATOR,
+): string {
   const columns: string[] = [];
   for (const row of rows) {
     for (const key of Object.keys(row)) {
@@ -59,9 +85,9 @@ export function rowsToCsv(rows: readonly Record<string, unknown>[]): string {
       }
     }
   }
-  const lines = [columns.map(cell).join(',')];
+  const lines = [columns.map((column) => cell(column)).join(separator)];
   for (const row of rows) {
-    lines.push(columns.map((column) => cell(row[column])).join(','));
+    lines.push(columns.map((column) => cell(row[column])).join(separator));
   }
   // The byte order mark lets a spreadsheet read the umlauts right.
   return `${BYTE_ORDER_MARK}${lines.join('\r\n')}\r\n`;
@@ -70,7 +96,7 @@ export function rowsToCsv(rows: readonly Record<string, unknown>[]): string {
 /** «Export»: one table of the business as a CSV or JSON file for the person to keep (SE-13). */
 export function ExportSection({ data }: { data: DataTools }) {
   const t = useShellTexts().data;
-  const { businessId, today } = useAppData();
+  const { businessId, today, catalogue } = useAppData();
   const device = useDevice();
   const toast = useToast();
   const tables = useMemo(() => exportableTables(data.tables.tables), [data.tables]);
@@ -88,8 +114,17 @@ export function ExportSection({ data }: { data: DataTools }) {
     data.backups.exportBackup(data.storage, businessId, { clock: data.clock }).then(
       (document) => {
         setBusy(false);
-        const rows = ((document.tables as Record<string, unknown[] | undefined>)[table] ??
-          []) as Record<string, unknown>[];
+        const definition = tables.find((entry) => entry.name === table);
+        if (definition === undefined) {
+          return;
+        }
+        const rows = exportRows(
+          definition,
+          ((document.tables as Record<string, unknown[] | undefined>)[table] ?? []) as Record<
+            string,
+            unknown
+          >[],
+        );
         if (rows.length === 0) {
           setMessage({ tone: 'warn', text: t.exportEmpty });
           return;
@@ -120,7 +155,7 @@ export function ExportSection({ data }: { data: DataTools }) {
           <div className="space-y-5">
             <SelectField
               label={t.exportTable}
-              options={tables.map((entry) => ({ value: entry.name, label: entry.name }))}
+              options={tables.map((entry) => ({ value: entry.name, label: tableLabel(catalogue, entry.name) }))}
               value={table}
               onChange={setTable}
             />
@@ -133,6 +168,7 @@ export function ExportSection({ data }: { data: DataTools }) {
               value={format}
               onChange={setFormat}
             />
+            {format === 'csv' ? <p className="text-muted text-sm">{t.exportCsvHint}</p> : null}
             {message === null ? null : <Notice tone={message.tone}>{message.text}</Notice>}
             <Button
               icon={FileDown}

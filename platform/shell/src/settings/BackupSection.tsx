@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Download, Share } from 'lucide-react';
 import { Button, Card, Notice, NumberField, Section, Switch, useToast } from '@onestrand/ui';
 import { MIN_PASSWORD_LENGTH } from '@onestrand/storage';
+import { isOwner } from '@onestrand/access';
+import { RIGHT_SETTINGS } from '@onestrand/business';
 import { daysBetween, type LocalDate } from '@onestrand/core';
 import {
   downloadFile,
@@ -14,6 +16,7 @@ import { useDevice } from '@onestrand/web-device/web';
 import { useAppData } from '../app-data';
 import { useShellTexts } from '../config';
 import type { DataTools } from '../data-tools';
+import { useRight } from '../hooks';
 import {
   MAX_REMINDER_DAYS,
   readLastBackup,
@@ -21,6 +24,8 @@ import {
   writeLastBackup,
   writeReminderDays,
 } from './device-notes';
+import { LockedSection } from './common';
+import { holdsSensitiveData } from './ExportSection';
 import { PasswordField } from './PasswordField';
 
 /** What a new backup is protected with, or why not yet; null means there is nothing to say. */
@@ -48,7 +53,18 @@ export async function buildBackupFile(
   if (check.backup === undefined) {
     throw new Error('The backup would not come back');
   }
-  const body = password === null ? text : await data.cipher.encryptBackup(text, password);
+  let body = text;
+  if (password !== null) {
+    body = await data.cipher.encryptBackup(text, password);
+    // The file only counts when it opens again with the same password and gives back the same text.
+    const envelope = data.cipher.readEnvelope(JSON.parse(body) as unknown);
+    if (envelope === 'invalid' || envelope === 'plain') {
+      throw new Error('The sealed backup would not come back');
+    }
+    if ((await data.cipher.decryptBackup(envelope, password)) !== text) {
+      throw new Error('The sealed backup would not come back');
+    }
+  }
   return new File([body], `${data.fileName}-${today}.json`, { type: 'application/json' });
 }
 
@@ -60,12 +76,26 @@ export async function buildBackupFile(
  */
 export function BackupSection({ data }: { data: DataTools }) {
   const t = useShellTexts().data;
+  const { access } = useAppData();
+  const mayChange = useRight(RIGHT_SETTINGS);
+  if (!mayChange) {
+    return <LockedSection title={t.backupTitle} text={t.needSettings} />;
+  }
+  // A table names no delicate right (TD-155), so a file with sensitive data is for the owner alone.
+  if (holdsSensitiveData(data.tables.tables) && !isOwner(access.profile)) {
+    return <LockedSection title={t.backupTitle} text={t.backupNeedsOwner} />;
+  }
+  return <BackupForm data={data} />;
+}
+
+function BackupForm({ data }: { data: DataTools }) {
+  const t = useShellTexts().data;
   const { today, businessId, device: store } = useAppData();
   const device = useDevice();
   const toast = useToast();
   const [installedIos] = useState(() => isInstalledIos(device.environment));
-  const [last, setLast] = useState<LocalDate | null>(() => readLastBackup(store));
-  const [days, setDays] = useState<number | null>(() => readReminderDays(store));
+  const [last, setLast] = useState<LocalDate | null>(() => readLastBackup(store, businessId));
+  const [days, setDays] = useState<number | null>(() => readReminderDays(store, businessId));
   const [protect, setProtect] = useState(false);
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
@@ -75,8 +105,8 @@ export function BackupSection({ data }: { data: DataTools }) {
   const [previewOnly, setPreviewOnly] = useState(false);
 
   const problem = protect ? passwordProblem(password, repeat) : null;
-  const reminderDays = days ?? readReminderDays(store);
-  const reminder = last !== null && daysBetween(last, today) >= reminderDays;
+  const reminderDays = days ?? readReminderDays(store, businessId);
+  const reminder = last === null || daysBetween(last, today) >= reminderDays;
 
   const lastText =
     last === null
@@ -88,7 +118,7 @@ export function BackupSection({ data }: { data: DataTools }) {
           : t.lastDays(daysBetween(last, today));
 
   const finish = (text: string) => {
-    writeLastBackup(store, today);
+    writeLastBackup(store, businessId, today);
     setLast(today);
     setPrepared(null);
     setPreviewOnly(false);
@@ -141,7 +171,9 @@ export function BackupSection({ data }: { data: DataTools }) {
       <Card>
         <div className="space-y-5">
           <p>{lastText}</p>
-          {reminder ? <Notice tone="warn">{t.reminder}</Notice> : null}
+          {reminder ? (
+            <Notice tone="warn">{last === null ? t.reminderNever : t.reminder}</Notice>
+          ) : null}
           <NumberField
             label={t.reminderDays}
             hint={t.reminderDaysHint}
@@ -152,7 +184,7 @@ export function BackupSection({ data }: { data: DataTools }) {
             onChange={(value) => {
               setDays(value);
               if (value !== null && value >= 1 && value <= MAX_REMINDER_DAYS) {
-                writeReminderDays(store, value);
+                writeReminderDays(store, businessId, value);
               }
             }}
           />
