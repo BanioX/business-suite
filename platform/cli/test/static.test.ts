@@ -81,7 +81,7 @@ describe('no network', () => {
       expect(/process\.(env|argv)/.test(withoutComments(code)), name).toBe(false);
     }
     // The start file hands over its own arguments and nothing else of the process.
-    expect(/process\.env/.test(withoutComments(BIN.code))).toBe(false);
+    expect(withoutComments(BIN.code).includes('process.env')).toBe(false);
   });
 
   it('has no German text in the start file: its one line is English, for developers', () => {
