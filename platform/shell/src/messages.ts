@@ -102,12 +102,12 @@ export const shellMessages = {
     offText: (name: string, others: string) =>
       others === ''
         ? `${name} wird ausgeschaltet. Die Daten bleiben erhalten.`
-        : `${name} wird ausgeschaltet, und mit ihr ${others}, weil sie darauf bauen. Die Daten bleiben erhalten.`,
+        : `${name} wird ausgeschaltet, ebenso ${others}, weil diese darauf bauen. Die Daten bleiben erhalten.`,
     onTitle: 'Funktion einschalten',
     onText: (name: string, others: string) =>
       others === ''
         ? `${name} wird eingeschaltet.`
-        : `${name} wird eingeschaltet, und mit ihr ${others}, weil sie dafür nötig sind.`,
+        : `${name} wird eingeschaltet, ebenso ${others}, weil diese dafür nötig sind.`,
     confirmOn: 'Einschalten',
     confirmOff: 'Ausschalten',
     switched: 'Gespeichert',

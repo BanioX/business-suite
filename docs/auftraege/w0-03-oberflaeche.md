@@ -55,6 +55,8 @@ Bilder, was gebaut ist, was für die Branchen bereitsteht (Steckplätze), Schuld
 
 ## Stand
 
+Stufe 3b1 (Seiten der Einstellungen: Betrieb, Funktionen, Team, Daten, Über, Lizenzen) gebaut, 28.11.2026: `platform/shell/src/settings/`, `tools/licences-list.mjs`; offen daraus TD-154 bis TD-159 (Logo, Export nach Funktion, Ereignis beim Zurückholen, Listen-Optionen, Lizenzen je Ausgabe, Team-Vorlagen). Ausgaben geben `data`, `rights` und `appVersion` an `EditionShell`.
+
 Schritt 1 (`@onestrand/ui`, P-08) gebaut, 28.11.2026; Schritt 3 (`@onestrand/web-device`, P-10) gebaut, 28.11.2026; Schritt 4 (`@onestrand/pdf`, P-11) gebaut, 28.11.2026; Schritt 2 (`@onestrand/shell`) zur Hälfte gebaut (Stufe 3a), 28.11.2026; Schritte 5 bis 7 und Stufe 3b offen. Geerntet aus `BanioX/Randen` @ `e0f0907` (`apps/web/src/ui`, `index.css`, `test-setup.ts`, `scripts/check-contrast.mjs`), jede Datei mit Herkunftsvermerk ([`../herkunft.md`](../herkunft.md)).
 
 **Schritt 1, `@onestrand/ui`:** Werkzeuge für React-Pakete (React 19, jsdom, Testing Library, Regeln der Hooks; Tailwind 4 im Kit, Vite nur für die Galerie), das Kit mit neutralen Tokens, Thema als Parameter der Ausgabe, Kontrastprüfung je Thema, Kit-Texte in de-CH, Galerie mit Vorschaubildern. Beschreibung: [`platform/ui/api.md`](../../platform/ui/api.md).

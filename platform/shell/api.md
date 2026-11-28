@@ -1,6 +1,6 @@
 # @onestrand/shell (P-09, Stufe 3a)
 
-Der Rahmen der App: die fünf Punkte nach [S-26](../../docs/entscheide.md), Routen aus Steckplätzen, die Hooks (`useQuery`, `useCommand`, `useFeature`, `useRight`, `useDetailed`), `defineIndustryWeb` und der Start der Daten. Schicht «React» (`REACT_PACKAGES`, `PLATFORM_LAYERS`, `REACT_WEB_PARTS` in `eslint.config.js`): React, `react-router`, die Pakete der Daten, der Rechte, der Manifeste, das Kit und die React-Teile von `web-device` und `pdf`. Kein `react-dom` (die Ausgabe hängt die App ein), keine Branche. Stufe 3b (Seiten Betrieb, Funktionen, Team, Daten, Über, Lizenzen, Wechsel des Betriebs, «Heute», Gerätemodus) füllt die benannten leeren Routen.
+Der Rahmen der App: die fünf Punkte nach [S-26](../../docs/entscheide.md), Routen aus Steckplätzen, die Hooks (`useQuery`, `useCommand`, `useFeature`, `useRight`, `useDetailed`), `defineIndustryWeb` und der Start der Daten. Schicht «React» (`REACT_PACKAGES`, `PLATFORM_LAYERS`, `REACT_WEB_PARTS` in `eslint.config.js`): React, `react-router`, die Pakete der Daten, der Rechte, der Manifeste, das Kit und die React-Teile von `web-device` und `pdf`. Kein `react-dom` (die Ausgabe hängt die App ein), keine Branche. Stufe 3b1 hat die Seiten der Einstellungen gefüllt (Betrieb, Funktionen, Team, Daten, Über, Lizenzen); Wechsel des Betriebs, «Heute» und Gerätemodus folgen.
 
 ```ts
 import { EditionStart, EditionShell, defineIndustryWeb, useQuery, useCommand } from '@onestrand/shell';
@@ -31,6 +31,16 @@ import { EditionStart, EditionShell, defineIndustryWeb, useQuery, useCommand } f
 7. **Start.** `EditionStart` ruft `openEditionData(composed, { ledger, … })` und gibt der Kindfunktion die Daten; die Ausgabe wählt Betrieb und handelnde Person (`DEVICE_NAMES`), baut `startEdition` und hängt `EditionShell` ein. `createBrowserDevice()` einmal beim Start. `requestPersistentStorage` ruft die Ausgabe, nicht die Shell.
 8. **Texte nur aus `shellMessages`** (de-CH, du, ss); eine andere Sprache über `ShellConfigProvider config={{ texts }}`.
 9. **Grenzen.** Die Shell erreicht `window` und `document` und sonst keine Globalen; Speicher geht über `DeviceStore` aus `web-data`; `sessionStorage` nur über `window` im Merkzeichen für das Neuladen (SE-12).
+
+## Die Seiten der Einstellungen (Stufe 3b1)
+
+`EditionShell` nimmt dazu `data` (`DataTools`: `storage`, `backups`, `cipher`, `tables`, `clock`, `fileName`, optional `reload`), `rights` (das Register der heiklen Rechte) und `appVersion`; ohne `data` sagt «Daten», dass dieses Gerät nichts sichern kann. Jede Seite folgt `SETTINGS_PAGES` (Route und Zeile gleich), und wer ein Recht nicht hat, sieht nie einen Knopf, der Daten ändert.
+
+1. **Betrieb:** Name, Adresse, Kontakt, Kanton, MWST-Art, IBAN (Prüfziffer vor dem Senden) und die Optionen der eingeschalteten Funktionen, alles über `business.update` und `business.features.setOption`. Ohne das Recht `settings` ist die Seite schreibgeschützt (`<fieldset disabled>`), ohne Knopf. Das Logo fehlt (TD-154).
+2. **Funktionen:** das Register nach Modulen, «braucht …» je Funktion; ein Schalter, der andere mitnimmt, fragt und nennt sie (`switchFeature` rechnet vorher). Kern ist nicht schaltbar.
+3. **Team:** Name und Rolle (Inhaber:in fest, eigene Profile mit Stufe je Funktion und besonderen Rechten), Person hinzufügen, aus dem Dienst nehmen; ohne `people_roles` nur lesen. Die letzte Inhaber:in schützt der Befehl (`business.last_owner`).
+4. **Daten:** Sichern (mit oder ohne Passwort, `buildBackupFile` prüft die Datei mit dem Kit, bevor sie zählt; auf iPhone und iPad erst bereitstellen, dann teilen; der Tag und die Tage bis zur Erinnerung im Speicher des Geräts), Zurückholen (Vorschau, Passwort, ausdrückliche Bestätigung; ohne sie ändert sich nichts), Export (CSV oder JSON einer Tabelle ohne `sensitive`), Löschen (Name tippen, dann `purge`, das Gerät vergisst den Betrieb), Speicher des Geräts als Zahl.
+5. **Über** und **Lizenzen:** Name und Version der Ausgabe, «von Onestrand», Daten bleiben auf dem Gerät; die Liste kommt aus `settings/licences.generated.json`, geschrieben von `node tools/licences-list.mjs` aus dem Lockfile (Test gegen das Lockfile in `tools/test/licences-list.test.ts`).
 
 ## Beispiel
 
