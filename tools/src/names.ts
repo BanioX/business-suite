@@ -45,6 +45,9 @@ import type { Problem } from './repo-files.ts';
 /** The type of an event: `<thing>.<what_happened>`, the form `DomainEventSchema` of the contract package takes. */
 export const EVENT_TYPE_PATTERN = /^[a-z][a-z_]*\.[a-z][a-z_]*$/;
 
+/** What `$schema` of the register says, exactly: the schema beside it, by relative path, never a URL. */
+export const NAMES_SCHEMA_REFERENCE = 'schemas/names.schema.json';
+
 /** The register, from the root of the repository. */
 export const NAMES_PATH = 'registry/names.json';
 
@@ -68,7 +71,7 @@ export const NAME_STATUSES = ['active', 'reserved'] as const;
 export type NameStatus = (typeof NAME_STATUSES)[number];
 
 /** The form of an identifier, by kind. */
-const NAME_FORM: Readonly<Record<NameKind, RegExp>> = {
+export const NAME_FORM: Readonly<Record<NameKind, RegExp>> = {
   // The platform and the tools, or the core of an industry.
   package: /^@onestrand(?:-industry)?\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/,
   table: /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/,
@@ -81,7 +84,8 @@ const NAME_FORM: Readonly<Record<NameKind, RegExp>> = {
   right: RIGHT_ID_PATTERN,
 };
 
-const OWNER = /^(?:head|platform|industry:[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/;
+/** The owner of a name: `head`, `platform` or `industry:<id>`. */
+export const NAME_OWNER = /^(?:head|platform|industry:[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/;
 
 const TOP_LEVEL = ['$schema', 'about', 'version', 'names'];
 const ENTRY_FIELDS = ['kind', 'name', 'owner', 'status', 'note'];
@@ -139,7 +143,7 @@ function readEntry(value: unknown, where: string): NameEntry | string[] {
   } else if (isKind(kind) && !NAME_FORM[kind].test(name)) {
     reasons.push(`${where}: "${name}" has not the form of a ${kind} (${String(NAME_FORM[kind])})`);
   }
-  if (typeof owner !== 'string' || !OWNER.test(owner)) {
+  if (typeof owner !== 'string' || !NAME_OWNER.test(owner)) {
     reasons.push(`${where}: owner must be head, platform or industry:<id>`);
   }
   if (!isStatus(status)) {
@@ -185,6 +189,9 @@ export function readNames(text: string | undefined): {
   const reasons = unknownKeys(data, TOP_LEVEL).map((key) => `unknown field "${key}"`);
   if (data.version !== 1) {
     reasons.push('version must be 1');
+  }
+  if (data.$schema !== undefined && data.$schema !== NAMES_SCHEMA_REFERENCE) {
+    reasons.push(`$schema must be exactly "${NAMES_SCHEMA_REFERENCE}" (a relative path, no URL)`);
   }
   const entries: NameEntry[] = [];
   if (!Array.isArray(data.names)) {

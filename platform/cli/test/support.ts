@@ -164,7 +164,11 @@ export interface MemoryIo extends CliIo {
   passwordReads: number;
 }
 
-export function memoryIo(files: Record<string, string>, password?: string): MemoryIo {
+export function memoryIo(
+  files: Record<string, string>,
+  password?: string,
+  interactive = false,
+): MemoryIo {
   const map = new Map(
     Object.entries(files).map(([path, text]) => [path, new TextEncoder().encode(text)]),
   );
@@ -182,7 +186,15 @@ export function memoryIo(files: Record<string, string>, password?: string): Memo
         ? Promise.reject(new Error('ENOENT: no such file'))
         : Promise.resolve(found);
     },
+    interactive,
+    exists: (path) => Promise.resolve(map.has(path)),
+    realPath: (path) => Promise.resolve(path),
     writeFile: (path, text) => {
+      if (map.has(path)) {
+        return Promise.reject(
+          Object.assign(new Error('EEXIST: file already exists'), { code: 'EEXIST' }),
+        );
+      }
       io.writes.push(path);
       map.set(path, new TextEncoder().encode(text));
       return Promise.resolve();

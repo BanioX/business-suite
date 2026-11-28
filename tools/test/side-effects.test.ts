@@ -173,6 +173,19 @@ describe('the kinds of the suite', () => {
     expect(problems.join('\n')).toContain('`node:fs`');
   });
 
+  it('finds the files of the command line also by the bare name of the module', () => {
+    for (const text of [
+      "import { readFile } from 'fs';\n",
+      'import { readFile } from "fs/promises";\n',
+    ]) {
+      const files = [file('platform/cli/src/node-io.ts', text)];
+      const problems = sideEffectGuardProblems({ files, register: register() }).map(formatProblem);
+      expect(problems.join('\n'), text).toContain('`node:fs`');
+    }
+    const other = [file('platform/cli/src/x.ts', "import { x } from 'fs-extra';\n")];
+    expect(sideEffectGuardProblems({ files: other, register: register() })).toEqual([]);
+  });
+
   it('finds the wake lock and the badge in shipped code without a row', () => {
     const files = [
       file('platform/web-device/src/browser.ts', "await navigator.wakeLock.request('screen');\n"),

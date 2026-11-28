@@ -120,6 +120,9 @@ export async function openBackup(
     return { ok: false, exit: 1, message: say('envelopeDamaged') };
   }
   if (envelope !== 'plain') {
+    if (io.interactive) {
+      io.err(say('passwordPrompt'));
+    }
     const password = await io.readPassword();
     if (password === undefined || password === '') {
       return { ok: false, exit: 2, message: say('passwordMissing') };

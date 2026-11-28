@@ -6,9 +6,9 @@ const argv = process.argv.slice(2);
 const flag = argv.indexOf('--edition');
 const bundle = flag === -1 ? undefined : argv[flag + 1];
 if (bundle === undefined) {
-  process.stderr.write(
-    'Nenne mit --edition <datei.mjs> das Bündel der Ausgabe, deren Sicherung du lesen willst.\n',
-  );
+  // A line for developers who wire the bundle, in English; every text for a person is in
+  // src/messages.ts.
+  process.stderr.write('Usage: onestrand --edition <bundle.mjs> <command> [arguments]\n');
   process.exit(2);
 }
 argv.splice(flag, 2);

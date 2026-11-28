@@ -4,7 +4,7 @@ import type { Id } from '@onestrand/core';
 import type { CheckedBackup } from '@onestrand/storage';
 import type { Business } from '@onestrand/business';
 import type { AnyTableRegistry } from '@onestrand/storage';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { parseArgs, UsageError, type OptionSpec } from './args';
 import { toCsv } from './csv';
 import type { CliIo } from './io';
@@ -39,9 +39,8 @@ function fileOf(words: readonly string[], command: string): string {
   if (file === undefined) {
     throw new UsageError('missingFile', { command });
   }
-  const extra = rest[0];
-  if (extra !== undefined && command !== 'query') {
-    throw new UsageError('unexpectedArgument', { name: extra });
+  if (rest.length > 0 && command !== 'query') {
+    throw new UsageError('unexpectedArgument', { position: 4 });
   }
   return file;
 }
@@ -115,7 +114,7 @@ async function backupCheck(
  * refused. The contract says which operations are queries; this says it a second time, where the
  * operation would run.
  */
-function queriesOnly(inner: Transport): Transport {
+export function queriesOnly(inner: Transport): Transport {
   return {
     send: (request) => {
       if (request.kind !== 'query') {
@@ -159,8 +158,8 @@ async function backupQuery(
   if (file === undefined) {
     throw new UsageError('missingFile', { command: 'query' });
   }
-  if (rest[0] !== undefined) {
-    throw new UsageError('unexpectedArgument', { name: rest[0] });
+  if (rest.length > 0) {
+    throw new UsageError('unexpectedArgument', { position: 5 });
   }
   // Refused before the file is read: a command is no question for this tool.
   const operation = name === undefined ? undefined : environment.edition.contract[name];
@@ -291,8 +290,9 @@ async function backupExport(
       );
     }
   } else {
+    const folder = resolve(out);
     const targets = [...tables].map(([name, rows]) => ({
-      path: resolve(out, `${name}.${extension}`),
+      path: resolve(folder, `${name}.${extension}`),
       text: render(rows),
     }));
     // Never into the file that is read: check every target before the first one is written.
@@ -302,15 +302,32 @@ async function backupExport(
       throw new UsageError('exportWouldOverwrite', { path: clash.path });
     }
     try {
-      await io.makeDir(resolve(out));
+      await io.makeDir(folder);
+      // The same file under another name: a link in the folder, or a folder that is a link.
+      const realSource = await io.realPath(source);
+      const realFolder = await io.realPath(folder);
+      for (const target of targets) {
+        if (resolve(realFolder, basename(target.path)) === realSource) {
+          throw new UsageError('exportWouldOverwrite', { path: target.path });
+        }
+        if (await io.exists(target.path)) {
+          throw new UsageError('outputExists', { path: target.path });
+        }
+      }
       for (const target of targets) {
         await io.writeFile(target.path, target.text);
         io.out(say('exported', { path: target.path }));
       }
     } catch (error) {
+      if (error instanceof UsageError) {
+        throw error;
+      }
+      if ((error as { code?: unknown }).code === 'EEXIST') {
+        throw new UsageError('outputExists', { path: folder });
+      }
       io.err(
         say('cannotWrite', {
-          path: resolve(out),
+          path: folder,
           reason: error instanceof Error ? error.message : String(error),
         }),
       );

@@ -79,6 +79,9 @@ import type { GitCommit } from './git.ts';
 import { compileGlob, type Glob, globProblems } from './globs.ts';
 import type { Problem } from './repo-files.ts';
 
+/** What `$schema` of the register says, exactly: the schema beside it, by relative path, never a URL. */
+export const OWNERS_SCHEMA_REFERENCE = 'schemas/owners.schema.json';
+
 /** The register, from the root of the repository. */
 export const REGISTER_PATH = 'registry/owners.json';
 
@@ -158,13 +161,13 @@ const ID_SHAPE = '[a-z][a-z0-9]*(?:-[a-z0-9]+)*';
 const ID = new RegExp(`^${ID_SHAPE}$`);
 
 /** An owner: `head`, `facts`, `platform:<package>`, `industry:<id>`; `*` for «the path says». */
-const OWNER = new RegExp(`^(?:head|facts|(?:platform|industry):(?:\\*|${ID_SHAPE}))$`);
+export const OWNER = new RegExp(`^(?:head|facts|(?:platform|industry):(?:\\*|${ID_SHAPE}))$`);
 
 /** The name of an order: `W0-01`, `HEAD`, `branche-maler`. */
-const ORDER_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+export const ORDER_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 /** The name of a family of orders: as an order, with exactly one `*` and something beside it. */
-const ORDER_FAMILY = /^(?=.*[A-Za-z0-9])[A-Za-z0-9._-]*\*[A-Za-z0-9._-]*$/;
+export const ORDER_FAMILY = /^(?=.*[A-Za-z0-9])[A-Za-z0-9._-]*\*[A-Za-z0-9._-]*$/;
 
 const PLACEHOLDER = /<(?:name|id)>/g;
 
@@ -353,6 +356,9 @@ export function parseRegister(value: unknown): Parsed<Register> {
   const problems = [
     ...unknownKeys(value, TOP_LEVEL, 'the register'),
     ...(value.about === undefined || typeof value.about === 'string' ? [] : ['«about» is a text']),
+    ...(value.$schema === undefined || value.$schema === OWNERS_SCHEMA_REFERENCE
+      ? []
+      : [`«$schema» is exactly "${OWNERS_SCHEMA_REFERENCE}" (a relative path, no URL)`]),
     ...(value.version === 1 ? [] : ['«version» is 1: this tool reads no other format']),
     ...owners.problems,
     ...orders.problems,

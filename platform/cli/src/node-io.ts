@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import type { Readable } from 'node:stream';
 import type { CliIo } from './io';
@@ -7,10 +7,21 @@ import type { CliIo } from './io';
 export function nodeIo(stdin: Readable = process.stdin): CliIo {
   return {
     readFile: async (path) => new Uint8Array(await readFile(path)),
-    writeFile: (path, text) => writeFile(path, text, 'utf8'),
+    // `wx`: create only. An existing path, a link included, is never followed and never replaced.
+    writeFile: (path, text) => writeFile(path, text, { encoding: 'utf8', flag: 'wx' }),
+    exists: async (path) => {
+      try {
+        await lstat(path);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    realPath: (path) => realpath(path),
     makeDir: async (path) => {
       await mkdir(path, { recursive: true });
     },
+    interactive: (stdin as { isTTY?: boolean }).isTTY === true,
     readPassword: async () => {
       const lines = createInterface({ input: stdin });
       try {

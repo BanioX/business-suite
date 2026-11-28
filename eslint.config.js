@@ -1,6 +1,7 @@
 // @ts-check
 import js from '@eslint/js';
 import reactHooks from 'eslint-plugin-react-hooks';
+import { builtinModules } from 'node:module';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -83,7 +84,7 @@ const BROWSER_PACKAGES = {
  * The packages of the layer «Node» (order W0-04): a command line that reads and writes files and the
  * standard streams. It is held to every rule of a pure package (layers, import statements only, no
  * browser global, no React) with two differences: it may import the modules of Node and reach the
- * globals named here, and the modules of the network stay closed (`NETWORK_MODULES`). A new Node
+ * globals named here, and the modules of the network stay closed (`NODE_MODULES_ALLOWED`). A new Node
  * package is a decision made in three places: here, in tools/test/lint-boundaries.test.ts, and in
  * the Node types of its `tsconfig.src.json`.
  */
@@ -92,11 +93,39 @@ const NODE_PACKAGES = {
 };
 
 /**
- * What talks to a network, or starts a program that can: closed for every package of the layer
- * «Node», with and without the `node:` prefix.
+ * The Node modules a package of the layer «Node» may import, by name (an allow list: every other
+ * module of Node is closed, with and without the `node:` prefix, because a module that is not on
+ * the list may start a program, open a socket, load code (`node:module`, `node:vm`) or reach the
+ * process from outside (`node:inspector`, `node:worker_threads`). A module joins the list by a
+ * decision in this file and in tools/test/lint-boundaries.test.ts, never by a package alone.
  */
-const NETWORK_MODULES =
-  '^(node:)?(http|https|http2|net|dns|dns/promises|dgram|tls|child_process|cluster)(/.*)?$';
+const NODE_MODULES_ALLOWED = [
+  'fs',
+  'fs/promises',
+  'path',
+  'crypto',
+  'readline',
+  'stream',
+  'url',
+  'process',
+];
+
+/**
+ * Matches every module of Node that is not on `NODE_MODULES_ALLOWED`: any `node:` specifier, and
+ * any bare name of a built-in module (`builtinModules` of the running Node, so a new one is closed
+ * without anyone remembering it).
+ */
+const NODE_MODULES_CLOSED = (() => {
+  const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+  const roots = [...new Set(builtinModules.map((name) => name.replace(/^node:/, '').split('/')[0]))]
+    .filter((name) => !name.startsWith('_'))
+    .map(escape);
+  const allowed = NODE_MODULES_ALLOWED.map(escape).join('|');
+  return `^(?!(?:node:)?(?:${allowed})$)(?:node:.*|(?:${roots.join('|')})(?:/.*)?)$`;
+})();
+
+/** Globals that open a connection or reach the global object, closed for the layer «Node» on top. */
+const NODE_CLOSED_GLOBALS = ['WebSocket', 'EventSource', 'globalThis', 'global', 'self'];
 
 /**
  * The packages of the layer «React» (docs/architektur.md, 3.2): their whole `src/` is React. Each
@@ -270,9 +299,8 @@ function platformBoundaries(
             ? [
                 node
                   ? {
-                      regex: NETWORK_MODULES,
-                      message:
-                        'A Node package of the suite talks to no network and starts no program (order W0-04).',
+                      regex: NODE_MODULES_CLOSED,
+                      message: `A Node package of the suite imports only ${NODE_MODULES_ALLOWED.join(', ')}: no network, no other program, no loading of code (order W0-04).`,
                     }
                   : {
                       regex: '^node:',
@@ -475,6 +503,7 @@ export default tseslint.config(
         'no-restricted-globals': [
           'error',
           ...PURE_RESTRICTED_GLOBALS.filter((global) => !reach.includes(global)),
+          ...(name in NODE_PACKAGES ? NODE_CLOSED_GLOBALS : []),
         ],
       },
     }),

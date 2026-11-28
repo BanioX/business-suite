@@ -1,10 +1,17 @@
+/**
+ * A text that starts like a formula (`=`, `+`, `-`, `@`, a tab, a carriage return) is calculated by
+ * a spreadsheet that opens the file. An apostrophe in front turns it back into text. Numbers are
+ * not texts: a negative number stays a number.
+ */
+const FORMULA_START = /^[=+\-@\t\r]/;
+
 /** One cell as text: nothing is empty, a nested value is JSON, the rest is what it says. */
 function cell(value: unknown): string {
   if (value === undefined || value === null) {
     return '';
   }
   if (typeof value === 'string') {
-    return value;
+    return FORMULA_START.test(value) ? `'${value}` : value;
   }
   if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
     return String(value);

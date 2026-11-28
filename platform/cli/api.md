@@ -28,12 +28,15 @@ Exit-Code: 0 in Ordnung, 1 etwas gefunden (die Sicherung liesse sich nicht zurü
 
 ## Regeln, die du kennen musst
 
-1. **Die Datei bleibt, wie sie ist.** Die Kommandozeile öffnet sie nur zum Lesen. Eine Ausgabe, deren Pfad die gelesene Datei wäre, wird vor dem ersten Schreiben abgewiesen (Exit 2). Ein Test prüft die Datei Byte für Byte nach jedem Befehl.
-2. **Nur Abfragen.** Ein Befehl wird abgewiesen, bevor die Datei gelesen wird (Exit 2); dazu lässt der Transport, den der Client bekommt, nur `kind: 'query'` durch. Die Abfrage läuft auf einer Kopie im Arbeitsspeicher.
-3. **Das Passwort kommt nur aus der Standardeingabe** (eine Zeile). Jede Option, die ein Passwort trägt (`--password`, `--passwort`, `--pw`, `--key`, `--secret`), ist ein Fehler; Umgebungsvariablen und `process.argv` liest das Paket nicht (ein Test prüft den Quelltext).
-4. **Kein Netz:** keine Module `http`, `https`, `net`, `dns`, `tls`, `dgram`, `child_process`, kein `fetch` (Lint-Schicht und Test des Quelltexts).
-5. **Die Ausgabe muss das Kit stellen:** Format, Version und Tabellen kommen aus der zusammengesetzten Ausgabe; eine Sicherung einer anderen Ausgabe oder neueren Version wird abgewiesen (Exit 1).
-6. **Heikle Tabellen:** Der Export schreibt, was die Person selbst gesichert hat, und nennt auf der Fehlerausgabe, welche Tabellen heikel sind.
-7. **Texte** stehen im Katalog `CLI_MESSAGES` (de-CH, «du»).
+1. **Die Datei bleibt, wie sie ist.** Die Kommandozeile öffnet sie nur zum Lesen. Eine Ausgabe, deren Pfad die gelesene Datei wäre, wird vor dem ersten Schreiben abgewiesen (Exit 2), auch wenn sie über einen Link, einen Link auf den Ordner oder einen Link auf die Sicherung dorthin führt (Vergleich der `realpath`). Ein Test mit echten Dateien prüft die Datei Byte für Byte nach jedem Befehl.
+2. **Der Export ersetzt nie eine Datei.** Jede Ausgabe wird mit `wx` angelegt (nur neu, ein Link wird nie verfolgt); gibt es den Pfad schon, auch als Link, bricht der Export vor dem ersten Schreiben ab: «gibt es schon», Exit 2. Wähle einen leeren Ordner.
+3. **Nur Abfragen.** Ein Befehl wird abgewiesen, bevor die Datei gelesen wird (Exit 2); dazu lässt der Transport, den der Client bekommt, nur `kind: 'query'` durch. Die Abfrage läuft auf einer Kopie im Arbeitsspeicher.
+4. **Das Passwort kommt nur aus der Standardeingabe** (eine Zeile). Jede Option, die ein Passwort trägt (`--password`, `--passwort`, `--pw`, `--key`, `--secret`), ist ein Fehler; Umgebungsvariablen und `process.argv` liest das Paket nicht (ein Test prüft den Quelltext).
+5. **Kein Netz, nur eine Liste von Node-Modulen:** erlaubt sind `fs`, `fs/promises`, `path`, `crypto`, `readline`, `stream`, `url`, `process` (mit und ohne `node:`); jedes andere Modul von Node ist zu (auch `module`, `vm`, `inspector`, `worker_threads`, `os`). Zu sind ausserdem `fetch`, `WebSocket`, `EventSource` und das globale Objekt (`globalThis`, `global`, `self`). Lint-Schicht und Test des Quelltexts, der auch `bin/onestrand.mjs` liest.
+6. **Die Ausgabe muss das Kit stellen:** Format, Version und Tabellen kommen aus der zusammengesetzten Ausgabe; eine Sicherung einer anderen Ausgabe oder neueren Version wird abgewiesen (Exit 1).
+7. **Heikle Tabellen:** Der Export schreibt, was die Person selbst gesichert hat, und nennt auf der Fehlerausgabe, welche Tabellen heikel sind.
+8. **Texte** stehen im Katalog `CLI_MESSAGES` (de-CH, «du»). Ausnahme: Die eine Aufruf-Zeile von `bin/onestrand.mjs` (fehlendes `--edition`) ist Englisch und für Entwickler:innen, die das Bündel verdrahten; ein Test hält den Starter frei von deutschem Text.
+9. **Ein Passwort wird nie wiederholt.** Ein unerwartetes Argument wird nur mit seiner Stelle genannt («an Stelle 4»), nie mit seinem Wortlaut, denn es könnte ein Passwort sein. Ist die Standardeingabe ein Terminal, steht vor dem Lesen eine Aufforderung auf der Fehlerausgabe; bei einer Pipe nicht.
+10. **CSV und Formeln.** In CSV bekommt ein Text, der mit `=`, `+`, `-`, `@`, Tabulator oder Wagenrücklauf beginnt, ein Hochkomma davor, damit eine Tabellenkalkulation ihn nicht rechnet. Zahlen bleiben Zahlen (`-5` bleibt `-5`). JSON bleibt, wie es ist. Wer die Rohwerte braucht, nimmt JSON. Rest der Schuld: TD-178.
 
 Schulden: TD-175 bis TD-181.

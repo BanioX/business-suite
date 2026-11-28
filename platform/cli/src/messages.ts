@@ -31,13 +31,16 @@ export const CLI_MESSAGES = {
   optionNeedsValue: 'Die Option {name} braucht einen Wert.',
   passwordNotAsArgument:
     'Das Passwort gehört nicht in ein Argument. Gib es in der Standardeingabe mit (eine Zeile).',
-  unexpectedArgument: 'Unerwartetes Argument «{name}».',
+  unexpectedArgument: 'Unerwartetes Argument an Stelle {position}.',
+  passwordPrompt: 'Passwort der Sicherung (eine Zeile):',
   exportNeedsFormat: 'Wähle das Format: --csv oder --json.',
   exportCsvNeedsTarget:
     'CSV gibt es je Tabelle: Nenne mit --table eine Tabelle oder mit --out einen Ordner.',
   exportBothFormats: 'Wähle entweder --csv oder --json, nicht beides.',
   exportWouldOverwrite:
     'Abgebrochen: «{path}» ist die Sicherungsdatei selbst. Die Kommandozeile schreibt nie hinein; wähle einen anderen Ordner.',
+  outputExists:
+    'Abgebrochen: «{path}» gibt es schon. Die Kommandozeile ersetzt nie eine Datei; wähle einen leeren Ordner.',
   unknownTable: 'Die Sicherung hat keine Tabelle «{name}». Es gibt: {names}.',
   commandRefused:
     '«{name}» ist ein Befehl. Die Kommandozeile beantwortet nur Abfragen und ändert nichts.',

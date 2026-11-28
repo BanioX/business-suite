@@ -1,3 +1,4 @@
+import { builtinModules } from 'node:module';
 import { join } from 'node:path';
 import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
@@ -1440,6 +1441,12 @@ describe('the command line: a package of the layer «Node»', () => {
     'node:crypto',
     'node:readline',
     'node:stream',
+    'node:url',
+    'node:process',
+    'fs',
+    'fs/promises',
+    'path',
+    'url',
   ])('cli may import %s', async (specifier) => {
     await expectAccepted(source('cli'), importing(specifier));
   });
@@ -1460,8 +1467,46 @@ describe('the command line: a package of the layer «Node»', () => {
     'net',
     'dns',
     'child_process',
-  ])('cli may not import %s: no network and no other program', async (specifier) => {
-    await expectNoImport(source('cli'), specifier);
+    'node:module',
+    'module',
+    'node:inspector',
+    'inspector',
+    'node:worker_threads',
+    'worker_threads',
+    'node:vm',
+    'node:os',
+    'node:v8',
+    'node:fs/other',
+    'node:stream/web',
+    'node:test',
+    'zlib',
+  ])(
+    'cli may not import %s: no network, no other program, no loading of code',
+    async (specifier) => {
+      await expectNoImport(source('cli'), specifier);
+    },
+  );
+
+  it('closes every module of Node that is not on the allow list, so a new one is closed too', async () => {
+    const allowed = new Set([
+      'fs',
+      'fs/promises',
+      'path',
+      'crypto',
+      'readline',
+      'stream',
+      'url',
+      'process',
+    ]);
+    for (const name of builtinModules.filter((each) => !each.startsWith('_'))) {
+      const bare = name.replace(/^node:/, '');
+      if (allowed.has(bare)) {
+        await expectAccepted(source('cli'), importing(name));
+        await expectAccepted(source('cli'), importing(`node:${bare}`));
+      } else {
+        await expectNoImport(source('cli'), name);
+      }
+    }
   });
 
   it.each(['react', 'react-dom', 'dexie'])('cli may not import %s', async (specifier) => {
@@ -1472,7 +1517,19 @@ describe('the command line: a package of the layer «Node»', () => {
     for (const global of ['process', 'Buffer']) {
       await expectAccepted(source('cli'), reading(global));
     }
-    for (const global of ['fetch', 'window', 'document', 'localStorage', 'navigator', 'crypto']) {
+    for (const global of [
+      'fetch',
+      'window',
+      'document',
+      'localStorage',
+      'navigator',
+      'crypto',
+      'WebSocket',
+      'EventSource',
+      'globalThis',
+      'global',
+      'self',
+    ]) {
       await expectRefused(source('cli'), reading(global), 'no-restricted-globals', global);
     }
   });

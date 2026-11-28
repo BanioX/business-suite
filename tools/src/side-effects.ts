@@ -35,7 +35,7 @@ export const SUITE_SIDE_EFFECT_KINDS: readonly SideEffectKind[] = Object.freeze(
   { key: 'wakeLock', pattern: /\bwakeLock\b/ },
   { key: 'setAppBadge', pattern: /\b(?:setAppBadge|clearAppBadge)\b/ },
   // Files of a Node program (the command line, order W0-04): the one place that opens them.
-  { key: 'node:fs', pattern: /from\s+['"]node:fs(?:\/promises)?['"]/ },
+  { key: 'node:fs', pattern: /from\s+['"](?:node:)?fs(?:\/promises)?['"]/ },
 ]);
 
 /** The register, from the root of the repository. */

@@ -8,7 +8,7 @@
   "required": ["about", "version", "names"],
   "properties": {
     "$schema": {
-      "type": "string"
+      "const": "schemas/names.schema.json"
     },
     "about": {
       "type": "string"
@@ -160,7 +160,7 @@
         },
         "name": {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"
+          "pattern": "^[a-z][a-z_]*\\.[a-z][a-z_]*$"
         },
         "owner": {
           "$ref": "#/$defs/owner"
