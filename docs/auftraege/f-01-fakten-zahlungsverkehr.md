@@ -26,13 +26,4 @@ Jede Zeile hat Quelle (Behörde, Verband, Norm), Prüfdatum und Kennzeichen wie 
 
 ## Stand
 
-Teilweise erledigt am 28.11.2026: [`zahlungsverkehr.md`](../fakten/zahlungsverkehr.md). Die Quellen (SIX, ESTV, fedlex) liessen sich aus der Arbeitsumgebung nicht öffnen; belegt ist über Suchauszüge, jede Zeile trägt «Auszug» oder «unsicher».
-
-- Schritt 1: Fassung 2.4 (gültig ab 14.11.2026), Zahlteil und Schriftgrössen belegt; Datenelemente, Zeichensatz, QR-Code-Masse offen.
-- Schritt 2: SPS 2026, Cash Management 2.3, Referenz in `CdtrRefInf`, Sammelbuchung belegt; Feldpfade und Rückweisungen offen.
-- Schritt 3: SPS 2026, Credit Transfer 2.3, `pain.001.001.09`, Zahlungsarten D, S, X, C belegt; Pflichtfelder und Zeichensatz offen.
-- Schritt 4: Rechtsstellung und Gliederung belegt, Konten und Herausgeber offen.
-- Schritt 5: Sätze belegt; Ziffern 200, 299, 400, 900 belegt (Formular 2024), übrige Ziffern und Pauschalsteuersatz offen; Ausgang der Abstimmung vom 29.11.2026 offen.
-- Schritt 6: GeBüV Art. 9 belegt; Mindestinhalt des Abschlusses offen.
-
-Offen bleibt: ein zweiter Anlauf, sobald die Quellen erreichbar sind (Freigabe der Hosts six-group.com, estv.admin.ch, fedlex.admin.ch).
+**28.11.2026, zweiter Durchgang:** Die Schritte 1 bis 4 und 6 stehen in [`fakten/zahlungsverkehr.md`](../fakten/zahlungsverkehr.md) aus den Dokumenten selbst (Implementation Guidelines QR-Rechnung 2.4, Cash Management 2.3, Credit Transfer 2.3, Schulversion des Kontenrahmens KMU auf dem KMU-Portal, OR und GeBüV auf Fedlex). Schritt 5 ist teilweise belegt (Sätze und Grenzen des Saldosteuersatzes); offen sind das Abrechnungsformular 2026 mit seinen Ziffern (die Formulare liegen auf `estv2.admin.ch`, das gesperrt ist), die Pauschalsteuersätze, die Syntax der Rechnungsinformationen der QR-Rechnung, Saldi und Buchungscodes in camt, Ausführungsdatum und Gebühren in pain.001, ob die GeBüV von 2013 noch gilt, die ElDI-V und das Ergebnis der Abstimmung vom 29.11.2026. Diese Punkte schliesst ein dritter Durchgang vor dem Bau der Pakete von Welle 2.
