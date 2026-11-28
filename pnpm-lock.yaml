@@ -629,12 +629,24 @@ importers:
 
   tools:
     devDependencies:
+      '@onestrand-industry/muster':
+        specifier: workspace:*
+        version: link:../industries/muster/core
       '@onestrand/access':
         specifier: workspace:*
         version: link:../platform/access
+      '@onestrand/assistant':
+        specifier: workspace:*
+        version: link:../platform/assistant
       '@onestrand/business':
         specifier: workspace:*
         version: link:../platform/business
+      '@onestrand/cli':
+        specifier: workspace:*
+        version: link:../platform/cli
+      '@onestrand/client':
+        specifier: workspace:*
+        version: link:../platform/client
       '@onestrand/contract':
         specifier: workspace:*
         version: link:../platform/contract
@@ -653,6 +665,9 @@ importers:
       '@onestrand/testing':
         specifier: workspace:*
         version: link:../platform/testing
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
 
 packages:
 

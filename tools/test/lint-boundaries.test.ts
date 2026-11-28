@@ -1408,3 +1408,102 @@ describe('the open interface: client and assistant', () => {
     }
   });
 });
+
+describe('the command line: a package of the layer «Node»', () => {
+  const MAY_IMPORT = ['core', 'contract', 'storage', 'business', 'manifest', 'client'];
+  const NOT = [
+    'ledger',
+    'testing',
+    'features',
+    'access',
+    'i18n',
+    'assistant',
+    'web-data',
+    'web-device',
+    'pdf',
+    'ui',
+    'shell',
+  ];
+
+  it.each(MAY_IMPORT)('cli may import %s', async (to) => {
+    await expectAccepted(source('cli'), importing(`@onestrand/${to}`));
+  });
+
+  it.each(NOT)('cli may not import %s', async (to) => {
+    await expectNoImport(source('cli'), `@onestrand/${to}`);
+  });
+
+  it.each([
+    'node:fs',
+    'node:fs/promises',
+    'node:path',
+    'node:crypto',
+    'node:readline',
+    'node:stream',
+  ])('cli may import %s', async (specifier) => {
+    await expectAccepted(source('cli'), importing(specifier));
+  });
+
+  it.each([
+    'node:http',
+    'node:https',
+    'node:http2',
+    'node:net',
+    'node:dns',
+    'node:dns/promises',
+    'node:tls',
+    'node:dgram',
+    'node:child_process',
+    'node:cluster',
+    'http',
+    'https',
+    'net',
+    'dns',
+    'child_process',
+  ])('cli may not import %s: no network and no other program', async (specifier) => {
+    await expectNoImport(source('cli'), specifier);
+  });
+
+  it.each(['react', 'react-dom', 'dexie'])('cli may not import %s', async (specifier) => {
+    await expectNoImport(source('cli'), specifier);
+  });
+
+  it('reaches process and Buffer, and no browser global and no network global', async () => {
+    for (const global of ['process', 'Buffer']) {
+      await expectAccepted(source('cli'), reading(global));
+    }
+    for (const global of ['fetch', 'window', 'document', 'localStorage', 'navigator', 'crypto']) {
+      await expectRefused(source('cli'), reading(global), 'no-restricted-globals', global);
+    }
+  });
+
+  it('imports with import statements only, and no industry', async () => {
+    await expectRefusedBy(source('cli'), loading('node:fs'), DYNAMIC);
+    await expectNoImport(source('cli'), '../../../industries/muster/core/index');
+    await expectNoImport(source('cli'), '@onestrand-industry/muster');
+  });
+
+  it('is held to the same rules for its other files in src', async () => {
+    await expectNoImport(source('cli', 'run.ts'), 'node:https');
+  });
+
+  it('is imported by no package below it', async () => {
+    for (const lower of [
+      ...PACKAGES,
+      'features',
+      'access',
+      'business',
+      'i18n',
+      'manifest',
+      'client',
+    ]) {
+      await expectNoImport(source(lower), '@onestrand/cli');
+    }
+  });
+
+  it('lets no other package use Node modules', async () => {
+    for (const other of ['client', 'assistant', 'manifest']) {
+      await expectNoImport(source(other), 'node:fs');
+    }
+  });
+});

@@ -72,7 +72,10 @@ export const CLI_MESSAGES = {
 export type CliMessageKey = keyof typeof CLI_MESSAGES;
 
 /** The text for a key with its placeholders filled in. */
-export function say(key: CliMessageKey, values: Readonly<Record<string, string | number>> = {}): string {
+export function say(
+  key: CliMessageKey,
+  values: Readonly<Record<string, string | number>> = {},
+): string {
   return CLI_MESSAGES[key].replace(/\{(\w+)\}/g, (whole, name: string) => {
     const value = values[name];
     return value === undefined ? whole : String(value);

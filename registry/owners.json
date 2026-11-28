@@ -1,4 +1,5 @@
 {
+  "$schema": "schemas/owners.schema.json",
   "about": "Who owns which path, and which order may write where. The first owner pattern that matches wins. Format and rules: tools/src/ownership.ts; checked for every commit by «pnpm ownership».",
   "version": 1,
   "owners": [

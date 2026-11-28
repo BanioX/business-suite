@@ -154,14 +154,23 @@ describe('the kinds of the suite', () => {
   const BADGE =
     '| SE-10 | Zahl am Symbol | `setAppBadge` | `platform/web-device` | nein | ADR-0009 | geplant |';
 
-  it('are those of the standard test and two of the device', () => {
+  it('are those of the standard test, two of the device and the files of a Node program', () => {
     expect(SUITE_SIDE_EFFECT_KINDS.slice(0, SIDE_EFFECT_KINDS.length)).toEqual([
       ...SIDE_EFFECT_KINDS,
     ]);
     expect(SUITE_SIDE_EFFECT_KINDS.slice(SIDE_EFFECT_KINDS.length).map((kind) => kind.key)).toEqual(
-      ['wakeLock', 'setAppBadge'],
+      ['wakeLock', 'setAppBadge', 'node:fs'],
     );
     expect(Object.isFrozen(SUITE_SIDE_EFFECT_KINDS)).toBe(true);
+  });
+
+  it('finds the files of the command line in shipped code without a row', () => {
+    const files = [
+      file('platform/cli/src/node-io.ts', "import { readFile } from 'node:fs/promises';\n"),
+    ];
+    const problems = sideEffectGuardProblems({ files, register: register() }).map(formatProblem);
+    expect(problems).toHaveLength(1);
+    expect(problems.join('\n')).toContain('`node:fs`');
   });
 
   it('finds the wake lock and the badge in shipped code without a row', () => {

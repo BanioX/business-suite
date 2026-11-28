@@ -83,7 +83,7 @@ const NAME_FORM: Readonly<Record<NameKind, RegExp>> = {
 
 const OWNER = /^(?:head|platform|industry:[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/;
 
-const TOP_LEVEL = ['about', 'version', 'names'];
+const TOP_LEVEL = ['$schema', 'about', 'version', 'names'];
 const ENTRY_FIELDS = ['kind', 'name', 'owner', 'status', 'note'];
 
 /** One identifier of the register. */

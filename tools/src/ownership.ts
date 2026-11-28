@@ -168,7 +168,7 @@ const ORDER_FAMILY = /^(?=.*[A-Za-z0-9])[A-Za-z0-9._-]*\*[A-Za-z0-9._-]*$/;
 
 const PLACEHOLDER = /<(?:name|id)>/g;
 
-const TOP_LEVEL = ['about', 'version', 'owners', 'orders', 'orderRules'];
+const TOP_LEVEL = ['$schema', 'about', 'version', 'owners', 'orders', 'orderRules'];
 
 /** A part of the register as it was read: the value, or the reasons why there is none. */
 export interface Parsed<T> {

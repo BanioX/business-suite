@@ -38,6 +38,10 @@ const PLATFORM_LAYERS = {
   // pure; neither knows a device, a network or a model service.
   client: ['contract'],
   assistant: ['contract', 'storage', 'access', 'client'],
+  // The command line over a backup file the person loaded (order W0-04): it checks the file with
+  // the kit of the edition, answers a query through the client, and reads the register of the
+  // business for the person acting. It runs on Node (NODE_PACKAGES) and talks to no network.
+  cli: ['core', 'contract', 'storage', 'business', 'manifest', 'client'],
   // The frame of the app (React): the data of the device and the manifests it lays out, the rights
   // that decide what a person sees, the kit that draws and the device it mounts. It opens the React
   // parts of `web-device` and `pdf` by name (REACT_WEB_PARTS); no industry, never.
@@ -74,6 +78,25 @@ const BROWSER_PACKAGES = {
   // (`createBrowserDevice`) and handed to the rest of the package as the port `Device`.
   'web-device': ['window', 'document', 'navigator', 'crypto'],
 };
+
+/**
+ * The packages of the layer «Node» (order W0-04): a command line that reads and writes files and the
+ * standard streams. It is held to every rule of a pure package (layers, import statements only, no
+ * browser global, no React) with two differences: it may import the modules of Node and reach the
+ * globals named here, and the modules of the network stay closed (`NETWORK_MODULES`). A new Node
+ * package is a decision made in three places: here, in tools/test/lint-boundaries.test.ts, and in
+ * the Node types of its `tsconfig.src.json`.
+ */
+const NODE_PACKAGES = {
+  cli: ['process', 'Buffer'],
+};
+
+/**
+ * What talks to a network, or starts a program that can: closed for every package of the layer
+ * «Node», with and without the `node:` prefix.
+ */
+const NETWORK_MODULES =
+  '^(node:)?(http|https|http2|net|dns|dns/promises|dgram|tls|child_process|cluster)(/.*)?$';
 
 /**
  * The packages of the layer «React» (docs/architektur.md, 3.2): their whole `src/` is React. Each
@@ -214,7 +237,7 @@ const STATIC_IMPORTS_ONLY = [
 function platformBoundaries(
   name,
   allowed,
-  { pure, react = name in REACT_PACKAGES, extra = [], webParts = [] },
+  { pure, react = name in REACT_PACKAGES, extra = [], webParts = [], node = name in NODE_PACKAGES },
 ) {
   // A React package is pure in everything but React itself.
   const notPure = react
@@ -245,10 +268,16 @@ function platformBoundaries(
           ...extra,
           ...(pure
             ? [
-                {
-                  regex: '^node:',
-                  message: 'The pure part of a package runs without Node (architecture 3.2).',
-                },
+                node
+                  ? {
+                      regex: NETWORK_MODULES,
+                      message:
+                        'A Node package of the suite talks to no network and starts no program (order W0-04).',
+                    }
+                  : {
+                      regex: '^node:',
+                      message: 'The pure part of a package runs without Node (architecture 3.2).',
+                    },
                 {
                   // The same packages through a subpath, such as `react-dom/client`.
                   group: notPure.map((entry) => `${entry.name}/**`),
@@ -439,15 +468,17 @@ export default tseslint.config(
     },
   },
   // The packages of the layers «Browser» and «React» reach the globals named for them, and no others.
-  ...Object.entries({ ...BROWSER_PACKAGES, ...REACT_PACKAGES }).map(([name, reach]) => ({
-    files: [pureFiles(name)],
-    rules: {
-      'no-restricted-globals': [
-        'error',
-        ...PURE_RESTRICTED_GLOBALS.filter((global) => !reach.includes(global)),
-      ],
-    },
-  })),
+  ...Object.entries({ ...BROWSER_PACKAGES, ...REACT_PACKAGES, ...NODE_PACKAGES }).map(
+    ([name, reach]) => ({
+      files: [pureFiles(name)],
+      rules: {
+        'no-restricted-globals': [
+          'error',
+          ...PURE_RESTRICTED_GLOBALS.filter((global) => !reach.includes(global)),
+        ],
+      },
+    }),
+  ),
   {
     // Whatever stands under `platform/` and whatever form the import has: no industry and no
     // edition. The blocks below replace these two rules for the pure part and for the tests of

@@ -1,4 +1,5 @@
 {
+  "$schema": "schemas/names.schema.json",
   "about": "Every identifier that reaches a device or a backup, entered before it is used and never renamed. Only the head writes this file. Format and rules: tools/src/names.ts; compared with the code by «pnpm names».",
   "version": 1,
   "names": [
@@ -19,6 +20,7 @@
     { "kind": "package", "name": "@onestrand/pdf", "owner": "platform", "status": "active" },
     { "kind": "package", "name": "@onestrand/client", "owner": "platform", "status": "active" },
     { "kind": "package", "name": "@onestrand/assistant", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/cli", "owner": "platform", "status": "active" },
     { "kind": "package", "name": "@onestrand/tooling", "owner": "head", "status": "active" },
     { "kind": "table", "name": "businesses", "owner": "platform", "status": "active" },
     { "kind": "table", "name": "events", "owner": "platform", "status": "active" },

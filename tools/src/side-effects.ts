@@ -26,7 +26,7 @@ import { linesOf, type Problem, type RepoFile } from './repo-files.ts';
 /**
  * The kinds this repository looks for: those of the standard test, and two functions of the
  * device that came with `@onestrand/web-device` (W0-03, step 3): keeping the screen on and the
- * number on the app icon. They belong in `SIDE_EFFECT_KINDS` of `@onestrand/testing`, which this
+ * number on the app icon, and the files of a Node program (`@onestrand/cli`, W0-04). They belong in `SIDE_EFFECT_KINDS` of `@onestrand/testing`, which this
  * order may not write (debt in docs/schulden.md); until they are there, the guard and the
  * conformity of an industry use this list.
  */
@@ -34,6 +34,8 @@ export const SUITE_SIDE_EFFECT_KINDS: readonly SideEffectKind[] = Object.freeze(
   ...SIDE_EFFECT_KINDS,
   { key: 'wakeLock', pattern: /\bwakeLock\b/ },
   { key: 'setAppBadge', pattern: /\b(?:setAppBadge|clearAppBadge)\b/ },
+  // Files of a Node program (the command line, order W0-04): the one place that opens them.
+  { key: 'node:fs', pattern: /from\s+['"]node:fs(?:\/promises)?['"]/ },
 ]);
 
 /** The register, from the root of the repository. */
