@@ -3,11 +3,13 @@ import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { Button, Card, Notice, Section, TextField } from '@onestrand/ui';
 import { DEVICE_NAMES } from '@onestrand/web-data';
-import { businessContract } from '@onestrand/business';
+import { RIGHT_SETTINGS, businessContract } from '@onestrand/business';
 import { useAppData } from '../app-data';
 import { useShellTexts } from '../config';
 import type { DataTools } from '../data-tools';
-import { useQuery } from '../hooks';
+import { useQuery, useRight } from '../hooks';
+import { LockedSection } from './common';
+import { forgetBackupNotes } from './device-notes';
 import { reloadApp } from './RestoreSection';
 
 /** Whether what the person typed is the name of the business; blanks at the edges do not count. */
@@ -21,6 +23,15 @@ export function nameMatches(typed: string, name: string): boolean {
  * Afterwards the device forgets which business was open and the app reloads (SE-14).
  */
 export function DeleteSection({ data }: { data: DataTools }) {
+  const t = useShellTexts().data;
+  const mayChange = useRight(RIGHT_SETTINGS);
+  if (!mayChange) {
+    return <LockedSection title={t.deleteTitle} text={t.needSettings} />;
+  }
+  return <DeleteForm data={data} />;
+}
+
+function DeleteForm({ data }: { data: DataTools }) {
   const t = useShellTexts().data;
   const { businessId, device } = useAppData();
   const business = useQuery(businessContract['business.get'], {});
@@ -45,6 +56,7 @@ export function DeleteSection({ data }: { data: DataTools }) {
         } catch {
           // The device refused: the app asks again at the next start.
         }
+        forgetBackupNotes(device, businessId);
         reloadApp(data);
       },
       () => {

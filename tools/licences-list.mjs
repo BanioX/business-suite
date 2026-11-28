@@ -15,6 +15,15 @@ import { parseLicenceList, permissive } from './check-licenses.mjs';
 export const LIST_PATH = 'platform/shell/src/settings/licences.generated.json';
 
 /**
+ * Left out of the list: type declarations (`@types/*`, nothing of them reaches a device) and
+ * native build packages (`@napi-rs/*`, tools that run on the workshop machine, not in the app).
+ */
+export const LEFT_OUT = [/^@types\//, /^@napi-rs\//];
+
+/** @param {string} name */
+export const isLeftOut = (name) => LEFT_OUT.some((pattern) => pattern.test(name));
+
+/**
  * The entries of the page from the answer of `pnpm licenses list --prod --json`: one entry per
  * package and version, by name, then version.
  *
@@ -25,6 +34,9 @@ export function entriesOf(list) {
   const entries = [];
   for (const [licence, packages] of Object.entries(list)) {
     for (const item of packages) {
+      if (isLeftOut(item.name)) {
+        continue;
+      }
       for (const version of item.versions ?? []) {
         entries.push({ name: item.name, version, licence: item.license ?? licence });
       }
@@ -84,9 +96,26 @@ export function listProblems(entries, lockfileKeys) {
   return problems;
 }
 
+/**
+ * What is missing from the list: a shipped package (as pnpm resolves it now) that has no entry
+ * in that version. Empty when the list is complete.
+ *
+ * @param {{ name: string, version: string }[]} entries
+ * @param {{ name: string, version: string }[]} shipped
+ * @returns {string[]}
+ */
+export function missingFromList(entries, shipped) {
+  const listed = new Set(entries.map(({ name, version }) => `${name}@${version}`));
+  return shipped
+    .map(({ name, version }) => `${name}@${version}`)
+    .filter((key) => !listed.has(key))
+    .map((key) => `${key} is shipped but missing from the list`);
+}
+
 const root = fileURLToPath(new URL('..', import.meta.url));
 
-function resolvedList() {
+/** The packages pnpm resolves for the shipped code now, without those left out. */
+export function resolvedList() {
   const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
   const result = spawnSync(pnpm, ['licenses', 'list', '--json', '--prod'], {
     cwd: root,

@@ -155,7 +155,10 @@ export function ExportSection({ data }: { data: DataTools }) {
           <div className="space-y-5">
             <SelectField
               label={t.exportTable}
-              options={tables.map((entry) => ({ value: entry.name, label: tableLabel(catalogue, entry.name) }))}
+              options={tables.map((entry) => ({
+                value: entry.name,
+                label: tableLabel(catalogue, entry.name),
+              }))}
               value={table}
               onChange={setTable}
             />

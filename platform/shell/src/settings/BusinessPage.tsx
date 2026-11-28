@@ -58,6 +58,61 @@ export function letterheadOf(
   return hasContent ? (next as Letterhead) : null;
 }
 
+/**
+ * A number option is saved when the person leaves the field with a valid number that differs
+ * from what is stored, not on every keystroke (one event per change).
+ */
+function DraftNumber({
+  label,
+  stored,
+  suffix,
+  save,
+}: {
+  label: string;
+  stored: number | null;
+  suffix: string | undefined;
+  save: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState<number | null>(stored);
+  return (
+    <div
+      onBlur={() => {
+        if (draft !== null && draft !== stored) {
+          save(draft);
+        }
+      }}
+    >
+      <NumberField label={label} value={draft} suffix={suffix} onChange={setDraft} />
+    </div>
+  );
+}
+
+const TIME_OF_DAY = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** A time option (`HH:MM`): typed freely, saved on leaving the field once it is a valid time. */
+function DraftTime({
+  label,
+  stored,
+  save,
+}: {
+  label: string;
+  stored: string;
+  save: (value: string) => void;
+}) {
+  const [draft, setDraft] = useState(stored);
+  return (
+    <div
+      onBlur={() => {
+        if (TIME_OF_DAY.test(draft) && draft !== stored) {
+          save(draft);
+        }
+      }}
+    >
+      <TextField label={label} value={draft} inputMode="numeric" onChange={setDraft} />
+    </div>
+  );
+}
+
 function OptionRow({
   featureId,
   option,
@@ -120,9 +175,9 @@ function OptionRow({
   }
   if (option.type === 'number' || option.type === 'minutes' || option.type === 'rappen') {
     return (
-      <NumberField
+      <DraftNumber
         label={label}
-        value={typeof value === 'number' ? value : null}
+        stored={typeof value === 'number' ? value : null}
         suffix={
           option.type === 'minutes'
             ? t.minutesSuffix
@@ -130,27 +185,12 @@ function OptionRow({
               ? t.rappenSuffix
               : undefined
         }
-        onChange={(entered) => {
-          if (entered !== null) {
-            save(entered);
-          }
-        }}
+        save={save}
       />
     );
   }
   if (option.type === 'time') {
-    return (
-      <TextField
-        label={label}
-        value={typeof value === 'string' ? value : ''}
-        inputMode="numeric"
-        onChange={(text) => {
-          if (/^([01]\d|2[0-3]):[0-5]\d$/.test(text)) {
-            save(text);
-          }
-        }}
-      />
-    );
+    return <DraftTime label={label} stored={typeof value === 'string' ? value : ''} save={save} />;
   }
   return null;
 }

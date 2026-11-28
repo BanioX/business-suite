@@ -1,13 +1,26 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createBrowserDevice, type Device } from '@onestrand/web-device';
 import { DE_CH_TEXT_RULES, textProblems } from '@onestrand/testing';
 import { shellMessages } from '../src';
 import { buildBackupFile, passwordProblem } from '../src/settings/BackupSection';
 import { nameMatches } from '../src/settings/DeleteSection';
 import { customProfile } from '../src/settings/TeamPage';
-import { exportableTables, rowsToCsv } from '../src/settings/ExportSection';
+import { exportRows, exportableTables, rowsToCsv } from '../src/settings/ExportSection';
+import {
+  DEFAULT_REMINDER_DAYS,
+  forgetBackupNotes,
+  formatBytes,
+  lastBackupName,
+  readReminderDays,
+  readStorageInfo,
+  writeReminderDays,
+  readLastBackup,
+  reminderDaysName,
+  writeLastBackup,
+} from '../src/settings/device-notes';
+import { sequentialIds } from '@onestrand/testing';
 import { letterheadOf } from '../src/settings/BusinessPage';
 import { LocalDateSchema } from '@onestrand/core';
 import { makeWorld } from './fake';
@@ -51,6 +64,11 @@ function must<T>(value: T | null | undefined): T {
   }
   return value;
 }
+
+const optionEvents = async (world: Awaited<ReturnType<typeof makeWorld>>) =>
+  (await world.storage.events.ofBusiness(world.businessId)).filter(
+    ({ type }) => type === 'feature.option_set',
+  );
 
 const notFound = () => screen.findByRole('heading', { name: 'Diese Seite gibt es nicht' });
 
@@ -150,6 +168,49 @@ describe('Betrieb', () => {
   });
 });
 
+describe('Betrieb: Optionen', () => {
+  it('lets a time be typed in full and saves it once, when the field is left', async () => {
+    const world = await makeWorld();
+    world.show('owner', '/einstellungen/betrieb');
+    const field = await screen.findByLabelText('Tägliche Erinnerung');
+    await userEvent.clear(field);
+    await userEvent.type(field, '07:30');
+    expect((field as HTMLInputElement).value).toBe('07:30');
+    expect(await optionEvents(world)).toHaveLength(0);
+    await userEvent.tab();
+    await waitFor(async () => {
+      expect(await optionEvents(world)).toHaveLength(1);
+    });
+    const business = await world.storage.businesses.get(world.businessId);
+    expect(business?.options['fake.notes']).toMatchObject({ dailyReminder: '07:30' });
+  });
+
+  it('saves minutes once, when the field is left with a valid number', async () => {
+    const world = await makeWorld();
+    world.show('owner', '/einstellungen/betrieb');
+    const field = await screen.findByLabelText('Toleranz');
+    await userEvent.clear(field);
+    await userEvent.type(field, '30');
+    expect(await optionEvents(world)).toHaveLength(0);
+    await userEvent.tab();
+    await waitFor(async () => {
+      expect(await optionEvents(world)).toHaveLength(1);
+    });
+    const business = await world.storage.businesses.get(world.businessId);
+    expect(business?.options['fake.notes']).toMatchObject({ graceMinutes: 30 });
+  });
+
+  it('saves nothing for a half typed time', async () => {
+    const world = await makeWorld();
+    world.show('owner', '/einstellungen/betrieb');
+    const field = await screen.findByLabelText('Tägliche Erinnerung');
+    await userEvent.clear(field);
+    await userEvent.type(field, '07:');
+    await userEvent.tab();
+    expect(await optionEvents(world)).toHaveLength(0);
+  });
+});
+
 describe('Funktionen', () => {
   it('lists the functions of the register by module and says what one needs', async () => {
     const world = await makeWorld();
@@ -224,6 +285,28 @@ describe('Team', () => {
   });
 });
 
+describe('Daten: Recht «Einstellungen»', () => {
+  it('shows an office without the right no button to back up, bring back or delete', async () => {
+    const world = await makeWorld();
+    world.show('manager', '/einstellungen/daten');
+    await screen.findByRole('heading', { name: 'Daten' });
+    expect((await screen.findAllByText(/Dafür brauchst du das Recht «Einstellungen»/)).length).toBe(
+      3,
+    );
+    expect(screen.queryByRole('button', { name: 'Sicherung erstellen' })).toBeNull();
+    expect(screen.queryByText('Sicherung wählen')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Alles löschen' })).toBeNull();
+    expect(screen.queryByLabelText('Name des Betriebs')).toBeNull();
+  });
+
+  it('gives the right «Einstellungen» the buttons to bring back and delete', async () => {
+    const world = await makeWorld();
+    world.show('admin', '/einstellungen/daten');
+    expect(await screen.findByRole('button', { name: 'Alles löschen' })).toBeTruthy();
+    expect(screen.getByText('Sicherung wählen')).toBeTruthy();
+  });
+});
+
 describe('Daten: Sichern', () => {
   it('downloads a backup that the kit reads again, and remembers the day', async () => {
     const world = await makeWorld();
@@ -237,7 +320,7 @@ describe('Daten: Sichern', () => {
       business: { name: string };
     };
     expect(document.business.name).toBe('Betrieb Muster');
-    expect(world.store.get('backup.last')).toBe('2026-11-28');
+    expect(world.store.get(lastBackupName(world.businessId))).toBe('2026-11-28');
   });
 
   it('protects the file with a password when asked, and not without a long enough one', async () => {
@@ -259,9 +342,50 @@ describe('Daten: Sichern', () => {
 
   it('reminds calmly once the chosen interval has passed', async () => {
     const world = await makeWorld();
-    world.store.set('backup.last', '2026-11-01');
+    world.store.set(lastBackupName(world.businessId), '2026-11-01');
     world.show('owner', '/einstellungen/daten');
     expect(await screen.findByText(/schon eine Weile her/)).toBeTruthy();
+  });
+
+  it('reminds calmly also when no backup was ever made', async () => {
+    const world = await makeWorld();
+    world.show('owner', '/einstellungen/daten');
+    expect(await screen.findByText(/Du hast noch nie gesichert\. Sichere die Daten/)).toBeTruthy();
+  });
+
+  it('keeps the day of the last backup per business, not per device', async () => {
+    const world = await makeWorld();
+    const other = sequentialIds(9000).next();
+    writeLastBackup(world.store, world.businessId, DAY);
+    expect(readLastBackup(world.store, world.businessId)).toBe(DAY);
+    expect(readLastBackup(world.store, other)).toBeNull();
+    expect(lastBackupName(world.businessId)).not.toBe(lastBackupName(other));
+    expect(reminderDaysName(world.businessId)).not.toBe(reminderDaysName(other));
+  });
+
+  it('opens the sealed file again before it counts, and refuses one that does not come back', async () => {
+    const world = await makeWorld();
+    const file = await buildBackupFile(world.data, world.businessId, DAY, 'richtiges-passwort');
+    const envelope = world.data.cipher.readEnvelope(JSON.parse(await file.text()) as unknown);
+    expect(envelope).not.toBe('plain');
+    const broken = {
+      ...world.data,
+      cipher: {
+        ...world.data.cipher,
+        decryptBackup: () => Promise.resolve('something else'),
+      },
+    };
+    await expect(
+      buildBackupFile(broken, world.businessId, DAY, 'richtiges-passwort'),
+    ).rejects.toThrow(/would not come back/);
+  });
+
+  it('leaves the backup to the owner where the tables hold sensitive data', async () => {
+    const world = await makeWorld();
+    world.show('admin', '/einstellungen/daten');
+    expect(await screen.findByText(/Nur die Inhaber:in kann ihn sichern/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Sicherung erstellen' })).toBeNull();
+    expect(screen.getByText('Sicherung wählen')).toBeTruthy();
   });
 
   it('judges a password: short, then different, then fine', () => {
@@ -349,6 +473,82 @@ describe('Daten: Zurückholen', () => {
   });
 });
 
+describe('Daten: Zurückholen eines anderen Betriebs', () => {
+  const upload = async (file: File) => {
+    const input = document.querySelector('input[type="file"]');
+    await userEvent.upload(must(input) as HTMLInputElement, file);
+  };
+  /** The id the business gets in a backup of another business; every id of the file is renewed. */
+  const ids = sequentialIds(9000);
+  const otherId = ids.next();
+
+  /** The backup of the open business with the ids and the name of another business. */
+  const foreignFile = async (world: Awaited<ReturnType<typeof makeWorld>>) => {
+    const file = await buildBackupFile(world.data, world.businessId, DAY, null);
+    const renamed = new Map<string, string>([[world.businessId, otherId]]);
+    const text = (await file.text())
+      .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, (id) => {
+        const known = renamed.get(id) ?? ids.next();
+        renamed.set(id, known);
+        return known;
+      })
+      .replace('Betrieb Muster', 'Betrieb Fremd');
+    return new File([text], 'fremd.json', { type: 'application/json' });
+  };
+
+  it('says in the preview and in the question that it is another business, and adds it', async () => {
+    const world = await makeWorld();
+    world.store.set('business', world.businessId);
+    world.store.set(`actor:${otherId}`, 'someone');
+    world.show('owner', '/einstellungen/daten');
+    await screen.findByRole('heading', { name: 'Daten' });
+    await upload(await foreignFile(world));
+    expect(await screen.findByText(/gehört zu einem anderen Betrieb: Betrieb Fremd/)).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Zurückholen' }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByText(/neben deinem geöffneten Betrieb/)).toBeTruthy();
+    expect(within(dialog).queryByText(/Dein Betrieb/)).toBeNull();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Zurückholen' }));
+    await waitFor(() => {
+      expect(world.reload).toHaveBeenCalledTimes(1);
+    });
+    expect((await world.storage.businesses.get(world.businessId))?.name).toBe('Betrieb Muster');
+    expect((await world.storage.businesses.get(otherId))?.name).toBe('Betrieb Fremd');
+    expect(world.store.get('business')).toBe(otherId);
+    expect(world.store.get(`actor:${otherId}`)).toBeUndefined();
+  });
+
+  it('keeps the wording of «ersetzen» and the open business where the ids are equal', async () => {
+    const world = await makeWorld();
+    world.store.set('business', world.businessId);
+    const file = await buildBackupFile(world.data, world.businessId, DAY, null);
+    world.show('owner', '/einstellungen/daten');
+    await screen.findByRole('heading', { name: 'Daten' });
+    await upload(file);
+    await screen.findByText('Das steht in der Datei');
+    expect(screen.queryByText(/anderen Betrieb/)).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Zurückholen' }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByText(/Dein Betrieb Betrieb Muster wird/)).toBeTruthy();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Ersetzen' }));
+    await waitFor(() => {
+      expect(world.reload).toHaveBeenCalledTimes(1);
+    });
+    expect(world.store.get('business')).toBe(world.businessId);
+  });
+
+  it('shows the names of the tables of the catalogue in the preview, the id where there is none', async () => {
+    const world = await makeWorld();
+    const file = await buildBackupFile(world.data, world.businessId, DAY, null);
+    world.show('owner', '/einstellungen/daten');
+    await screen.findByRole('heading', { name: 'Daten' });
+    await upload(file);
+    await userEvent.click(await screen.findByText('Einträge je Tabelle'));
+    expect(screen.getByText(/^Kurznotizen: /)).toBeTruthy();
+    expect(screen.getByText(/^fake_vault: /)).toBeTruthy();
+  });
+});
+
 describe('Daten: Löschen', () => {
   it('keeps the button off until the exact name of the business is typed', async () => {
     const world = await makeWorld();
@@ -373,6 +573,20 @@ describe('Daten: Löschen', () => {
     });
     expect(await world.storage.businesses.get(world.businessId)).toBeUndefined();
     expect(world.store.get('business')).toBeUndefined();
+  });
+
+  it('takes the day of the last backup and the reminder away with the business', async () => {
+    const world = await makeWorld();
+    world.store.set(lastBackupName(world.businessId), '2026-11-01');
+    world.store.set(reminderDaysName(world.businessId), '30');
+    world.show('owner', '/einstellungen/daten');
+    await userEvent.type(await screen.findByLabelText('Name des Betriebs'), 'Betrieb Muster');
+    await userEvent.click(screen.getByRole('button', { name: 'Alles löschen' }));
+    await waitFor(() => {
+      expect(world.reload).toHaveBeenCalledTimes(1);
+    });
+    expect(world.store.get(lastBackupName(world.businessId))).toBeUndefined();
+    expect(world.store.get(reminderDaysName(world.businessId))).toBeUndefined();
   });
 
   it('compares the typed name without the blanks at the edges, and never with an empty name', () => {
@@ -401,16 +615,86 @@ describe('Daten: Export', () => {
       { a: 'x, "y"', b: '=1+1' },
       { a: 'z', c: 3 },
     ]);
-    expect(csv).toContain('a,b,c');
-    expect(csv).toContain('"x, ""y""",\'=1+1,');
-    expect(csv).toContain('z,,3');
+    expect(csv).toContain('a;b;c');
+    expect(csv).toContain('"x, ""y""";\'=1+1;');
+    expect(csv).toContain('z;;3');
+    expect(rowsToCsv([{ a: 'x;y' }])).toContain('"x;y"');
   });
 
   it('offers no table that holds sensitive data', async () => {
     const world = await makeWorld();
     const tables = world.data.tables.tables;
+    const names = exportableTables(tables).map((table) => table.name);
+    expect(names).toContain('fake_notes');
+    expect(names).not.toContain('fake_vault');
+    expect(names).not.toContain('fake_wages');
     expect(exportableTables(tables).every((table) => table.sensitivity !== 'sensitive')).toBe(true);
-    expect(exportableTables(tables).length).toBeGreaterThan(0);
-    expect(vi.isMockFunction(world.reload)).toBe(true);
+  });
+
+  it('keeps a sensitive field out of a row, and so out of the CSV', async () => {
+    const world = await makeWorld();
+    const wages = must(world.data.tables.tables.find((table) => table.name === 'fake_wages'));
+    const rows = exportRows(wages, [{ id: 'a', label: 'Lohn', wage: 5000 }]);
+    expect(rows).toEqual([{ id: 'a', label: 'Lohn' }]);
+    expect(rowsToCsv(rows)).not.toContain('wage');
+    expect(rowsToCsv(rows)).not.toContain('5000');
+  });
+
+  it('leaves the soft deleted rows out of the export', async () => {
+    const world = await makeWorld();
+    const notes = world.storage.table('fake_notes');
+    const ids = sequentialIds(7000);
+    const row = (text: string, deletedAt?: string) => ({
+      id: ids.next(),
+      businessId: world.businessId,
+      text,
+      createdAt: '2026-11-28T08:00:00.000Z',
+      updatedAt: '2026-11-28T08:00:00.000Z',
+      ...(deletedAt === undefined ? {} : { deletedAt }),
+    });
+    await notes.add(row('Bleibt im Export'));
+    await notes.add(row('Gelöscht und weg', '2026-11-28T09:00:00.000Z'));
+    const { device, downloads } = recordingDevice();
+    world.show('owner', '/einstellungen/daten', device);
+    await userEvent.selectOptions(await screen.findByLabelText('Tabelle'), 'fake_notes');
+    await userEvent.click(screen.getByRole('button', { name: 'Exportieren' }));
+    await waitFor(() => {
+      expect(downloads).toHaveLength(1);
+    });
+    const text = await read(must(downloads[0]).blob);
+    expect(text).toContain('Bleibt im Export');
+    expect(text).not.toContain('Gelöscht und weg');
+  });
+});
+
+describe('what the device remembers and says about its storage', () => {
+  it('reads the reminder days per business and falls back to 14 for nonsense', async () => {
+    const world = await makeWorld();
+    expect(readReminderDays(world.store, world.businessId)).toBe(DEFAULT_REMINDER_DAYS);
+    writeReminderDays(world.store, world.businessId, 30);
+    expect(readReminderDays(world.store, world.businessId)).toBe(30);
+    world.store.set(reminderDaysName(world.businessId), '9999');
+    expect(readReminderDays(world.store, world.businessId)).toBe(DEFAULT_REMINDER_DAYS);
+  });
+
+  it('forgets both notes of a business and nothing of another', async () => {
+    const world = await makeWorld();
+    const other = sequentialIds(9100).next();
+    writeLastBackup(world.store, world.businessId, DAY);
+    writeLastBackup(world.store, other, DAY);
+    forgetBackupNotes(world.store, world.businessId);
+    expect(readLastBackup(world.store, world.businessId)).toBeNull();
+    expect(readLastBackup(world.store, other)).toBe(DAY);
+  });
+
+  it('writes sizes for people', () => {
+    expect(formatBytes(900)).toBe('900 B');
+    expect(formatBytes(12_400_000)).toBe('12 MB');
+    expect(formatBytes(1_500)).toBe('1.5 KB');
+  });
+
+  it('tells the figures of the browser, and nothing it does not answer', async () => {
+    const info = await readStorageInfo();
+    expect(typeof info).toBe('object');
   });
 });

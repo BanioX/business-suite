@@ -234,7 +234,8 @@ export const shellMessages = {
     exportIntro: 'Die Tabellen als Datei, für Tabellenkalkulation oder zum Aufbewahren.',
     exportFormat: 'Format',
     exportCsv: 'CSV',
-    exportCsvHint: 'Die CSV-Datei trennt mit Strichpunkt, wie es Schweizer Tabellenkalkulationen erwarten.',
+    exportCsvHint:
+      'Die CSV-Datei trennt mit Strichpunkt, wie es Schweizer Tabellenkalkulationen erwarten.',
     exportJson: 'JSON',
     exportTable: 'Tabelle',
     exportAction: 'Exportieren',

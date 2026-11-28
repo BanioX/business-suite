@@ -49,6 +49,25 @@ const notesTable = defineTable({
   sync: 'single_writer',
 });
 
+/** A table that is sensitive as a whole, and one with a sensitive field. */
+const VaultSchema = z.object({ ...syncFields, secret: nameSchema(200) });
+const vaultTable = defineTable({
+  name: 'fake_vault',
+  schema: VaultSchema,
+  indexes: ['updatedAt'],
+  sensitivity: 'sensitive',
+  sync: 'single_writer',
+});
+const WagesSchema = z.object({ ...syncFields, label: nameSchema(200), wage: z.number().int() });
+const wagesTable = defineTable({
+  name: 'fake_wages',
+  schema: WagesSchema,
+  indexes: ['updatedAt'],
+  sensitivity: 'normal',
+  fields: { wage: 'sensitive' },
+  sync: 'single_writer',
+});
+
 export const fakeContract = {
   'fake.notes.add': command({
     name: 'fake.notes.add',
@@ -68,7 +87,7 @@ export const fakeContract = {
 
 export const fakeIndustry = defineIndustry({
   id: 'fake',
-  tables: [notesTable],
+  tables: [notesTable, vaultTable, wagesTable],
   contract: fakeContract,
   useCases: ({ ctx }) => {
     const { emit, runCommand, stamps } = createCommandKit(ctx);
@@ -97,7 +116,14 @@ export const fakeIndustry = defineIndustry({
   catalog: {
     groups: [{ id: 'fake.notes' }],
     features: [
-      { id: 'fake.notes', group: 'fake.notes' },
+      {
+        id: 'fake.notes',
+        group: 'fake.notes',
+        options: [
+          { key: 'dailyReminder', type: 'time', default: '08:00' },
+          { key: 'graceMinutes', type: 'minutes', default: 10 },
+        ],
+      },
       { id: 'fake.extras', group: 'fake.notes', requires: ['fake.notes'] },
     ],
   },
@@ -113,6 +139,8 @@ const messages = {
     lost: 'Ohne Platz',
   },
   capture: { note: 'Notiz erfassen' },
+  tables: { fake_notes: 'Kurznotizen' },
+  options: { 'fake.notes': { dailyReminder: 'Tägliche Erinnerung', graceMinutes: 'Toleranz' } },
   errors: { forbidden: 'Dafür fehlt dir das Recht.' },
 };
 
@@ -226,7 +254,7 @@ export function fakeWeb(): IndustryWeb {
   });
 }
 
-export type Who = 'owner' | 'staff' | 'viewer' | 'manager';
+export type Who = 'owner' | 'staff' | 'viewer' | 'manager' | 'admin';
 
 export interface World {
   readonly web: IndustryWeb;
@@ -236,6 +264,8 @@ export interface World {
   readonly viewerId: Id;
   /** Runs the office by «verwalten» of the business and may change profiles; no owner. */
   readonly managerId: Id;
+  /** Holds «verwalten» of the business and the right «settings»; no owner. */
+  readonly adminId: Id;
   readonly storage: ReturnType<typeof createMemoryStorage<AnyTableRegistry, Business>>;
   /** Renders the app for the owner or for a staff member with `operate` in `fake.notes`. */
   show: (who: Who, path?: string, device?: Device) => ReturnType<typeof render>;
@@ -304,6 +334,15 @@ export async function makeWorld(): Promise<World> {
     },
   })) as { person: { id: Id } };
   const managerId = manager.person.id;
+  const admin = (await run('business.people.add', {
+    name: 'Person Verwaltung',
+    profile: {
+      type: 'custom',
+      levels: { business: 'manage', 'fake.notes': 'operate' },
+      rights: ['settings'],
+    },
+  })) as { person: { id: Id } };
+  const adminId = admin.person.id;
   const store = createMemoryDeviceStore('sample:');
   const reload = vi.fn();
   const data: DataTools = {
@@ -322,7 +361,9 @@ export async function makeWorld(): Promise<World> {
         ? staffId
         : who === 'manager'
           ? managerId
-          : viewerId;
+          : who === 'admin'
+            ? adminId
+            : viewerId;
 
   const providerFor = (who: Who) => {
     const actor = actorOf(who);
@@ -387,6 +428,7 @@ export async function makeWorld(): Promise<World> {
     staffId,
     viewerId,
     managerId,
+    adminId,
     storage,
     show,
     within,

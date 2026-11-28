@@ -4,11 +4,15 @@ import { FileUp, RotateCcw } from 'lucide-react';
 import { Button, Card, ConfirmDialog, Notice, Section, useToast } from '@onestrand/ui';
 import { WrongPasswordError, type BackupCheck, type EncryptedBackup } from '@onestrand/storage';
 import type { AnyTableRegistry } from '@onestrand/storage';
-import type { Business } from '@onestrand/business';
-import { formatSwissDate, toLocalDate } from '@onestrand/core';
+import { RIGHT_SETTINGS, type Business } from '@onestrand/business';
+import { formatSwissDate, toLocalDate, type Id } from '@onestrand/core';
+import { DEVICE_NAMES, type DeviceStore } from '@onestrand/web-data';
 import { FilePickButton } from '@onestrand/web-device/web';
+import { useAppData } from '../app-data';
 import { useShellTexts } from '../config';
 import type { DataTools } from '../data-tools';
+import { useRight } from '../hooks';
+import { LockedSection, tableLabel } from './common';
 import { PasswordField } from './PasswordField';
 
 type Check = BackupCheck<AnyTableRegistry, Business>;
@@ -23,12 +27,31 @@ export function reloadApp(data: DataTools): void {
   )();
 }
 
+/** After the restore of another business: open it on the next start and let the person choose who they are. */
+function rememberRestored(device: DeviceStore, restored: Id): void {
+  try {
+    device.set(DEVICE_NAMES.openBusiness, restored);
+    device.remove(DEVICE_NAMES.actor(restored));
+  } catch {
+    // The device refused: the app asks which business to open at the next start.
+  }
+}
+
 /**
  * «Zurückholen»: pick a file, open it with its password when it is protected, see what is in
  * it, then confirm. The file is checked as a whole and changes nothing; only the explicit
  * confirmation replaces the business on this device. A file with a problem is refused.
  */
 export function RestoreSection({ data }: { data: DataTools }) {
+  const t = useShellTexts().data;
+  const mayChange = useRight(RIGHT_SETTINGS);
+  if (!mayChange) {
+    return <LockedSection title={t.restoreTitle} text={t.needSettings} />;
+  }
+  return <RestoreForm data={data} />;
+}
+
+function RestoreForm({ data }: { data: DataTools }) {
   const t = useShellTexts().data;
   const [sealed, setSealed] = useState<EncryptedBackup | null>(null);
   const [checked, setChecked] = useState<Check | null>(null);
@@ -133,7 +156,9 @@ export function RestoreSection({ data }: { data: DataTools }) {
 function RestorePreview({ data, checked }: { data: DataTools; checked: Check }) {
   const t = useShellTexts().data;
   const toast = useToast();
+  const { businessId, device, catalogue } = useAppData();
   const { preview, backup } = checked;
+  const otherBusiness = preview.businessId !== undefined && preview.businessId !== businessId;
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -146,6 +171,9 @@ function RestorePreview({ data, checked }: { data: DataTools; checked: Check }) 
     setError(null);
     data.backups.restoreBackup(data.storage, backup).then(
       () => {
+        if (otherBusiness && preview.businessId !== undefined) {
+          rememberRestored(device, preview.businessId);
+        }
         toast({ text: t.restored, tone: 'ok' });
         reloadApp(data);
       },
@@ -179,12 +207,15 @@ function RestorePreview({ data, checked }: { data: DataTools; checked: Check }) 
         <dt className="text-muted">{t.previewFiles}</dt>
         <dd>{preview.files}</dd>
       </dl>
+      {otherBusiness ? (
+        <Notice tone="warn">{t.previewOtherBusiness(preview.businessName ?? '')}</Notice>
+      ) : null}
       {Object.keys(preview.counts).length === 0 ? null : (
         <details>
           <summary className="min-h-11 cursor-pointer py-2">{t.previewTables}</summary>
           <ul className="space-y-1 text-sm">
             {Object.entries(preview.counts).map(([table, count]) => (
-              <li key={table}>{`${table}: ${String(count)}`}</li>
+              <li key={table}>{`${tableLabel(catalogue, table)}: ${String(count)}`}</li>
             ))}
           </ul>
         </details>
@@ -204,8 +235,12 @@ function RestorePreview({ data, checked }: { data: DataTools; checked: Check }) 
           <ConfirmDialog
             open={asking}
             title={t.restoreConfirmTitle}
-            text={t.restoreConfirmText(preview.businessName ?? '', day, preview.rows)}
-            confirmLabel={t.restoreConfirm}
+            text={
+              otherBusiness
+                ? t.restoreConfirmOther(preview.businessName ?? '', day, preview.rows)
+                : t.restoreConfirmText(preview.businessName ?? '', day, preview.rows)
+            }
+            confirmLabel={otherBusiness ? t.restoreConfirmOtherAction : t.restoreConfirm}
             tone="danger"
             onConfirm={restore}
             onCancel={() => {

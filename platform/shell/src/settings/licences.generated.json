@@ -5,43 +5,8 @@
     "licence": "MIT"
   },
   {
-    "name": "@napi-rs/canvas",
-    "version": "1.2.1",
-    "licence": "MIT"
-  },
-  {
-    "name": "@napi-rs/canvas-linux-x64-gnu",
-    "version": "1.2.1",
-    "licence": "MIT"
-  },
-  {
     "name": "@remix-run/route-pattern",
     "version": "0.22.1",
-    "licence": "MIT"
-  },
-  {
-    "name": "@types/pako",
-    "version": "2.0.4",
-    "licence": "MIT"
-  },
-  {
-    "name": "@types/raf",
-    "version": "3.4.3",
-    "licence": "MIT"
-  },
-  {
-    "name": "@types/react",
-    "version": "19.3.1",
-    "licence": "MIT"
-  },
-  {
-    "name": "@types/react-dom",
-    "version": "19.3.0",
-    "licence": "MIT"
-  },
-  {
-    "name": "@types/trusted-types",
-    "version": "2.0.7",
     "licence": "MIT"
   },
   {
