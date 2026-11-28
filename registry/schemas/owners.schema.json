@@ -5,12 +5,7 @@
   "description": "registry/owners.json: wem welcher Pfad gehört und was ein Auftrag schreiben darf. Das erste passende Muster gewinnt; geprüft von «pnpm ownership» (tools/src/ownership.ts).",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "about",
-    "version",
-    "owners",
-    "orders"
-  ],
+  "required": ["about", "version", "owners", "orders"],
   "properties": {
     "$schema": {
       "type": "string"
@@ -26,10 +21,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "pattern",
-          "owner"
-        ],
+        "required": ["pattern", "owner"],
         "properties": {
           "pattern": {
             "type": "string",
@@ -56,23 +48,14 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "order",
-          "role",
-          "write"
-        ],
+        "required": ["order", "role", "write"],
         "properties": {
           "order": {
             "type": "string",
             "minLength": 1
           },
           "role": {
-            "enum": [
-              "head",
-              "platform",
-              "industry",
-              "facts"
-            ]
+            "enum": ["head", "platform", "industry", "facts"]
           },
           "write": {
             "$ref": "#/$defs/write"
@@ -92,18 +75,10 @@
     "order": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "role",
-        "write"
-      ],
+      "required": ["role", "write"],
       "properties": {
         "role": {
-          "enum": [
-            "head",
-            "platform",
-            "industry",
-            "facts"
-          ]
+          "enum": ["head", "platform", "industry", "facts"]
         },
         "write": {
           "$ref": "#/$defs/write"

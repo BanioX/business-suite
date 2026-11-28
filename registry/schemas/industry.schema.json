@@ -4,9 +4,7 @@
   "title": "Manifest einer Branche (die Teile, die Daten sind)",
   "description": "Die Teile von defineIndustry, die reine Daten sind: Kennung, Ereignisse, Vorlagen, Regelwerke (mit Pflichtquelle), Demo-Betrieb und der Katalog der Funktionen. Tabellen, Schnittstelle, Use Cases und Migrationen sind Code und stehen nicht hier. Quelle der Wahrheit bleibt defineIndustry.",
   "type": "object",
-  "required": [
-    "id"
-  ],
+  "required": ["id"],
   "properties": {
     "$schema": {
       "type": "string"
@@ -28,11 +26,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "id",
-          "kind",
-          "data"
-        ],
+        "required": ["id", "kind", "data"],
         "properties": {
           "id": {
             "type": "string",
@@ -54,11 +48,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "id",
-          "source",
-          "data"
-        ],
+        "required": ["id", "source", "data"],
         "properties": {
           "id": {
             "type": "string",
@@ -79,10 +69,7 @@
     "demo": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "businessName",
-        "ownerName"
-      ],
+      "required": ["businessName", "ownerName"],
       "properties": {
         "businessName": {
           "type": "string",
@@ -114,9 +101,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "id"
-            ],
+            "required": ["id"],
             "properties": {
               "id": {
                 "type": "string",
@@ -129,9 +114,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "id"
-            ],
+            "required": ["id"],
             "properties": {
               "id": {
                 "type": "string",
@@ -144,9 +127,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "id"
-            ],
+            "required": ["id"],
             "properties": {
               "id": {
                 "type": "string",
@@ -159,9 +140,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "id"
-            ],
+            "required": ["id"],
             "properties": {
               "id": {
                 "type": "string",
@@ -174,9 +153,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "id"
-            ],
+            "required": ["id"],
             "properties": {
               "id": {
                 "type": "string",
@@ -189,9 +166,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "id"
-            ],
+            "required": ["id"],
             "properties": {
               "id": {
                 "type": "string",

@@ -5,11 +5,7 @@
   "description": "registry/names.json: jede Kennung, die ein Gerät oder eine Sicherung erreicht. Die Form eines Namens hängt von seiner Art ab; die Regeln im Code stehen in tools/src/names.ts und werden von «pnpm names» geprüft.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "about",
-    "version",
-    "names"
-  ],
+  "required": ["about", "version", "names"],
   "properties": {
     "$schema": {
       "type": "string"
@@ -59,21 +55,13 @@
       "description": "head, platform oder industry:<id>"
     },
     "status": {
-      "enum": [
-        "active",
-        "reserved"
-      ],
+      "enum": ["active", "reserved"],
       "description": "active: der Code benutzt den Namen; reserved: gehalten für später"
     },
     "package": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "kind",
-        "name",
-        "owner",
-        "status"
-      ],
+      "required": ["kind", "name", "owner", "status"],
       "properties": {
         "kind": {
           "const": "package"
@@ -96,12 +84,7 @@
     "table": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "kind",
-        "name",
-        "owner",
-        "status"
-      ],
+      "required": ["kind", "name", "owner", "status"],
       "properties": {
         "kind": {
           "const": "table"
@@ -124,12 +107,7 @@
     "unit": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "kind",
-        "name",
-        "owner",
-        "status"
-      ],
+      "required": ["kind", "name", "owner", "status"],
       "properties": {
         "kind": {
           "const": "unit"
@@ -152,12 +130,7 @@
     "operation": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "kind",
-        "name",
-        "owner",
-        "status"
-      ],
+      "required": ["kind", "name", "owner", "status"],
       "properties": {
         "kind": {
           "const": "operation"
@@ -180,12 +153,7 @@
     "event": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "kind",
-        "name",
-        "owner",
-        "status"
-      ],
+      "required": ["kind", "name", "owner", "status"],
       "properties": {
         "kind": {
           "const": "event"
@@ -208,12 +176,7 @@
     "feature": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "kind",
-        "name",
-        "owner",
-        "status"
-      ],
+      "required": ["kind", "name", "owner", "status"],
       "properties": {
         "kind": {
           "const": "feature"
@@ -236,12 +199,7 @@
     "module": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "kind",
-        "name",
-        "owner",
-        "status"
-      ],
+      "required": ["kind", "name", "owner", "status"],
       "properties": {
         "kind": {
           "const": "module"
@@ -264,12 +222,7 @@
     "right": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "kind",
-        "name",
-        "owner",
-        "status"
-      ],
+      "required": ["kind", "name", "owner", "status"],
       "properties": {
         "kind": {
           "const": "right"

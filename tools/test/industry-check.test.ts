@@ -95,9 +95,31 @@ describe('the steps of check:industry', () => {
     });
     const narrowed = (step: string) =>
       affected.steps.find((planned) => planned.step === step && planned.action === 'command');
-    expect(narrowed('typecheck')).toMatchObject({ args: codeArgs('typecheck', input) });
+    // The proof of the open interface (tools/test/open-interface.test.ts) uses muster, so the
+    // tooling package depends on it and is checked along with a change inside the industry.
+    expect(narrowed('typecheck')).toMatchObject({
+      args: [
+        '--filter',
+        '@onestrand-industry/muster',
+        '--filter',
+        '@onestrand/tooling',
+        'run',
+        '--parallel',
+        'typecheck',
+      ],
+    });
     expect(narrowed('test:coverage')).toMatchObject({
-      args: codeArgs('tests', input).slice(0, -1),
+      args: [
+        'exec',
+        'vitest',
+        'run',
+        '--coverage',
+        '--project',
+        'muster-core',
+        '--project',
+        'tooling',
+        '--coverage.include=src/**',
+      ],
     });
   });
 
