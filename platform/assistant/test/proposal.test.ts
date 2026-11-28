@@ -1,6 +1,12 @@
+import type { CallOptions } from '@onestrand/client';
 import { CommandError } from '@onestrand/contract';
 import { describe, expect, it } from 'vitest';
 import { ProposalError, createProposalDesk, createToolbox, type DraftStep } from '../src';
+import { OWNER_PROFILE } from '@onestrand/access';
+import { command, commandBase } from '@onestrand/contract';
+import { syncFields } from '@onestrand/core';
+import { defineTable } from '@onestrand/storage';
+import { z } from 'zod';
 import { EXPLICIT, contract, custom, eventTypes, exposure, owner, setup } from './fixtures';
 import type { AccessContext } from '@onestrand/access';
 
@@ -12,6 +18,7 @@ async function desk(person: AccessContext = owner) {
     toolbox,
     person,
     businessId: base.t.businessId,
+    actorId: 'tester',
     ids: base.t.ids,
     invoke: base.invoke,
   });
@@ -105,6 +112,7 @@ describe('a proposal', () => {
       toolbox,
       person: custom({ customers: 'operate', invoices: 'operate' }),
       businessId: revoked.t.businessId,
+      actorId: 'tester',
       ids: revoked.t.ids,
       invoke: revoked.invoke,
     });
@@ -124,11 +132,15 @@ describe('a proposal', () => {
       toolbox,
       person: owner,
       businessId: t.businessId,
+      actorId: 'tester',
       ids: t.ids,
-      invoke: (name, input, options) =>
-        failing && name === 'invoices.draft.create'
-          ? Promise.reject(new CommandError('not_allowed', 'Not now'))
-          : invoke(name, input, options),
+      invoke: Object.assign(
+        (name: string, input: unknown, options?: CallOptions) =>
+          failing && name === 'invoices.draft.create'
+            ? Promise.reject(new CommandError('not_allowed', 'Not now'))
+            : invoke(name, input, options),
+        { businessId: t.businessId },
+      ),
     });
     const proposal = await proposals.propose(twoCommands);
     const first = await proposals.confirm(proposal.id);
@@ -265,5 +277,123 @@ describe('a step that needs explicit confirmation', () => {
     });
     await expect(proposals.confirm('nothing')).rejects.toMatchObject({ code: 'not_found' });
     expect(() => proposals.nextTap('nothing')).toThrow(ProposalError);
+  });
+});
+
+describe('a proposal that must stay inside the rules', () => {
+  const Row = z.object({ ...syncFields, name: z.string(), ahv: z.string().optional() });
+  const staff = defineTable({
+    name: 'staff',
+    schema: Row,
+    indexes: ['updatedAt'],
+    sensitivity: 'normal',
+    fields: { ahv: 'sensitive' },
+    sync: 'single_writer',
+  });
+  const nested = {
+    'staff.add': command({
+      name: 'staff.add',
+      summary: 'Adds a person.',
+      access: { feature: 'staff', level: 'operate' },
+      input: z.object({
+        ...commandBase,
+        name: z.string(),
+        extra: z.object({ ahv: z.string().optional(), note: z.string().optional() }).optional(),
+        list: z.array(z.object({ ahv: z.string().optional(), x: z.string() })).optional(),
+      }),
+      output: z.object({}),
+    }),
+  } as const;
+  const nestedBox = createToolbox({
+    contract: nested,
+    exposure: { tables: [{ table: staff, feature: 'staff' }] },
+  });
+  const staffPerson: AccessContext = { profile: OWNER_PROFILE, features: ['staff'] };
+  const nestedDesk = async () => {
+    const { t } = await setup();
+    return createProposalDesk({
+      toolbox: nestedBox,
+      person: staffPerson,
+      businessId: t.businessId,
+      actorId: 'tester',
+      ids: t.ids,
+      invoke: Object.assign(() => Promise.resolve({}), { businessId: t.businessId }),
+    });
+  };
+
+  it('refuses a hidden field in a nested object, in an array element, and an unknown key', async () => {
+    const proposals = await nestedDesk();
+    for (const input of [
+      { name: 'a', extra: { ahv: '756.1' } },
+      { name: 'a', list: [{ x: 'y', ahv: '756.2' }] },
+      { name: 'a', extra: { note: 'ok', unknown: 1 } },
+      { name: 'a', list: [{ x: 'y', unknown: 1 }] },
+    ]) {
+      await expect(proposals.propose([{ tool: 'staff_add', input }])).rejects.toMatchObject({
+        code: 'invalid_input',
+      });
+    }
+    const ok = await proposals.propose([
+      { tool: 'staff_add', input: { name: 'a', extra: { note: 'n' }, list: [{ x: 'y' }] } },
+    ]);
+    expect(ok.steps).toHaveLength(1);
+  });
+
+  it('runs a step of a confirmation that is already running only once', async () => {
+    const { t, proposals } = await desk();
+    const proposal = await proposals.propose([{ tool: 'invoices_issue', input: { title: 'x' } }]);
+    const stepId = proposal.steps[0]?.id ?? '';
+    const results = await Promise.allSettled([
+      proposals.confirm(proposal.id, [stepId]),
+      proposals.confirm(proposal.id, [stepId]),
+    ]);
+    expect(results.map((result) => result.status)).toEqual(['fulfilled', 'rejected']);
+    expect((results[1] as PromiseRejectedResult).reason).toMatchObject({ code: 'busy' });
+    expect(await eventTypes(t)).toEqual(['invoice.issued']);
+    // Once it is done, the entry is free again: confirming repeats nothing.
+    expect((await proposals.confirm(proposal.id)).ran).toEqual([]);
+  });
+
+  it('refuses a desk whose business is not the business of the invoker', async () => {
+    const { invoke } = await desk();
+    expect(() =>
+      createProposalDesk({
+        toolbox,
+        person: owner,
+        businessId: 'some-other-business',
+        actorId: 'tester',
+        ids: { next: () => 'x' } as never,
+        invoke,
+      }),
+    ).toThrow(ProposalError);
+    try {
+      createProposalDesk({
+        toolbox,
+        person: owner,
+        businessId: 'some-other-business',
+        actorId: 'tester',
+        ids: { next: () => 'x' } as never,
+        invoke,
+      });
+    } catch (error) {
+      expect(error).toMatchObject({ code: 'business_mismatch' });
+    }
+  });
+
+  it('is confirmed or rejected only by the person it was made for', async () => {
+    const { t, proposals } = await desk();
+    const proposal = await proposals.propose(twoCommands);
+    expect(proposal.actorId).toBe('tester');
+    await expect(proposals.confirm(proposal.id, undefined, 'someone-else')).rejects.toMatchObject({
+      code: 'other_person',
+    });
+    expect(() => {
+      proposals.reject(proposal.id, 'someone-else');
+    }).toThrow(ProposalError);
+    expect(proposals.status(proposal.id)).toBe('pending');
+    expect(await eventTypes(t)).toEqual([]);
+    expect(await proposals.confirm(proposal.id, undefined, 'tester')).toMatchObject({
+      status: 'confirmed',
+    });
   });
 });

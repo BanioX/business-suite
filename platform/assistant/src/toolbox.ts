@@ -10,6 +10,7 @@ import {
 import {
   exposureOf,
   exposureProblems,
+  hiddenFieldsOf,
   type ExposurePolicy,
   type ExposureWithheld,
 } from './exposure';
@@ -97,7 +98,12 @@ export interface Toolbox {
   forModel: (tools: readonly OfferedTool[]) => readonly ModelTool[];
   /** The operation behind a tool name, whoever may use it. */
   operationOf: (toolName: string) => Operation | undefined;
-  /** A result with the hidden fields of its function taken out, before a model sees it. */
+  /** The fields no model sees, in any operation: a draft step may carry none of them at any depth. */
+  readonly hiddenFields: ReadonlySet<string>;
+  /**
+   * A result with the hidden fields taken out, before a model sees it. For an operation that is
+   * not an offered tool (withheld or unknown) it throws `AssistantError('unknown_tool')`.
+   */
   redact: (operation: string, value: unknown) => unknown;
 }
 
@@ -113,11 +119,6 @@ export function setupProblems(setup: AssistantSetup): readonly string[] {
   // The form first: a name that is not a plain operation name must never reach the generated text.
   for (const problem of fragmentProblems(setup.contract)) {
     problems.push(`contract ${problem.operation}: ${problem.part} ${problem.message}`);
-  }
-  for (const [key, operation] of Object.entries(setup.contract)) {
-    if (operation.name !== key) {
-      problems.push(`contract key ${key} is not the operation name ${operation.name}`);
-    }
   }
   for (const name of setup.explicitConfirmation ?? []) {
     if (!names.has(name)) {
@@ -222,6 +223,7 @@ export function createToolbox(setup: AssistantSetup): Toolbox {
   );
   const toolbox: Toolbox = {
     definitions,
+    hiddenFields: hiddenFieldsOf(setup.exposure),
     offeredTo: (person) =>
       definitions.filter(isOffered).filter((tool) => decideAccess(tool.access, person).allowed),
     forModel: (tools) =>

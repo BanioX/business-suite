@@ -16,7 +16,14 @@ export interface ClientOptions {
 }
 
 /** One call by operation name, for code that does not know the contract by type. */
-export type Invoker = (name: string, input: unknown, options?: CallOptions) => Promise<unknown>;
+export type Invoker = ((
+  name: string,
+  input: unknown,
+  options?: CallOptions,
+) => Promise<unknown>) & {
+  /** The business every call of this invoker is made for. */
+  readonly businessId: string;
+};
 
 const BASE_FIELDS = ['businessId', 'commandId'] as const;
 
@@ -56,7 +63,7 @@ export function createInvoker(
 ): Invoker {
   const operations = checkedContract(contract);
   const { businessId, ids } = options;
-  return async (name, input, callOptions) => {
+  const invoke = async (name: string, input: unknown, callOptions?: CallOptions) => {
     const operation = operations.get(name);
     if (operation === undefined) {
       throw new CommandError('not_found', `The contract has no operation ${name}`);
@@ -91,7 +98,16 @@ export function createInvoker(
         `Input of ${name} does not fit: ${issuesOf(checked.error)}`,
       );
     }
-    const result = await transport.send({ operation: name, kind: operation.kind, input: full });
+    // What the schema accepted is what goes out: a key the schema does not know is not sent.
+    const accepted: unknown = checked.data;
+    if (!isRecord(accepted)) {
+      throw new CommandError('invalid', `The input of ${name} must be an object`);
+    }
+    const result = await transport.send({
+      operation: name,
+      kind: operation.kind,
+      input: accepted,
+    });
     const output = operation.output.safeParse(result);
     if (!output.success) {
       throw new CommandError(
@@ -101,6 +117,7 @@ export function createInvoker(
     }
     return output.data;
   };
+  return Object.assign(invoke, { businessId });
 }
 
 type Call = (input: unknown, options?: CallOptions) => Promise<unknown>;

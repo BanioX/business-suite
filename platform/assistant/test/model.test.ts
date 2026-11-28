@@ -11,6 +11,7 @@ describe('the model port with fixed answers', () => {
       toolbox,
       person,
       businessId: base.t.businessId,
+      actorId: 'tester',
       ids: base.t.ids,
       invoke: base.invoke,
     });

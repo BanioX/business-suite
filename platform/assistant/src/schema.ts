@@ -68,6 +68,43 @@ export function requiresAnyOf(schema: JsonSchema, names: ReadonlySet<string>): b
   return search(schema);
 }
 
+/**
+ * The first key of `input`, at any depth, that is in `hidden` or that `parsed` (what the schema
+ * accepted of the same input) does not have: a key the schema does not know. `undefined` if none.
+ */
+export function strayKey(
+  input: unknown,
+  parsed: unknown,
+  hidden: ReadonlySet<string>,
+  path = '',
+): string | undefined {
+  if (Array.isArray(input)) {
+    const kept: unknown = Array.isArray(parsed) ? parsed : [];
+    for (const [index, item] of input.entries()) {
+      const found = strayKey(item, (kept as unknown[])[index], hidden, `${path}[${index}]`);
+      if (found !== undefined) {
+        return found;
+      }
+    }
+    return undefined;
+  }
+  if (!isPlain(input)) {
+    return undefined;
+  }
+  const kept = isPlain(parsed) ? parsed : {};
+  for (const [field, inner] of Object.entries(input)) {
+    const here = path === '' ? field : `${path}.${field}`;
+    if (hidden.has(field) || !Object.hasOwn(kept, field)) {
+      return here;
+    }
+    const found = strayKey(inner, kept[field], hidden, here);
+    if (found !== undefined) {
+      return found;
+    }
+  }
+  return undefined;
+}
+
 /** The names of the properties of an object schema, at the top level. */
 export function topLevelFields(schema: JsonSchema): readonly string[] {
   const properties: unknown = isPlain(schema) ? schema.properties : undefined;

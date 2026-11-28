@@ -1,8 +1,14 @@
+import { OWNER_PROFILE } from '@onestrand/access';
+import { query, queryBase } from '@onestrand/contract';
+import { syncFields } from '@onestrand/core';
+import { defineTable } from '@onestrand/storage';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import {
   AssistantError,
   EXPLICIT_SENTENCE,
   createToolbox,
+  describeCodeInterface,
   setupProblems,
   toolName,
   type OfferedTool,
@@ -151,6 +157,67 @@ describe('what a model may be shown', () => {
     });
     expect(toolbox.redact('invoices.issue', 'text')).toBe('text');
   });
+
+  it('throws for an operation that is not an offered tool: withheld, or unknown', () => {
+    expect(() => toolbox.redact('journal.entries.add', { text: 'x' })).toThrow(AssistantError);
+    expect(() => toolbox.redact('notes.add', { text: 'x' })).toThrow(AssistantError);
+    expect(() => toolbox.redact('nope', { health: 'x' })).toThrow(AssistantError);
+    expect(() => toolbox.redact('toString', {})).toThrow(
+      expect.objectContaining({ code: 'unknown_tool' }) as Error,
+    );
+  });
+});
+
+describe('a sensitive field of a table of another function', () => {
+  const Row = z.object({
+    ...syncFields,
+    name: z.string(),
+    ahv: z.string().optional(),
+    contact: z.object({ phone: z.string() }).optional(),
+  });
+  const staff = defineTable({
+    name: 'staff',
+    schema: Row,
+    indexes: ['updatedAt'],
+    sensitivity: 'normal',
+    fields: { ahv: 'sensitive', contact: 'sensitive' },
+    sync: 'single_writer',
+  });
+  const crossContract = {
+    'other.search': query({
+      name: 'other.search',
+      summary: 'Searches everything.',
+      access: { feature: 'other', level: 'view' },
+      input: z.object({ ...queryBase }),
+      output: z.object({ rows: z.array(Row) }),
+    }),
+  } as const;
+  const cross = createToolbox({
+    contract: crossContract,
+    exposure: { tables: [{ table: staff, feature: 'staff' }] },
+  });
+  const person = { profile: OWNER_PROFILE, features: ['staff', 'other'] };
+
+  it('is in no schema, no code interface, no model request and no redacted result', () => {
+    const offered = cross.offeredTo(person);
+    expect(offered.map((tool) => tool.operation)).toEqual(['other.search']);
+    const texts = [
+      JSON.stringify(offered[0]?.outputSchema),
+      describeCodeInterface(offered),
+      JSON.stringify(cross.forModel(offered)),
+      JSON.stringify(
+        cross.redact('other.search', {
+          rows: [{ name: 'a', ahv: '756', contact: { phone: '1' } }],
+        }),
+      ),
+    ];
+    for (const text of texts) {
+      expect(text).not.toContain('ahv');
+      expect(text).not.toContain('contact');
+      expect(text).not.toContain('phone');
+    }
+    expect(texts[0]).toContain('name');
+  });
 });
 
 describe('the setup', () => {
@@ -165,6 +232,19 @@ describe('the setup', () => {
       AssistantError,
     );
     expect(setupProblems({ contract, exposure, explicitConfirmation: EXPLICIT })).toEqual([]);
+  });
+
+  it('refuses a contract of a wrong form, such as a name that would break the code interface', () => {
+    const evil = 'f.x}; declare const evil: {';
+    const bad = {
+      [evil]: { ...contract['notes.add'], name: evil },
+    } as unknown as typeof contract;
+    expect(setupProblems({ contract: bad }).length).toBeGreaterThan(0);
+    expect(() => createToolbox({ contract: bad })).toThrow(AssistantError);
+    const wrongKey = {
+      'f.x': { ...contract['notes.add'], name: 'f.y' },
+    } as unknown as typeof contract;
+    expect(setupProblems({ contract: wrongKey }).join(' ')).toContain('f.x');
   });
 
   it('finds the operation behind a tool name, whoever may use it', () => {

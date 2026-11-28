@@ -89,6 +89,11 @@ export function exposureOf(feature: string, policy: ExposurePolicy | undefined):
   return withheld === undefined ? { hiddenFields: hidden } : { withheld, hiddenFields: hidden };
 }
 
+/** The fields hidden in every operation, whatever its function. */
+export function hiddenFieldsOf(policy: ExposurePolicy | undefined): ReadonlySet<string> {
+  return exposureOf('', policy).hiddenFields;
+}
+
 /** Allowances that name no table or no field of the policy are mistakes; the problems are data. */
 export function exposureProblems(policy: ExposurePolicy): readonly string[] {
   const names = new Map<string, ReadonlySet<string>>();

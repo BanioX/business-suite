@@ -83,6 +83,41 @@ describe('the client of a contract', () => {
     expect(await eventTypes(t)).toHaveLength(0);
   });
 
+  it('binds the invoker to its business even when the caller forges one', async () => {
+    const { t } = await build();
+    const other = await t.addBusiness();
+    const seen: unknown[] = [];
+    const invoke = createInvoker(
+      notesContract,
+      { send: (request) => (seen.push(request.input), Promise.resolve({})) },
+      { businessId: t.businessId },
+    );
+    expect(invoke.businessId).toBe(t.businessId);
+    const noteId = t.ids.next();
+    await expect(
+      invoke('notes.get', { noteId, businessId: other.businessId }),
+    ).rejects.toMatchObject({ code: 'invalid' });
+    expect(seen).toEqual([]);
+    await invoke('notes.get', { noteId }).catch(() => undefined);
+    expect(seen).toEqual([{ noteId, businessId: t.businessId }]);
+  });
+
+  it('sends what the schema accepted, never a key it does not know', async () => {
+    const { t } = await build();
+    const seen: Record<string, unknown>[] = [];
+    const invoke = createInvoker(
+      notesContract,
+      {
+        send: (request) => (seen.push(request.input), Promise.resolve({ note: { id: 'x' } })),
+      },
+      { businessId: t.businessId, ids: t.ids },
+    );
+    await invoke('notes.add', { text: 'ok', extra: 1 }).catch(() => undefined);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).not.toHaveProperty('extra');
+    expect(seen[0]).toMatchObject({ text: 'ok', businessId: t.businessId });
+  });
+
   it('repeats a command safely by its commandId', async () => {
     const { client, t } = await build();
     const commandId = t.cmd();
