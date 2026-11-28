@@ -28,6 +28,10 @@ const PLATFORM_LAYERS = {
   // The device: ports and the logic over the browser in `src/`, the checksum of a signature
   // through the storage. Its React part (`src/web/`) has a line of its own in REACT_PARTS.
   'web-device': ['core', 'storage'],
+  // The PDF: texts through i18n, money and dates through the core, drawn with jsPDF. It knows no
+  // device and no kit in its logic (it runs without a browser); its React part, the view of the
+  // document, has a line of its own in REACT_PARTS.
+  pdf: ['core', 'i18n'],
 };
 
 /**
@@ -73,7 +77,23 @@ const REACT_PACKAGES = {
  */
 const REACT_PARTS = {
   'web-device': { layers: ['core', 'i18n', 'storage', 'ui'], reach: ['window', 'document'] },
+  // The view of a document: the kit, the actions print and share of the device, the catalogue.
+  // `window` is the pixel density for the pages, `document` the canvas they are drawn on.
+  pdf: {
+    layers: ['core', 'i18n', 'ui', 'web-device'],
+    reach: ['window', 'document'],
+    // «Drucken» and «Teilen» are the parts of the device: its React part, by name.
+    webParts: ['web-device'],
+  },
 };
+
+/**
+ * The one file that loads a module on demand: the view draws the pages with pdf.js, which is
+ * fetched from the app's own origin only when a document opens (decision P-11). Everywhere else
+ * the rule stays that a package imports with import statements only, so the import rules see every
+ * import; here a dynamic import is allowed for `pdfjs-dist` and for nothing else.
+ */
+const LAZY_FILES = ['platform/pdf/src/web/render-pages.ts'];
 
 /** The React part of a package: every file of code under its `src/web/`. */
 function reactPartFiles(name) {
@@ -160,7 +180,11 @@ const STATIC_IMPORTS_ONLY = [
  * Import rules of one platform package, for the files given. `react` opens React and its icons
  * (a React package, or the React part of a package); `extra` adds patterns of its own.
  */
-function platformBoundaries(name, allowed, { pure, react = name in REACT_PACKAGES, extra = [] }) {
+function platformBoundaries(
+  name,
+  allowed,
+  { pure, react = name in REACT_PACKAGES, extra = [], webParts = [] },
+) {
   // A React package is pure in everything but React itself.
   const notPure = react
     ? NOT_PURE.filter((entry) => !REACT_IMPORTS.includes(entry.name))
@@ -201,7 +225,9 @@ function platformBoundaries(name, allowed, { pure, react = name in REACT_PACKAGE
                     'The pure part of a package knows no UI and no database (architecture 3.2).',
                 },
                 {
-                  group: ['@onestrand/*/web'],
+                  // The React part of a package may take the React part of the packages it names
+                  // (`webParts` of REACT_PARTS); the logic of a package never does.
+                  group: ['@onestrand/*/web', ...webParts.map((part) => `!@onestrand/${part}/web`)],
                   message: 'The pure part of a package imports no React part (architecture 3.2).',
                 },
               ]
@@ -419,16 +445,31 @@ export default tseslint.config(
     },
   ]),
   // The React part of a package of the layer «Browser»: its own layers, React, and its globals.
-  ...Object.entries(REACT_PARTS).map(([name, { layers, reach }]) => ({
+  ...Object.entries(REACT_PARTS).map(([name, { layers, reach, webParts }]) => ({
     files: [reactPartFiles(name)],
     rules: {
-      ...platformBoundaries(name, layers, { pure: true, react: true }),
+      ...platformBoundaries(name, layers, { pure: true, react: true, webParts }),
       'no-restricted-globals': [
         'error',
         ...PURE_RESTRICTED_GLOBALS.filter((global) => !reach.includes(global)),
       ],
     },
   })),
+  {
+    // The file that loads pdf.js on demand: `import('pdfjs-dist')` and its worker, no other module.
+    files: LAZY_FILES,
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        NO_INDUSTRY_DYNAMIC,
+        {
+          selector: 'ImportExpression:not([source.value=/^pdfjs-dist(\\/|$)/])',
+          message:
+            'This file loads pdf.js on demand and nothing else; every other import is a statement.',
+        },
+      ],
+    },
+  },
   {
     // A platform package without a line in PLATFORM_LAYERS imports no other platform package.
     files: [pureFiles('*')],
