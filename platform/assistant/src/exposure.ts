@@ -10,7 +10,8 @@ import { z } from 'zod';
  * An operation does not say which tables it touches (debt TD-170), so the link is the function: a
  * table belongs to a function, and an operation of that function may read or write that table.
  * The rule is therefore the careful one: one table of a function that may not be shown withholds
- * every operation of that function.
+ * every operation of that function. A hidden field is hidden in every operation of every
+ * function, by its name.
  */
 
 /** A table and the function it belongs to (the same pair `TableAccess` of `@onestrand/access` has). */
@@ -38,7 +39,7 @@ export type ExposureWithheld = 'sensitive_table' | 'internal_table';
 /** What a function lets a model see. */
 export interface FeatureExposure {
   withheld?: ExposureWithheld;
-  /** Names of fields to take out of every schema and every result of the function. */
+  /** Names of fields to take out of every schema and every result, of every function. */
   hiddenFields: ReadonlySet<string>;
 }
 
@@ -52,20 +53,28 @@ function fieldsOf(table: TableDefinition): readonly string[] {
   }
 }
 
-/** The rule above, worked out once for a function. */
+/**
+ * The rule above, worked out once for a function. Whether the function is withheld depends on its
+ * own tables; the hidden fields come from every table of the policy, because an operation of one
+ * function may return rows of a table of another (matching is by field name).
+ */
 export function exposureOf(feature: string, policy: ExposurePolicy | undefined): FeatureExposure {
   const allowed = new Set(policy?.allowInternal ?? []);
   const hidden = new Set<string>();
+  let withheld: ExposureWithheld | undefined;
   for (const { table, feature: owner } of policy?.tables ?? []) {
-    if (owner !== feature) {
-      continue;
-    }
-    if (table.sensitivity === 'sensitive') {
-      return { withheld: 'sensitive_table', hiddenFields: new Set() };
-    }
     const wholeTableAllowed = allowed.has(table.name);
-    if (table.sensitivity === 'internal' && !wholeTableAllowed) {
-      return { withheld: 'internal_table', hiddenFields: new Set() };
+    const tableWithheld: ExposureWithheld | undefined =
+      table.sensitivity === 'sensitive'
+        ? 'sensitive_table'
+        : table.sensitivity === 'internal' && !wholeTableAllowed
+          ? 'internal_table'
+          : undefined;
+    if (tableWithheld !== undefined) {
+      if (owner === feature) {
+        withheld ??= tableWithheld;
+      }
+      continue;
     }
     for (const field of fieldsOf(table)) {
       const level = fieldSensitivity(table, field);
@@ -77,7 +86,7 @@ export function exposureOf(feature: string, policy: ExposurePolicy | undefined):
       }
     }
   }
-  return { hiddenFields: hidden };
+  return withheld === undefined ? { hiddenFields: hidden } : { withheld, hiddenFields: hidden };
 }
 
 /** Allowances that name no table or no field of the policy are mistakes; the problems are data. */

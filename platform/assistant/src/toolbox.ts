@@ -1,5 +1,6 @@
 import { decideAccess, type AccessContext } from '@onestrand/access';
 import {
+  fragmentProblems,
   operationJsonSchema,
   type ContractFragment,
   type JsonSchema,
@@ -109,6 +110,15 @@ export function toolName(operation: string): string {
 export function setupProblems(setup: AssistantSetup): readonly string[] {
   const problems: string[] = [];
   const names = new Set(Object.keys(setup.contract));
+  // The form first: a name that is not a plain operation name must never reach the generated text.
+  for (const problem of fragmentProblems(setup.contract)) {
+    problems.push(`contract ${problem.operation}: ${problem.part} ${problem.message}`);
+  }
+  for (const [key, operation] of Object.entries(setup.contract)) {
+    if (operation.name !== key) {
+      problems.push(`contract key ${key} is not the operation name ${operation.name}`);
+    }
+  }
   for (const name of setup.explicitConfirmation ?? []) {
     if (!names.has(name)) {
       problems.push(`explicitConfirmation ${name}: the contract has no such operation`);
@@ -199,8 +209,11 @@ export function createToolbox(setup: AssistantSetup): Toolbox {
   }
   const built = Object.values(setup.contract).map((operation) => define(operation, setup));
   const definitions = built.map(({ definition }) => definition);
-  const hiddenOf = new Map(
-    built.map(({ definition, hidden }) => [definition.operation, hidden] as const),
+  // Only an offered tool has a result a model may see; for any other name `redact` refuses.
+  const offeredHidden = new Map(
+    built
+      .filter(({ definition }) => isOffered(definition))
+      .map(({ definition, hidden }) => [definition.operation, hidden] as const),
   );
   const operations = new Map(
     Object.values(setup.contract).map(
@@ -214,7 +227,13 @@ export function createToolbox(setup: AssistantSetup): Toolbox {
     forModel: (tools) =>
       tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })),
     operationOf: (name) => operations.get(name),
-    redact: (operation, value) => scrub(value, hiddenOf.get(operation) ?? new Set()),
+    redact: (operation, value) => {
+      const hidden = offeredHidden.get(operation);
+      if (hidden === undefined) {
+        throw new AssistantError('unknown_tool', `${operation} is not an offered tool`);
+      }
+      return scrub(value, hidden);
+    },
   };
   return Object.freeze(toolbox);
 }
