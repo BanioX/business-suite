@@ -43,7 +43,10 @@ describe('the page for an error', () => {
     ]);
     render(<RouterProvider router={router} />);
     await screen.findByText('Neue Version wird geladen');
-    expect(reload).toHaveBeenCalledTimes(1);
+    // The reload runs in an effect that React may flush after the text is on the screen.
+    await waitFor(() => {
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('says what happened and what goes now for any other error', async () => {
@@ -87,7 +90,10 @@ describe('the mark for the reload after an update', () => {
     ]);
     world.within('owner', <RouterProvider router={router} />);
     await screen.findByText('Neue Version wird geladen');
-    expect([...marks.keys()]).toEqual(['sample:reloaded-for-update']);
+    // The reload runs in an effect that React may flush after the text is on the screen.
+    await waitFor(() => {
+      expect([...marks.keys()]).toEqual(['sample:reloaded-for-update']);
+    });
   });
 });
 

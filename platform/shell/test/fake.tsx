@@ -122,6 +122,8 @@ export const fakeIndustry = defineIndustry({
         options: [
           { key: 'dailyReminder', type: 'time', default: '08:00' },
           { key: 'graceMinutes', type: 'minutes', default: 10 },
+          { key: 'weekendReminder', type: 'boolean', default: false },
+          { key: 'sortOrder', type: 'enum', values: ['newest', 'oldest'], default: 'newest' },
         ],
       },
       { id: 'fake.extras', group: 'fake.notes', requires: ['fake.notes'] },
@@ -140,7 +142,14 @@ const messages = {
   },
   capture: { note: 'Notiz erfassen' },
   tables: { fake_notes: 'Kurznotizen' },
-  options: { 'fake.notes': { dailyReminder: 'Tägliche Erinnerung', graceMinutes: 'Toleranz' } },
+  options: {
+    'fake.notes': {
+      dailyReminder: 'Tägliche Erinnerung',
+      graceMinutes: 'Toleranz',
+      weekendReminder: 'Am Wochenende',
+      sortOrder: 'Reihenfolge',
+    },
+  },
   errors: { forbidden: 'Dafür fehlt dir das Recht.' },
 };
 
