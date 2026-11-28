@@ -1,0 +1,119 @@
+import { useMemo, type ComponentType, type ReactNode } from 'react';
+import { Link, RouterProvider, type DataRouter } from 'react-router';
+import type { AccessContext, Profile } from '@onestrand/access';
+import type { Clock, IdGenerator } from '@onestrand/contract';
+import type { CurrencyCode, Id } from '@onestrand/core';
+import type { FeatureRegistry } from '@onestrand/features';
+import type { MessageTree } from '@onestrand/i18n';
+import { ToastProvider, UiProvider, type KitLinkProps, type Translation } from '@onestrand/ui';
+import type { DeviceStore } from '@onestrand/web-data';
+import type { Device } from '@onestrand/web-device';
+import { DeviceProvider } from '@onestrand/web-device/web';
+import { AppDataProvider, useAppData, type AppData } from './app-data';
+import { ShellConfigProvider } from './config';
+import type { IndustryWeb } from './industry-web';
+import type { ShellMessages } from './messages';
+import type { Role } from './places';
+import { createShellRouter } from './routes';
+
+/** The link of the router, in the shape the kit asks for. */
+function RouterLink({ href, className, children, ...rest }: KitLinkProps) {
+  return (
+    <Link to={href} className={className} {...rest}>
+      {children}
+    </Link>
+  );
+}
+
+/** The theme choice of the person: light or dark on `<html>` (`data-scheme`), or the device's own. */
+export type Scheme = 'light' | 'dark' | 'device';
+
+export interface EditionShellProps {
+  readonly businessId: Id;
+  readonly actor: Id;
+  readonly currency: CurrencyCode;
+  readonly clock: Clock;
+  readonly ids: IdGenerator;
+  readonly useCases: AppData['useCases'];
+  readonly features: FeatureRegistry;
+  /** The catalogue of the edition in the language of the person (`composed.catalogues.forLanguage(…)`). */
+  readonly catalogue: MessageTree;
+  readonly deviceStore: DeviceStore;
+  /** The device: `createBrowserDevice()` once at the start; a fake in a test. */
+  readonly device: Device;
+  readonly loadAccess: () => Promise<AccessContext>;
+  readonly industries: readonly IndustryWeb[];
+  /** Translation of the kit and the shell in the language of the person; de-CH when left out. */
+  readonly kitTranslation?: Translation<never> | undefined;
+  readonly texts?: ShellMessages | undefined;
+  readonly roleOf?: ((profile: Profile) => Role) | undefined;
+  /** A router made by `createShellRouter`; the shell makes the browser's own when left out. */
+  readonly router?: DataRouter | undefined;
+  readonly fallback?: ReactNode;
+}
+
+/** Mounts the kit, the toasts and the device once, on top of the data of the open business. */
+function Providers({
+  device,
+  children,
+}: {
+  device: Device;
+  children: ReactNode;
+}) {
+  const { today, currency } = useAppData();
+  return (
+    <UiProvider today={today} currency={currency} link={RouterLink as ComponentType<KitLinkProps>}>
+      <ToastProvider>
+        <DeviceProvider device={device}>{children}</DeviceProvider>
+      </ToastProvider>
+    </UiProvider>
+  );
+}
+
+/**
+ * The app of one open business: data, rights, kit, toasts and device mounted once, then the
+ * router with the frame and the pages. The edition mounts it into the page (`react-dom` is the
+ * edition's), after `EditionStart` opened the data.
+ */
+export function EditionShell(props: EditionShellProps) {
+  const { industries, router, device, texts, roleOf } = props;
+  const made = useMemo(() => router ?? createShellRouter(industries), [router, industries]);
+  return (
+    <AppDataProvider
+      businessId={props.businessId}
+      actor={props.actor}
+      currency={props.currency}
+      clock={props.clock}
+      ids={props.ids}
+      useCases={props.useCases}
+      features={props.features}
+      catalogue={props.catalogue}
+      device={props.deviceStore}
+      loadAccess={props.loadAccess}
+      fallback={props.fallback}
+    >
+      <ShellConfigProvider
+        config={{
+          industries,
+          ...(texts === undefined ? {} : { texts }),
+          ...(roleOf === undefined ? {} : { roleOf }),
+        }}
+      >
+        <Providers device={device}>
+          <RouterProvider router={made} />
+        </Providers>
+      </ShellConfigProvider>
+    </AppDataProvider>
+  );
+}
+
+export const SCHEME_NAME = 'view.scheme';
+
+/** Sets light or dark on `<html>` as `data-scheme`; `device` removes it so `prefers-color-scheme` decides. */
+export function applyScheme(scheme: Scheme, root: HTMLElement = document.documentElement): void {
+  if (scheme === 'device') {
+    root.removeAttribute('data-scheme');
+  } else {
+    root.setAttribute('data-scheme', scheme);
+  }
+}
