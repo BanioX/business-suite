@@ -61,12 +61,15 @@ W7  ───── Stufe 2 nur nach Albans JA ───────────
 - Branchen parallel: **Maler und Gipser** (Besichtigung mit Ausmass, Offerte nach Positionen, Regie, Farbbuch, Abnahme) und **Umzug und Räumung** (Umzugsgutliste mit Volumen, Einsatzplan mit Fahrzeugen und Halteverbot, Schäden, Entsorgung).
 - **Pilot Facility** mit einem Betrieb von 1 bis 10 Personen, sobald Rechnung und Zeit stehen, nach Albans Freigabe von Adresse und Name ([S-04](entscheide.md), [S-05](entscheide.md)).
 
+- **Buchhaltung Stufe (a)** nach [S-30](entscheide.md): jede Rechnung, Zahlung, Kassenbewegung und jeder Beleg erzeugt einen Buchungssatz; Debitoren, Kreditoren mit Zahlungsdatei pain.001, Bankdateien camt.053 und camt.054; Export der Buchungssätze.
+
 **Abnahme:** Eine Rechnung mit QR-Zahlteil wird von einer Banking-App gelesen (Test durch den Betrieb mit kleinem Betrag); eine Bankdatei mit drei Zahlungen ordnet drei Rechnungen zu; ein Monatspaket geht als ZIP an die Treuhand.
 
 ## Welle 3: Team im Feld
 
 **Ziel:** Ein Handy holt morgens im Werkhof die Mappe und bringt abends Rapporte, Stunden und Fotos zurück; doppelt senden ändert nichts.
 
+- **Buchhaltung Stufen (b) und (c)** nach [S-30](entscheide.md) (P-65): Hauptbuch, Kontenblätter, Erfolgsrechnung, Bilanz, MWST-Abrechnung und Abschluss als Vorbereitung, alles auch als Export.
 - Plattform: P-40 Kopplung und Abgleich (Ernte Randen AP-19 und Vermittler W15; Ausweitung nur nach Albans JA, [S-06](entscheide.md)), P-41 Material und Lager, P-42 Fahrzeuge und Geräte; weitere Sprachen nach den Angaben der Teams ([S-07](entscheide.md)).
 - Branchen parallel: **Gebäudehülle** (Dachaufnahme, Ausmass mit Neigung, Wetterentscheid, Sicherheit in der Höhe, Asbest-Ablauf), **Haustechnik und Holz** (Service- und Wartungsaufträge, Anlagen beim Objekt, Pikett, Werkstatt), **Garten, Kaminfeger, Schädlingsbekämpfung** (Pflegeabo, Touren, Pflicht-Dokumentation).
 

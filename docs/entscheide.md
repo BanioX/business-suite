@@ -222,7 +222,7 @@ Angeschaut am Klickentwurf, Stand 27.11.2026. Pakete und Wellen wie im [Katalog]
 **Empfehlung: (a).** Geld hereinholen ist für kleine Dienstleister der grösste Nutzen. Eine Datei zu lesen, die die Person selbst lädt, ist keine Anbindung (wie Randen E-18).
 
 
-### S-30 Buchungssätze, Debitoren und Kreditoren [offen]
+### S-30 Buchungssätze, Debitoren, Kreditoren und Buchhaltung
 
 **Alban, 28.11.2026, wörtlich:** «Kannst du es automatisch mit Schweizer Buchungssatz verbinden mit diesen Buchhaltungssätzen debitoren kreditorennetc wo man Buchhaltung machen kann..»
 
@@ -230,9 +230,19 @@ Angeschaut am Klickentwurf, Stand 27.11.2026. Pakete und Wellen wie im [Katalog]
 
 - (a) **Vorsystem mit Buchungssätzen:** Jede Rechnung, Gutschrift, Zahlung, Kassenbewegung und jeder Beleg erzeugt einen Buchungsvorschlag (Datum, Beleg, Soll, Haben, Betrag, MWST-Code) nach dem Kontenrahmen KMU des Verbands; der Betrieb kann die Konten ändern (Richtwert). **Debitoren** (offene Posten der Kundschaft) und **Kreditoren** (Lieferantenrechnungen, bezahlt mit einer Zahlungsdatei pain.001 fürs E-Banking) als Nebenbücher in der App. Export der Buchungssätze als Datei für die Treuhand oder den Import in eine Buchhaltung; Zahlungseingänge aus camt.054 und camt.053. Keine Anbindung, keine Bilanz in der App.
 - (b) **Wie (a), dazu Hauptbuch und Auswertungen in der App:** Kontenblätter, Saldo je Konto, Erfolgsrechnung und Bilanz als Übersicht, MWST-Abrechnung als Vorbereitung. Der Abschluss bleibt bei der Treuhand. Grösser, und eine Prüfung durch eine Fachperson vor dem Pilot (S-17) [Geld].
-- (c) **Volle Finanzbuchhaltung mit Abschluss** in der App. Weicht von S-21 ab (Treuhand bleibt ausserhalb), gross, und die Haftung steigt.
+- (c) **Volle Finanzbuchhaltung mit Abschluss** in der App. Gross, und die Haftung steigt.
 
 **Empfehlung: (a) in Welle 2, so gebaut, dass (b) später ohne Umbau folgt** (das Datenmodell ist von Anfang an doppelt: jede Buchung hat Soll und Haben). Über (b) nach den Zeichen aus dem Pilot entscheiden.
+
+**Entscheid Albans, 28.11.2026, wörtlich:** «Wir bauen alle Stufen ein uns dienen sie als datensatz als export».
+
+**Was gilt:**
+
+1. **Alle drei Stufen werden gebaut**, nacheinander: (a) Buchungssätze, Debitoren und Kreditoren mit Welle 2 (P-29, P-30); (b) Hauptbuch und Auswertungen und (c) Abschluss als eigenes Modul P-65 ab Welle 3. Das Datenmodell ist von Anfang an doppelt (Soll und Haben je Buchung, nur anfügen, Korrektur als Gegenbuchung).
+2. **Alles ist auch Datensatz und Export:** Buchungssätze, Kontenblätter, Saldi, offene Posten, Erfolgsrechnung, Bilanz, MWST-Abrechnung und Abschluss gibt es als Datei (CSV und JSON mit beschriebenen Spalten, dazu PDF). Die Person lädt sie selbst herunter oder gibt sie ihrer Treuhand; keine Anbindung an eine Buchhaltung, eine Bank oder die Steuerverwaltung.
+3. **Die App beurteilt nicht:** Abschluss und MWST-Abrechnung heissen «Vorbereitung»; die Verantwortung bleibt beim Betrieb und seiner Treuhand. Kontenrahmen, Sätze und Fristen nur mit Quelle in [`fakten/`](fakten/README.md), Konten als Richtwert änderbar.
+4. **Vor einem Pilot mit (b) oder (c)** prüft eine Fachperson die Auswertungen einmal (S-17 in der Tabelle unten, kostet Geld, Alban entscheidet).
+5. S-21 bleibt: Die Treuhand als Branche gehört nicht zur Suite; hier geht es um die eigene Buchhaltung des Betriebs.
 ### S-09 Reihenfolge der Branchen
 
 - (a) **Facility** (Reinigung, Hauswartung) zuerst, dann **Maler und Umzug**, dann **Gebäudehülle, Haustechnik und Holz, Garten**, dann **Termine und Fitness**, dann **Beherbergung**.
