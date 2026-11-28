@@ -32,6 +32,23 @@ const PLATFORM_LAYERS = {
   // device and no kit in its logic (it runs without a browser); its React part, the view of the
   // document, has a line of its own in REACT_PARTS.
   pdf: ['core', 'i18n'],
+  // The frame of the app (React): the data of the device and the manifests it lays out, the rights
+  // that decide what a person sees, the kit that draws and the device it mounts. It opens the React
+  // parts of `web-device` and `pdf` by name (REACT_WEB_PARTS); no industry, never.
+  shell: [
+    'core',
+    'contract',
+    'storage',
+    'features',
+    'access',
+    'business',
+    'i18n',
+    'manifest',
+    'web-data',
+    'ui',
+    'web-device',
+    'pdf',
+  ],
 };
 
 /**
@@ -64,6 +81,14 @@ const BROWSER_PACKAGES = {
  */
 const REACT_PACKAGES = {
   ui: ['window', 'document'],
+  // `window` for the reload of a new version and the session mark, `document` for the day that
+  // follows the visible page and for `data-scheme` on `<html>`; storage goes through `web-data`.
+  shell: ['window', 'document'],
+};
+
+/** React packages that open the React part (`/web`) of other packages, by name. */
+const REACT_WEB_PARTS = {
+  shell: ['web-device', 'pdf'],
 };
 
 /**
@@ -430,6 +455,7 @@ export default tseslint.config(
       files: [pureFiles(name)],
       rules: platformBoundaries(name, allowed, {
         pure: true,
+        webParts: REACT_WEB_PARTS[name] ?? [],
         // The part of a package beside its React part never reaches into it.
         extra:
           name in REACT_PARTS
