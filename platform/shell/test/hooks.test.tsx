@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ShellConfigProvider,
   shellMessages,
+  type ShellMessages,
   isNotFound,
   readDetailed,
   useCan,
@@ -88,7 +89,11 @@ describe('useQuery and useCommand', () => {
       'owner',
       <ShellConfigProvider
         config={{
-          texts: { ...shellMessages, errors: { ...shellMessages.errors, unknown: 'Unbekannt.' } },
+          // The texts are literal types; another wording is a translation, which `as` stands in for here.
+          texts: {
+            ...shellMessages,
+            errors: { ...shellMessages.errors, unknown: 'Unbekannt.' },
+          } as unknown as ShellMessages,
         }}
       >
         <Probe />
