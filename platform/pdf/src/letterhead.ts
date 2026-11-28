@@ -1,5 +1,5 @@
 import { PdfError } from './errors';
-import { fitInBox, imageData, imageInfo } from './image';
+import { fitInBox, imageData, imageInfo, logoProblem } from './image';
 import { PAGE, TYPE, lineHeight, rule, type Flow, write, type TextStyle, wrap } from './kit';
 
 /** Name, address and logo of the business: the head of the first page of a document to third parties. */
@@ -17,8 +17,9 @@ export const LOGO_BOX = { width: 44, height: 18 } as const;
 /**
  * Draws the letterhead at the top of the first page: the name in bold, the lines of the address
  * quiet beneath it, the logo in `LOGO_BOX` at the right, scaled and never stretched, a hairline
- * below. Throws `PdfError` (`bad_image`) for logo bytes that are neither a PNG nor a JPEG: the
- * edition checks a logo with `imageInfo` when it stores it.
+ * below. Throws `PdfError` (`bad_image`) for logo bytes that are neither a PNG nor a JPEG, whose data
+ * is cut, or whose sides differ by more than 20 to 1 (`logoProblem`): the edition checks a logo
+ * with `imageInfo` and `logoProblem` when it stores it.
  */
 export function drawLetterhead(flow: Flow, letterhead: Letterhead): void {
   const { doc, colors } = flow.ctx;
@@ -32,16 +33,24 @@ export function drawLetterhead(flow: Flow, letterhead: Letterhead): void {
     if (info === null) {
       throw new PdfError('bad_image', 'The logo is neither a PNG nor a JPEG');
     }
+    if (logoProblem(info) !== null) {
+      throw new PdfError('bad_image', 'The logo is too long and thin to be seen in its box');
+    }
     const size = fitInBox(info, LOGO_BOX);
     // Right-aligned at the margin, on the top line of the head.
-    doc.addImage(
-      imageData(letterhead.logo, info.format),
-      info.format,
-      PAGE.width - PAGE.margin - size.width,
-      top,
-      size.width,
-      size.height,
-    );
+    try {
+      doc.addImage(
+        imageData(letterhead.logo, info.format),
+        info.format,
+        PAGE.width - PAGE.margin - size.width,
+        top,
+        size.width,
+        size.height,
+      );
+    } catch {
+      // jsPDF throws a RangeError for a header that is right and data that is cut.
+      throw new PdfError('bad_image', 'The logo cannot be read: its data is cut or damaged');
+    }
     textWidth -= LOGO_BOX.width + 6;
   }
 

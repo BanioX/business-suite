@@ -136,6 +136,7 @@ export function formSample(logo: Uint8Array | undefined, signed: boolean): FormD
     address: 'du',
     date: localDate('2026-11-28'),
     dueOn: localDate('2026-12-28'),
+    dueAs: 'validity',
     letterhead: {
       name: 'Muster Betrieb AG',
       lines: ['Beispielweg 1, 8000 Zürich', '044 000 00 00, info@beispiel.example'],

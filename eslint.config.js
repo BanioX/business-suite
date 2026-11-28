@@ -463,7 +463,8 @@ export default tseslint.config(
         'error',
         NO_INDUSTRY_DYNAMIC,
         {
-          selector: 'ImportExpression:not([source.value=/^pdfjs-dist(\\/|$)/])',
+          selector:
+            'ImportExpression:not([source.value=/^pdfjs-dist(\\/build\\/pdf\\.worker\\.min\\.mjs\\?url)?$/])',
           message:
             'This file loads pdf.js on demand and nothing else; every other import is a statement.',
         },

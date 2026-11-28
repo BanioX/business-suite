@@ -21,6 +21,7 @@ export interface DocumentViewProps {
 type State =
   | { phase: 'loading' }
   | { phase: 'failed' }
+  | { phase: 'unseen'; file: File }
   | { phase: 'ready'; file: File; pages: readonly string[] };
 
 /** The widest a page is drawn, in CSS pixels: on a wide screen it stands in the middle, not stretched. */
@@ -84,22 +85,29 @@ export function DocumentView({
     }
     const run = { cancelled: false };
     void (async () => {
+      let file: File;
+      let bytes: Uint8Array;
       try {
         const blob = await buildPdf();
-        const bytes = new Uint8Array(await blob.arrayBuffer());
+        file = new File([blob], fileName, { type: 'application/pdf' });
+        bytes = new Uint8Array(await blob.arrayBuffer());
+      } catch {
+        if (!run.cancelled) {
+          setState({ phase: 'failed' });
+        }
+        return;
+      }
+      try {
         const available = scroller.current?.clientWidth ?? MAX_PAGE_WIDTH;
         const width = Math.max(200, Math.min(MAX_PAGE_WIDTH, available - SIDE_GAP));
         const pages = await renderPages(bytes, width);
         if (!run.cancelled) {
-          setState({
-            phase: 'ready',
-            file: new File([blob], fileName, { type: 'application/pdf' }),
-            pages,
-          });
+          setState({ phase: 'ready', file, pages });
         }
       } catch {
+        // The file exists; only drawing it failed (for example offline): print and share stay.
         if (!run.cancelled) {
-          setState({ phase: 'failed' });
+          setState({ phase: 'unseen', file });
         }
       }
     })();
@@ -111,7 +119,7 @@ export function DocumentView({
   }, [open, buildPdf, fileName, renderPages, attempt]);
 
   // The file the view shows is the file that is printed and shared: hand it on, not a new build.
-  const file = state.phase === 'ready' ? state.file : null;
+  const file = state.phase === 'ready' || state.phase === 'unseen' ? state.file : null;
   const shown = useCallback(
     () => (file === null ? Promise.reject(new Error('no file')) : Promise.resolve(file)),
     [file],
@@ -179,6 +187,22 @@ export function DocumentView({
               <p role="status" className="py-12 text-center text-muted">
                 {texts.loading}
               </p>
+            ) : null}
+            {state.phase === 'unseen' ? (
+              <div
+                role="alert"
+                className="mx-auto flex max-w-md flex-col items-center gap-4 py-12 text-center"
+              >
+                <p>{texts.pagesUnavailable}</p>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setAttempt((count) => count + 1);
+                  }}
+                >
+                  {texts.retry}
+                </Button>
+              </div>
             ) : null}
             {state.phase === 'failed' ? (
               <div

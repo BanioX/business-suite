@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DocumentView, viewMessages, type PageRenderer } from '../src/web/index';
 
 /** A device with the parts printing and sharing read; the rest of the port is not touched by the view. */
-function fakeDevice() {
+function fakeDevice(options: { dialog?: boolean } = {}) {
   const print = vi.fn<() => void>();
   const share = vi.fn<(data: ShareData) => Promise<void>>(() => Promise.resolve());
   const device = {
@@ -21,7 +21,7 @@ function fakeDevice() {
       matches: () => false,
     },
     files: { canShare: () => true, share, download: vi.fn(() => true) },
-    print,
+    print: options.dialog === false ? undefined : print,
   } as unknown as Device;
   return { device, print, share };
 }
@@ -49,9 +49,10 @@ function setup(
     renderPages?: PageRenderer;
     buildPdf?: () => Promise<Blob>;
     onClose?: () => void;
+    dialog?: boolean;
   } = {},
 ) {
-  const fake = fakeDevice();
+  const fake = fakeDevice({ dialog: overrides.dialog ?? true });
   const onClose = overrides.onClose ?? vi.fn();
   const pdf = {
     buildPdf: overrides.buildPdf ?? (() => Promise.resolve(blob())),
@@ -116,6 +117,31 @@ describe('the document view', () => {
     expect(print).toHaveBeenCalledTimes(1);
   });
 
+  it('prints and shares the file it showed, and builds no second one', async () => {
+    const user = userEvent.setup();
+    let builds = 0;
+    const buildPdf = vi.fn(() => {
+      builds += 1;
+      return Promise.resolve(new Blob([`%PDF-1.4 build ${builds}`], { type: 'application/pdf' }));
+    });
+    // No print dialog on this device: printing hands the PDF over, as it does on an iPhone.
+    const { share } = setup({ buildPdf, dialog: false });
+    await screen.findAllByRole('img');
+    await user.click(screen.getByRole('button', { name: 'Teilen' }));
+    await waitFor(() => {
+      expect(share).toHaveBeenCalledTimes(1);
+    });
+    await user.click(screen.getByRole('button', { name: 'Drucken' }));
+    await waitFor(() => {
+      expect(share).toHaveBeenCalledTimes(2);
+    });
+    const [shared, printed] = share.mock.calls.map(([data]) => data.files?.[0]);
+    expect(buildPdf).toHaveBeenCalledTimes(1);
+    expect(await printed?.text()).toBe('%PDF-1.4 build 1');
+    expect(await printed?.text()).toBe(await shared?.text());
+    expect(printed?.name).toBe(shared?.name);
+  });
+
   it('shares the file under its name', async () => {
     const user = userEvent.setup();
     const { share } = setup();
@@ -153,8 +179,24 @@ describe('the document view', () => {
     expect(buildPdf).toHaveBeenCalledTimes(2);
   });
 
-  it('says the same when the pages cannot be drawn', async () => {
-    setup({ renderPages: () => Promise.reject(new Error('no canvas')) });
-    expect((await screen.findByRole('alert')).textContent).toContain(viewMessages.failed);
+  it('keeps print and share when only the pages cannot be drawn, and says so', async () => {
+    const user = userEvent.setup();
+    const { share } = setup({
+      renderPages: () => Promise.reject(new Error('offline')),
+      dialog: false,
+    });
+    expect((await screen.findByRole('alert')).textContent).toContain(viewMessages.pagesUnavailable);
+    expect(screen.queryByRole('img')).toBeNull();
+    await waitFor(() => {
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Drucken' }).disabled).toBe(
+        false,
+      );
+    });
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Teilen' }).disabled).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Teilen' }));
+    await waitFor(() => {
+      expect(share).toHaveBeenCalledTimes(1);
+    });
+    expect(share.mock.calls[0]?.[0].files?.[0]?.name).toBe('offerte.pdf');
   });
 });

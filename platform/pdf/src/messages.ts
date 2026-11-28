@@ -23,6 +23,7 @@ export const pdfMessages = {
     number: 'Nummer',
     date: 'Datum',
     dueOn: 'Fällig am',
+    validUntil: 'Gültig bis',
     to: 'An',
     columns: {
       position: 'Pos.',

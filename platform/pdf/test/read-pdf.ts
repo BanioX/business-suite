@@ -54,6 +54,24 @@ function strings(content: string): string[] {
   return out;
 }
 
+/** A text and its baseline position on the page, in mm from the top. */
+export interface PlacedText {
+  readonly text: string;
+  readonly y: number;
+}
+
+const A4_HEIGHT_PT = 841.89;
+const PT_PER_MM = 72 / 25.4;
+
+function placed(content: string): PlacedText[] {
+  const out: PlacedText[] = [];
+  for (const match of content.matchAll(/([\d.-]+) ([\d.-]+) Td\s+\(((?:\\.|[^\\)])*)\)\s*Tj/g)) {
+    const [text] = strings(`(${match[3] ?? ''}) Tj`);
+    out.push({ text: text ?? '', y: (A4_HEIGHT_PT - Number(match[2])) / PT_PER_MM });
+  }
+  return out;
+}
+
 /** An image drawn on a page: its box in points, as the `cm` operator before `Do` has it. */
 export interface DrawnImage {
   readonly width: number;
@@ -84,6 +102,8 @@ export interface ReadPdf {
   pages: number;
   /** The lines of each page, in drawing order. */
   perPage: string[][];
+  /** The same lines with their vertical position, mm from the top of the page. */
+  placed: PlacedText[][];
   images: DrawnImage[];
 }
 
@@ -97,6 +117,14 @@ export function readPdf(bytes: Uint8Array): ReadPdf {
   const parts = streams(data);
   const perPage = parts.filter((part) => /\bBT\b/.test(part)).map(strings);
   const lines = perPage.flat();
+  const positions = parts.filter((part) => /\bBT\b/.test(part)).map(placed);
   const pages = data.toString('latin1').match(/\/Type \/Page\b(?!s)/g)?.length ?? 0;
-  return { lines, text: lines.join('\n'), pages, perPage, images: parts.flatMap(images) };
+  return {
+    lines,
+    text: lines.join('\n'),
+    pages,
+    perPage,
+    placed: positions,
+    images: parts.flatMap(images),
+  };
 }

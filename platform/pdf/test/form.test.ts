@@ -1,6 +1,7 @@
 import { localDate, rappen, type Rappen } from '@onestrand/core';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  FOOTER,
   LOGO_BOX,
   PdfError,
   buildFormPdf,
@@ -8,6 +9,7 @@ import {
   formTotals,
   formatSwissDateTime,
   imageInfo,
+  logoProblem,
   type FormDocument,
   type FormPosition,
   type PdfSignature,
@@ -274,12 +276,27 @@ describe('a signature on the document', () => {
 });
 
 describe('equal data gives equal bytes', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('lets a checksum of the shown document stay what it was', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-28T08:00:00Z'));
     const first = buildFormPdf(form()).bytes;
+    // Another day on the clock: the file carries the printing day of the data, not the clock.
+    vi.setSystemTime(new Date('2026-12-03T17:30:00Z'));
     const second = buildFormPdf(form()).bytes;
     expect(Buffer.from(first).equals(Buffer.from(second))).toBe(true);
     const other = buildFormPdf(form({ number: 'O-2026-015' })).bytes;
     expect(Buffer.from(first).equals(Buffer.from(other))).toBe(false);
+  });
+
+  it('carries the day of printing: another day, other bytes; the same day, the same', () => {
+    const on = (day: string) =>
+      Buffer.from(buildFormPdf(form({ printedOn: localDate(day) })).bytes);
+    expect(on('2026-11-28').equals(on('2026-11-28'))).toBe(true);
+    expect(on('2026-11-28').equals(on('2026-11-29'))).toBe(false);
   });
 });
 
@@ -290,5 +307,131 @@ describe('money in the document', () => {
       buildFormPdf(form({ positions: [{ description: 'Pauschale', amount }] })).bytes,
     ).text;
     expect(text).toContain('CHF 19’999.99');
+  });
+});
+
+describe('a position taller than a page', () => {
+  const description = Array.from({ length: 120 }, (_, index) => `Zeile ${index + 1}`).join('\n');
+  const read = () =>
+    readPdf(
+      buildFormPdf(
+        form({
+          positions: [
+            { description: 'Kurz', amount: rappen(100) },
+            { description, amount: rappen(5000) },
+          ],
+        }),
+      ).bytes,
+    );
+
+  it('is drawn line by line: every line is on the paper, above the footer', () => {
+    const result = read();
+    expect(result.pages).toBeGreaterThan(1);
+    expect(result.lines.filter((line) => line.startsWith('Zeile '))).toHaveLength(120);
+    for (const page of result.placed) {
+      for (const item of page.filter((entry) => entry.text.startsWith('Zeile '))) {
+        expect(item.y).toBeLessThan(FOOTER);
+      }
+    }
+  });
+
+  it('repeats the head on each page and leaves no page with only the head', () => {
+    const result = read();
+    for (const lines of result.perPage) {
+      expect(lines.filter((line) => line === 'Beschreibung')).toHaveLength(1);
+      expect(lines.some((line) => line.startsWith('Zeile ') || line === 'Kurz')).toBe(true);
+    }
+  });
+});
+
+describe('adjustments without positions', () => {
+  it('prints the adjustments and the total', () => {
+    const text = readPdf(
+      buildFormPdf(
+        form({ positions: [], adjustments: [{ label: 'Pauschale', amount: rappen(25000) }] }),
+      ).bytes,
+    ).text;
+    expect(text).toContain('Keine Einträge.');
+    expect(text).toContain('Pauschale');
+    expect(text).toContain('CHF 250.00');
+    expect(text).toContain('Total');
+  });
+});
+
+describe('the recipient', () => {
+  it('wraps a line that is too long instead of cutting it with «…»', () => {
+    const word = 'W'.repeat(60);
+    const read = readPdf(buildFormPdf(form({ recipient: [word, '3000 Bern'] })).bytes);
+    expect(read.text).not.toContain('…');
+    const pieces = read.lines.filter((line) => /^W+$/.test(line));
+    expect(pieces.length).toBeGreaterThan(1);
+    expect(pieces.join('')).toBe(word);
+  });
+});
+
+describe('what the paper says of the kind', () => {
+  it('names the day an offer holds until «Gültig bis», and an invoice «Fällig am»', () => {
+    const offer = readPdf(buildFormPdf(form({ dueAs: 'validity' })).bytes).text;
+    expect(offer).toContain('Gültig bis');
+    expect(offer).not.toContain('Fällig am');
+    const invoice = readPdf(buildFormPdf(form()).bytes).text;
+    expect(invoice).toContain('Fällig am');
+    expect(invoice).not.toContain('Gültig bis');
+  });
+
+  it('does not repeat the kind above a title that names it, and keeps it above one that does not', () => {
+    expect(readPdf(buildFormPdf(form()).bytes).lines).not.toContain('OFFERTE');
+    const other = form({ title: 'Reinigung Büro', number: undefined });
+    expect(readPdf(buildFormPdf(other).bytes).lines).toContain('OFFERTE');
+  });
+});
+
+describe('bad input', () => {
+  it('throws bad_image for a PNG with a good header and cut data', () => {
+    const png = solidPng(40, 20);
+    const cut = png.slice(0, 33 + 12 + 4);
+    try {
+      buildFormPdf(form({ letterhead: { ...letterhead, logo: cut } }));
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(PdfError);
+      expect((error as PdfError).code).toBe('bad_image');
+    }
+  });
+
+  it('throws bad_input for a signature moment that is no date', () => {
+    expect(() => formatSwissDateTime('gestern')).toThrow(PdfError);
+    try {
+      buildFormPdf(
+        form({
+          signatures: [
+            {
+              method: 'typed',
+              signer: 'Beispiel Person',
+              signedAt: 'gestern',
+              documentChecksum: 'a'.repeat(64),
+            },
+          ],
+        }),
+      );
+      expect.unreachable();
+    } catch (error) {
+      expect((error as PdfError).code).toBe('bad_input');
+    }
+  });
+
+  it.each([
+    [4000, 1],
+    [1, 3000],
+  ])('refuses a logo of %i × %i px, and the edition can ask first', (width, height) => {
+    expect(logoProblem({ width, height })).toBe('proportion');
+    try {
+      buildFormPdf(form({ letterhead: { ...letterhead, logo: solidPng(width, height) } }));
+      expect.unreachable();
+    } catch (error) {
+      expect((error as PdfError).code).toBe('bad_image');
+    }
+    expect(logoProblem({ width: 400, height: 100 })).toBeNull();
+    expect(logoProblem({ width: 2000, height: 100 })).toBeNull();
   });
 });

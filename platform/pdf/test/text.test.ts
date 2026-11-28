@@ -27,6 +27,20 @@ describe('pdfText', () => {
     expect(pdfText('Soufﬂé')).toBe('Soufflé');
     expect(pdfText('Kühlung unter 5 ℃')).toBe('Kühlung unter 5 °C');
     expect(pdfText('⅓ Liter')).toBe('1/3 Liter');
-    expect(pdfText('Weiter → fertig ✓')).toBe('Weiter  fertig ');
+    expect(pdfText('Weiter ✓ fertig')).toBe('Weiter  fertig');
+  });
+
+  it('spells the symbols that mean something', () => {
+    expect(pdfText('Wert ≥ 5')).toBe('Wert >= 5');
+    expect(pdfText('Wert ≤ 5')).toBe('Wert <= 5');
+    expect(pdfText('Wert ≠ 5')).toBe('Wert != 5');
+    expect(pdfText('Weiter → fertig')).toBe('Weiter -> fertig');
+    expect(pdfText('Zurück ← hier')).toBe('Zurück <- hier');
+    expect(pdfText('5′ und 3″')).toBe('5\' und 3"');
+  });
+
+  it('prints «?» for a letter with no stand-in, so the loss is seen', () => {
+    expect(pdfText('Ольга Петрова')).toBe('????? ???????');
+    expect(pdfText('東京')).toBe('??');
   });
 });

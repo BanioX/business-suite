@@ -61,6 +61,18 @@ export function imageInfo(bytes: Uint8Array): ImageInfo | null {
   return null;
 }
 
+/** The most a logo may differ in its sides: beyond it the box makes it a hair that no one sees. */
+export const MAX_LOGO_RATIO = 20;
+
+/**
+ * Whether an image is fit to be a logo: `'proportion'` when one side is more than 20 times the
+ * other (4000 × 1 px), else `null`. The edition checks it when it stores a logo.
+ */
+export function logoProblem(image: Pick<ImageInfo, 'width' | 'height'>): 'proportion' | null {
+  const ratio = Math.max(image.width / image.height, image.height / image.width);
+  return ratio > MAX_LOGO_RATIO ? 'proportion' : null;
+}
+
 /**
  * The size an image gets in a box: as large as the box allows and never stretched, so the ratio
  * of its sides stays.

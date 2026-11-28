@@ -224,15 +224,17 @@ export function mutedStyle(ctx: PdfContext, overrides: Partial<TextStyle> = {}):
  */
 export function titleBlock(
   flow: Flow,
-  block: { kicker: string; title: string; subtitle?: string | undefined },
+  block: { kicker?: string | undefined; title: string; subtitle?: string | undefined },
 ): void {
   const { colors } = flow.ctx;
   const kicker: TextStyle = { size: 9, color: colors.accentStrong, bold: true, spacing: 0.5 };
-  write(flow.ctx.doc, block.kicker.toLocaleUpperCase('de-CH'), PAGE.margin, flow.y, {
-    ...kicker,
-    baseline: 'top',
-  });
-  flow.y += lineHeight(kicker) + 1.5;
+  if (block.kicker !== undefined && block.kicker !== '') {
+    write(flow.ctx.doc, block.kicker.toLocaleUpperCase('de-CH'), PAGE.margin, flow.y, {
+      ...kicker,
+      baseline: 'top',
+    });
+    flow.y += lineHeight(kicker) + 1.5;
+  }
   paragraph(flow, block.title, { size: TYPE.title, color: colors.ink, bold: true });
   if (block.subtitle !== undefined) {
     flow.y += 0.5;
@@ -270,8 +272,9 @@ export interface TableColumn<Row> {
 
 /**
  * A table across the content width: a head row in bold, the rows below with a hairline between
- * them. Cells wrap in their column; a row never splits across pages, and the head row repeats
- * at the top of every page the table continues on.
+ * them. Cells wrap in their column; a row does not split across pages unless it is taller than a
+ * page (then it runs line by line), and the head row repeats at the top of every page the table
+ * continues on.
  */
 export function table<Row>(
   flow: Flow,
@@ -304,17 +307,25 @@ export function table<Row>(
     const count = Math.max(1, ...lines.map((cell) => cell.length));
     return { lines, step, head, height: count * step + 2 * padding };
   };
-  const draw = (row: ReturnType<typeof layout>) => {
+  type Laid = ReturnType<typeof layout>;
+  const drawLine = (row: Laid, line: number, y: number) => {
     cells.forEach((cell, index) => {
       const right = cell.column.align === 'right';
-      (row.lines[index] ?? []).forEach((text, line) => {
-        write(doc, text, right ? cell.right : cell.left, flow.y + padding + line * row.step, {
+      const text = row.lines[index]?.[line];
+      if (text !== undefined) {
+        write(doc, text, right ? cell.right : cell.left, y, {
           ...(row.head ? headStyle : cell.style),
           align: right ? 'right' : 'left',
           baseline: 'top',
         });
-      });
+      }
     });
+  };
+  const draw = (row: Laid) => {
+    const count = Math.max(1, ...row.lines.map((cell) => cell.length));
+    for (let line = 0; line < count; line += 1) {
+      drawLine(row, line, flow.y + padding + line * row.step);
+    }
     flow.y += row.height;
     rule(doc, flow.y, { color: row.head ? colors.lineStrong : colors.line });
   };
@@ -328,14 +339,39 @@ export function table<Row>(
       false,
     ),
   );
-  // The head never stands alone at the foot of a page.
-  room(flow, head.height + (body[0]?.height ?? 0));
-  draw(head);
-  for (const row of body) {
-    if (room(flow, row.height)) {
-      draw(head);
+  // A row taller than a page is drawn line by line; the head repeats on each page it continues on.
+  const drawTall = (row: Laid) => {
+    const count = Math.max(1, ...row.lines.map((cell) => cell.length));
+    flow.y += padding;
+    for (let line = 0; line < count; line += 1) {
+      if (room(flow, row.step)) {
+        draw(head);
+        flow.y += padding;
+      }
+      drawLine(row, line, flow.y);
+      flow.y += row.step;
     }
-    draw(row);
+    flow.y += padding;
+    rule(doc, flow.y, { color: colors.line });
+  };
+  // Room for the head and the first line of the first row at least: never the head alone.
+  const first = body[0];
+  room(
+    flow,
+    head.height + (first === undefined ? 0 : Math.min(first.height, first.step + 2 * padding)),
+  );
+  draw(head);
+  // What a page holds under the head, less the quiet title line of a continued page.
+  const page = BOTTOM - TOP - head.height - 8;
+  for (const row of body) {
+    if (row.height > page) {
+      drawTall(row);
+    } else {
+      if (room(flow, row.height)) {
+        draw(head);
+      }
+      draw(row);
+    }
   }
 }
 

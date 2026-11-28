@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildOverviewPdf,
   buildStripsPdf,
+  FOOTER,
   type OverviewDocument,
   type StripsDocument,
 } from '../src/index';
@@ -143,5 +144,23 @@ describe('the style «Streifen»', () => {
       expect(firsts).toHaveLength(titles.length);
     }
     expect(read.lines.filter((line) => line.startsWith('Einsatz '))).toHaveLength(40);
+  });
+
+  it('runs a strip taller than a page onto the next page, every line above the footer', () => {
+    const lines = Array.from({ length: 120 }, (_, index) => `Zeile ${index + 1}`);
+    const read = readPdf(
+      buildStripsPdf({
+        ...strips,
+        groups: [{ strips: [{ title: 'Grosser Einsatz', lines, aside: '07:30' }] }],
+      }).bytes,
+    );
+    expect(read.pages).toBeGreaterThan(1);
+    expect(read.lines.filter((line) => line.startsWith('Zeile '))).toHaveLength(120);
+    expect(read.lines.filter((line) => line === '07:30')).toHaveLength(1);
+    for (const page of read.placed) {
+      for (const item of page.filter((entry) => entry.text.startsWith('Zeile '))) {
+        expect(item.y).toBeLessThan(FOOTER);
+      }
+    }
   });
 });

@@ -1198,6 +1198,8 @@ describe('a pure package with a React part', () => {
   it('allows a dynamic import of pdf.js in one file, and of nothing else', async () => {
     await expectAccepted(LAZY, loading('pdfjs-dist'));
     await expectAccepted(LAZY, loading('pdfjs-dist/build/pdf.worker.min.mjs?url'));
+    await expectRefusedBy(LAZY, loading('pdfjs-dist/../x'), DYNAMIC);
+    await expectRefusedBy(LAZY, loading('pdfjs-dist/build/other.mjs'), DYNAMIC);
     await expectRefusedBy(LAZY, loading('react'), DYNAMIC);
     await expectRefusedBy(LAZY, loading('../DocumentView'), DYNAMIC);
     await expectRefusedBy(LAZY, loading('@onestrand/storage'), DYNAMIC);

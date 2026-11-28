@@ -20,13 +20,29 @@ const STROKED: Partial<Record<string, string>> = {
   ı: 'i',
 };
 
+/** Symbols with a meaning, in the characters the font has. */
+const SYMBOLS: Partial<Record<string, string>> = {
+  '≥': '>=',
+  '≤': '<=',
+  '≠': '!=',
+  '→': '->',
+  '←': '<-',
+  '′': "'",
+  '″': '"',
+};
+
 /**
  * A character the font lacks, as close as the font gets. A letter decomposes into its base
  * letter and its accents (NFKD), and the accents go: «Ć» becomes «C». NFKD also opens the
  * compatibility forms: the ligature «ﬂ» becomes «fl», «℃» becomes «°C», «⅓» becomes «1/3»
- * (its fraction slash as «/»). What is still not drawable is left out.
+ * (its fraction slash as «/»). A few symbols with a meaning have a spelled form («≥» becomes
+ * «>=»). A letter with no stand-in prints «?», so the loss is seen; a symbol with none is left out.
  */
 function nearest(char: string): string {
+  const spelled = SYMBOLS[char];
+  if (spelled !== undefined) {
+    return spelled;
+  }
   const base = STROKED[char] ?? char.normalize('NFKD').replace(/\p{M}/gu, '').replace(/⁄/g, '/');
   let out = '';
   for (const part of base) {
@@ -34,14 +50,15 @@ function nearest(char: string): string {
       out += part;
     }
   }
-  return out;
+  return out === '' && /\p{L}/u.test(char) ? '?' : out;
 }
 
 /**
  * Text the standard font can draw. Thin and narrow spaces become spaces, other dashes a hyphen.
  * A letter the font does not know becomes its base letter («Ćevapčići» prints «Cevapcici»),
  * while letters it has stay as they are (ä, é, ç, ñ, ß, Œ). What has no such stand-in (emoji,
- * most symbols) is left out: jsPDF would print it as garbage otherwise.
+ * most symbols) is left out: jsPDF would print it as garbage otherwise. A letter of another
+ * script («Ольга») prints «?» for each letter, never nothing (TD-142).
  */
 export function pdfText(value: string): string {
   // NFC first: an «ö» typed as «o» and a combining diaeresis is the «ö» the font has.

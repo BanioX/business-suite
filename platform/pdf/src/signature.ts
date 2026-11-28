@@ -74,14 +74,18 @@ export function drawSignature(
       throw new PdfError('bad_image', 'The signature is not a PNG or a JPEG');
     }
     const size = fitInBox(info, SIGNATURE_BOX);
-    doc.addImage(
-      imageData(signature.image.bytes, info.format),
-      info.format,
-      x,
-      lineY - size.height,
-      size.width,
-      size.height,
-    );
+    try {
+      doc.addImage(
+        imageData(signature.image.bytes, info.format),
+        info.format,
+        x,
+        lineY - size.height,
+        size.width,
+        size.height,
+      );
+    } catch {
+      throw new PdfError('bad_image', 'The signature cannot be read: its data is cut or damaged');
+    }
   } else if (signature?.method === 'typed') {
     write(doc, signature.signer, x + 1, lineY - 4, {
       size: 16,

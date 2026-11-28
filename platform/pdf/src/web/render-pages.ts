@@ -9,7 +9,8 @@ const MAX_DENSITY = 3;
 /**
  * Draws every page of a PDF as a picture on the device with pdf.js (Apache-2.0), self-hosted: the
  * library and its worker are fetched from the app's own origin, only when a document opens, and
- * nothing is loaded from the network (CSP `'self'`; pdf.js needs no `eval`). A lighter way does
+ * nothing is loaded from the network (CSP `'self'`; pdf.js 6 has no `eval` path and no option
+ * for it, and `useWasm: false` keeps its WebAssembly decoders off: our files hold PNG and JPEG). A lighter way does
  * not exist on the iPhone: its browser shows the first page of a PDF in a frame and nothing
  * else. `width` is the CSS width the pages are shown at.
  */
@@ -20,7 +21,7 @@ export const renderPdfPages: PageRenderer = async (bytes, width) => {
   ]);
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
   // pdf.js takes the memory of the array it is given: hand it a copy.
-  const task = pdfjs.getDocument({ data: bytes.slice() });
+  const task = pdfjs.getDocument({ data: bytes.slice(), useWasm: false });
   try {
     const pdf = await task.promise;
     const pages: string[] = [];

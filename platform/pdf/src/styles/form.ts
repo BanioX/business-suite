@@ -18,6 +18,7 @@ import {
   startFlow,
   table,
   titleBlock,
+  wrap,
   write,
   type Flow,
   type TableColumn,
@@ -61,7 +62,10 @@ export interface FormDocument extends PdfDocumentBase {
   readonly letterhead: Letterhead;
   readonly number?: string | undefined;
   readonly date: LocalDate;
+  /** The second day: the day to pay by, or (with `dueAs: 'validity'`) the day an offer holds until. */
   readonly dueOn?: LocalDate | undefined;
+  /** What `dueOn` means: `'payment'` («Fällig am», the default, for an invoice) or `'validity'` («Gültig bis», for an offer). */
+  readonly dueAs?: 'payment' | 'validity' | undefined;
   /** Name and address of the recipient, one line each. */
   readonly recipient?: readonly string[] | undefined;
   readonly positions: readonly FormPosition[];
@@ -84,8 +88,10 @@ function drawFacts(flow: Flow, document: FormDocument): void {
     write(doc, t.to, PAGE.margin, left, { ...label, baseline: 'top' });
     left += lineHeight(label);
     for (const line of document.recipient) {
-      write(doc, line, PAGE.margin, left, { ...value, baseline: 'top' }, half - 4);
-      left += lineHeight(value);
+      for (const part of wrap(doc, line, half - 4, value)) {
+        write(doc, part, PAGE.margin, left, { ...value, baseline: 'top' });
+        left += lineHeight(value);
+      }
     }
   }
   // Right: number and days.
@@ -96,7 +102,7 @@ function drawFacts(flow: Flow, document: FormDocument): void {
   }
   facts.push([t.date, day(document.date)]);
   if (document.dueOn !== undefined) {
-    facts.push([t.dueOn, day(document.dueOn)]);
+    facts.push([document.dueAs === 'validity' ? t.validUntil : t.dueOn, day(document.dueOn)]);
   }
   for (const [name, text] of facts) {
     write(doc, name, PAGE.margin + half, right, { ...label, baseline: 'top' });
@@ -145,7 +151,7 @@ function drawTotals(flow: Flow, document: FormDocument): void {
   if (total !== null) {
     rows.push({ label: t.total, text: money(flow.ctx, total), strong: true });
   }
-  if (document.positions.length === 0) {
+  if (document.positions.length === 0 && adjustments.length === 0) {
     return;
   }
   room(flow, rows.length * 7 + 14);
@@ -183,8 +189,12 @@ export function buildFormPdf(document: FormDocument): BuiltPdf {
   const t = texts.form;
   const flow = startFlow(ctx);
   drawLetterhead(flow, document.letterhead);
+  // The small label above the title says the kind of paper, unless the title already does.
+  const named = document.title
+    .toLocaleLowerCase('de-CH')
+    .includes(document.kind.toLocaleLowerCase('de-CH'));
   titleBlock(flow, {
-    kicker: document.kind,
+    kicker: named ? undefined : document.kind,
     title: document.number === undefined ? document.title : `${document.title} ${document.number}`,
   });
   continuedFlow(flow, document.title);
