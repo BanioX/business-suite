@@ -9,7 +9,7 @@ import {
   queryBase,
   type ContractFragment,
 } from '@onestrand/contract';
-import { nameSchema, syncFields, type Id } from '@onestrand/core';
+import { DEFAULT_CURRENCY, nameSchema, syncFields, type Id } from '@onestrand/core';
 import { composeEdition, defineEdition, defineIndustry, startEdition } from '@onestrand/manifest';
 import { alive, createMemoryStorage, defineTable, type AnyTableRegistry } from '@onestrand/storage';
 import { fixedClock, sequentialIds, testHasher } from '@onestrand/testing';
@@ -23,7 +23,6 @@ import {
   createShellRouter,
   defineIndustryWeb,
   type IndustryWeb,
-  type PlaceId,
 } from '../src';
 
 /**
@@ -252,7 +251,7 @@ export async function makeWorld(): Promise<World> {
       <AppDataProvider
         businessId={businessId}
         actor={actor}
-        currency="CHF"
+        currency={DEFAULT_CURRENCY}
         clock={clock}
         ids={ids}
         useCases={running.useCases}
@@ -273,7 +272,7 @@ export async function makeWorld(): Promise<World> {
       <EditionShell
         businessId={businessId}
         actor={actor}
-        currency="CHF"
+        currency={DEFAULT_CURRENCY}
         clock={clock}
         ids={ids}
         useCases={running.useCases}

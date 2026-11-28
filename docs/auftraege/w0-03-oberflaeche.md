@@ -55,7 +55,7 @@ Bilder, was gebaut ist, was für die Branchen bereitsteht (Steckplätze), Schuld
 
 ## Stand
 
-Schritt 1 (`@onestrand/ui`, P-08) gebaut, 28.11.2026; Schritt 3 (`@onestrand/web-device`, P-10) gebaut, 28.11.2026; Schritt 4 (`@onestrand/pdf`, P-11) gebaut, 28.11.2026; Schritte 2 und 5 bis 7 offen. Geerntet aus `BanioX/Randen` @ `e0f0907` (`apps/web/src/ui`, `index.css`, `test-setup.ts`, `scripts/check-contrast.mjs`), jede Datei mit Herkunftsvermerk ([`../herkunft.md`](../herkunft.md)).
+Schritt 1 (`@onestrand/ui`, P-08) gebaut, 28.11.2026; Schritt 3 (`@onestrand/web-device`, P-10) gebaut, 28.11.2026; Schritt 4 (`@onestrand/pdf`, P-11) gebaut, 28.11.2026; Schritt 2 (`@onestrand/shell`) zur Hälfte gebaut (Stufe 3a), 28.11.2026; Schritte 5 bis 7 und Stufe 3b offen. Geerntet aus `BanioX/Randen` @ `e0f0907` (`apps/web/src/ui`, `index.css`, `test-setup.ts`, `scripts/check-contrast.mjs`), jede Datei mit Herkunftsvermerk ([`../herkunft.md`](../herkunft.md)).
 
 **Schritt 1, `@onestrand/ui`:** Werkzeuge für React-Pakete (React 19, jsdom, Testing Library, Regeln der Hooks; Tailwind 4 im Kit, Vite nur für die Galerie), das Kit mit neutralen Tokens, Thema als Parameter der Ausgabe, Kontrastprüfung je Thema, Kit-Texte in de-CH, Galerie mit Vorschaubildern. Beschreibung: [`platform/ui/api.md`](../../platform/ui/api.md).
 
@@ -100,3 +100,18 @@ Was die folgenden Schritte wissen müssen:
 - **PDF (Schritt 4):** `PrintButton` nimmt `{ buildPdf, fileName, title }`; `buildPdf` stabil halten (`useCallback`). Eine getippte Unterschrift (`method: 'typed'`) hat kein Bild: Das PDF schreibt den Namen mit «getippt». Die Prüfsumme des Dokuments für eine Unterschrift kommt aus `checksumOf(device, bytes)`.
 - **Ausgabe (Schritt 7):** CSP bleibt `'self'` (kein WebAssembly); `img-src 'self' blob: data:` für die Vorschau der Fotos; `Permissions-Policy: camera=(self), geolocation=()`. E2E soll ein gedrehtes JPEG, eine falsche Kamera und das Feld der Unterschrift in Chromium prüfen (TD-138).
 
+
+**Schritt 2, Stufe 3a, `@onestrand/shell` (28.11.2026):** Rahmen, Navigation nach S-26, Hooks, `defineIndustryWeb` und Start der Daten. Beschreibung: [`platform/shell/api.md`](../../platform/shell/api.md). Geerntet aus `BanioX/Randen` @ `e0f0907`: `new-version.ts` (angepasst: Schlüssel und Speicher als Parameter); Muster von `AppShell.tsx`, `hooks.ts`, `routes.tsx`, `RouteError.tsx`, `NotFoundPage.tsx` (neu geschrieben für Rollen, Steckplätze und den Vertrag der Suite).
+
+Entscheide (klein, selbst getroffen):
+
+1. **Schicht:** `shell` ist ein React-Paket (`REACT_PACKAGES`: `window`, `document`) mit Zeile in `PLATFORM_LAYERS` (Daten, Manifeste, Rechte, Kit, Gerät) und `REACT_WEB_PARTS` (`@onestrand/web-device/web` und `@onestrand/pdf/web` mit Namen; kein anderer `/web`). Belegt in `tools/test/lint-boundaries.test.ts`.
+2. **`defineIndustryWeb` lebt in der Shell**, nicht in einem React-Teil von `manifest`: `manifest` bleibt rein (`web-data`, Ausgabe und `check:industry` brauchen es ohne React), die Web-Hälfte braucht Router und Kit. Eintrag mit `feature` und `level`, Namensraum und Adresse geprüft; `label` als Funktion der eigenen Texte. `muster/web` (Stufe 4) nimmt es von dort.
+3. **Rolle aus den Rechten, vorläufig:** Inhaber:in oder «verwalten» irgendwo heisst Büro, sonst Mitarbeitende (TD-146). Fünf Punkte je Rolle, Eintrag ohne passenden Platz unter «Mehr» (Mitarbeitende: «Ich»).
+4. **Hooks nehmen die Operation**, nicht ihren Namen (L-S100); Abfragen lesen nach jedem Befehl dieses Fensters neu (TD-147).
+5. **Start:** `EditionStart` mit den Zuständen «öffnet», «ein anderes Fenster hält die App offen», «neue Version» (auch `downgrade`) und «öffnet nicht», je mit einem Weg; Einrichten des Betriebs und Wechsel folgen in Stufe 3b.
+6. **Ansicht «Erweitert» und hell/dunkel** im Speicher des Geräts (`view.detailed`, `view.scheme`, Zeile SE-02); neue Zeile SE-12 für das Merkzeichen des Neuladens.
+
+Geprüft: 53 Tests in `platform/shell/test/` (fünf Punkte je Rolle, sechster Eintrag unter «Mehr», Befehl ohne Recht abgewiesen, Hooks gegen das Test-Kit, Start, Fehlerseiten), Abdeckung 97 % der Zeilen; rot gesehen: ein sechster Punkt in der Leiste, ein Eintrag ohne Platz in der Leiste, ein Profil mit zu viel Recht, die Stufenprüfung von `useCan`. Vorschaubilder der Galerie in `shell-*.png` (Büro, Büro unter «Mehr», Mitarbeitende; 390, 820, 1180, 1440 px, hell und dunkel; gemessen: kein seitliches Scrollen, genau fünf Punkte, Ziele ab 44 px, Felder ab 16 px). Schulden TD-146 bis TD-152, Lektionen L-S100 bis L-S102.
+
+Was Stufe 3b wissen muss: Die Routen `/einstellungen/betrieb|funktionen|team|daten|ueber|lizenzen` und `TodayPage` (`/`) sind benannt und leer (`PendingPage`, `TodayPage` in `pages.tsx`); sie nur füllen. `Frame` und `useNavigation` ändern nichts. Der Gerätemodus und der Wechsel des Betriebs gehören neben `EditionStart` (Betrieb und `actor` aus `DEVICE_NAMES`). Stufe 4: `defineIndustryWeb` aus `@onestrand/shell` (die Web-Schicht der Branchen bekommt ihre Zeile in `eslint.config.js`).

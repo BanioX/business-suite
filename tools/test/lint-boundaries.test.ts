@@ -1237,3 +1237,165 @@ describe('a pure package with a React part', () => {
     }
   });
 });
+
+describe('the shell: a package of the layer «React» that opens React parts by name', () => {
+  // `shell` (P-09) lays out the app: its whole `src/` is React. Its layers are the data of the
+  // device, the manifests, the rights, the kit and the device; it opens `@onestrand/web-device/web`
+  // and `@onestrand/pdf/web` by name (`REACT_WEB_PARTS`) and no other React part. The lists are
+  // written down here a second time on purpose (`PLATFORM_LAYERS`, `REACT_PACKAGES` and
+  // `REACT_WEB_PARTS` of `eslint.config.js`).
+  const NAME = 'shell';
+  const file = (name = 'boundary-probe.tsx') => source(NAME, name);
+  const LAYERS = [
+    'core',
+    'contract',
+    'storage',
+    'features',
+    'access',
+    'business',
+    'i18n',
+    'manifest',
+    'web-data',
+    'ui',
+    'web-device',
+    'pdf',
+  ];
+
+  it.each(LAYERS)('may import %s', async (layer) => {
+    await expectAccepted(file(), importing(`@onestrand/${layer}`));
+  });
+
+  it.each(['ledger', 'testing'])('may not import %s', async (layer) => {
+    await expectNoImport(file(), `@onestrand/${layer}`);
+  });
+
+  it.each(['@onestrand/web-device/web', '@onestrand/pdf/web'])(
+    'opens %s by name',
+    async (specifier) => {
+      await expectAccepted(file(), importing(specifier));
+    },
+  );
+
+  it.each([
+    '@onestrand/ui/web',
+    '@onestrand/i18n/web',
+    '@onestrand/manifest/web',
+    '@onestrand/shell/web',
+  ])('refuses the React part %s: only web-device and pdf are opened', async (specifier) => {
+    await expectNoImport(file(), specifier);
+  });
+
+  it('refuses a file inside a package, an industry and an edition', async () => {
+    await expectNoImport(file(), '@onestrand/web-device/src/print');
+    await expectNoImport(file(), '@onestrand-industry/muster');
+    await expectNoImport(file(), '../../../editions/field/edition');
+  });
+
+  it.each(['react', 'react/jsx-runtime', 'lucide-react'])('lets %s through', async (specifier) => {
+    await expectAccepted(file(), importing(specifier));
+  });
+
+  it.each(['react-dom', 'react-dom/client', 'dexie', 'node:fs'])(
+    "refuses %s: mounting is the edition's",
+    async (specifier) => {
+      await expectNoImport(file(), specifier);
+    },
+  );
+
+  it.each(['window', 'document'])('lets the global %s through', async (name) => {
+    await expectAccepted(file(), reading(name));
+  });
+
+  it.each([
+    'localStorage',
+    'sessionStorage',
+    'indexedDB',
+    'fetch',
+    'navigator',
+    'process',
+    'crypto',
+  ])('refuses the global %s: storage goes through web-data', async (name) => {
+    await expectRefused(file(), reading(name), 'no-restricted-globals', name);
+  });
+
+  it('is imported by no package below it', async () => {
+    for (const lower of [...LAYERS, 'ledger']) {
+      await expectNoImport(source(lower), `@onestrand/${NAME}`);
+    }
+  });
+
+  it('keeps the web parts of the other packages shut for the pure logic of every package', async () => {
+    await expectNoImport(source('web-data'), '@onestrand/web-device/web');
+    await expectNoImport(source('manifest'), '@onestrand/web-device/web');
+  });
+
+  it('holds the hooks of React to their rules', async () => {
+    const conditional =
+      "import { useState } from 'react';\n\nexport function Probe({ on }: { on: boolean }) {\n  if (on) {\n    useState(0);\n  }\n  return null;\n}\n";
+    const findings = await lint(file(), conditional);
+    expect(findings.map((finding) => finding.rule)).toContain('react-hooks/rules-of-hooks');
+  });
+
+  it('keeps the boundary rules of the real config, with and without types', async () => {
+    const path = join(REPO_ROOT, file());
+    const [before, after] = (await Promise.all([
+      real.calculateConfigForFile(path),
+      linter.calculateConfigForFile(path),
+    ])) as { rules?: Record<string, unknown> }[];
+    for (const rule of BOUNDARY_RULES) {
+      expect(after?.rules?.[rule], rule).toEqual(before?.rules?.[rule]);
+    }
+  });
+});
+
+describe('the open interface: client and assistant', () => {
+  const OPEN: Readonly<Record<string, readonly string[]>> = {
+    client: ['contract'],
+    assistant: ['contract', 'storage', 'access', 'client'],
+  };
+  const ALL = [
+    ...PACKAGES,
+    'features',
+    'access',
+    'business',
+    'i18n',
+    'manifest',
+    'client',
+    'assistant',
+  ];
+  const pairs = Object.keys(OPEN).flatMap((from) => ALL.map((to) => [from, to] as const));
+
+  it.each(pairs.filter(([from, to]) => OPEN[from]?.includes(to) === true))(
+    '%s may import %s',
+    async (from, to) => {
+      await expectAccepted(source(from), importing(`@onestrand/${to}`));
+    },
+  );
+
+  it.each(pairs.filter(([from, to]) => from !== to && OPEN[from]?.includes(to) !== true))(
+    '%s may not import %s',
+    async (from, to) => {
+      await expectNoImport(source(from), `@onestrand/${to}`);
+    },
+  );
+
+  it.each(['client', 'assistant'])(
+    'keeps %s pure: no Node, no browser, no network, no React',
+    async (name) => {
+      for (const global of ['fetch', 'process', 'window', 'document', 'localStorage', 'Buffer']) {
+        await expectRefused(source(name), reading(global), 'no-restricted-globals', global);
+      }
+      for (const specifier of ['node:fs', 'react', 'dexie']) {
+        await expectNoImport(source(name), specifier);
+      }
+      await expectNoImport(source(name), '../../../industries/muster/core/index');
+    },
+  );
+
+  it('is imported by no package below it', async () => {
+    for (const lower of [...PACKAGES, 'features', 'access', 'business', 'i18n', 'manifest']) {
+      await expectNoImport(source(lower), '@onestrand/client');
+      await expectNoImport(source(lower), '@onestrand/assistant');
+    }
+  });
+});

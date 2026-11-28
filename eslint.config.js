@@ -32,6 +32,12 @@ const PLATFORM_LAYERS = {
   // device and no kit in its logic (it runs without a browser); its React part, the view of the
   // document, has a line of its own in REACT_PARTS.
   pdf: ['core', 'i18n'],
+  // The open interface (order W0-04): the client calls the operations of a contract through a
+  // transport; the assistant builds tools and proposals from the same contract, filters them by
+  // the rights and by the sensitivity of the data, and confirms through the client. Both are
+  // pure; neither knows a device, a network or a model service.
+  client: ['contract'],
+  assistant: ['contract', 'storage', 'access', 'client'],
   // The frame of the app (React): the data of the device and the manifests it lays out, the rights
   // that decide what a person sees, the kit that draws and the device it mounts. It opens the React
   // parts of `web-device` and `pdf` by name (REACT_WEB_PARTS); no industry, never.
