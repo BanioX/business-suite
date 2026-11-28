@@ -2,8 +2,9 @@ import { RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useRouteError } from 'react-router';
 import { Button, ButtonLink } from '@onestrand/ui';
+import { useAppDataIfAny } from './app-data';
 import { useShellTexts } from './config';
-import { isStaleBuildError, mayReloadForUpdate, reloadForUpdate } from './new-version';
+import { RELOAD_MARK, isStaleBuildError, mayReloadForUpdate, reloadForUpdate } from './new-version';
 
 /** An address that leads nowhere, or a row that was deleted, or a page the person may not use. */
 export function NotFoundPage({ text }: { text?: string }) {
@@ -27,13 +28,15 @@ export function NotFoundPage({ text }: { text?: string }) {
 export function RouteError() {
   const t = useShellTexts().errors;
   const error = useRouteError();
-  const [updating] = useState(() => isStaleBuildError(error) && mayReloadForUpdate());
+  // The mark carries the prefix of the edition, as the store of the device does.
+  const mark = useAppDataIfAny()?.device.key(RELOAD_MARK) ?? RELOAD_MARK;
+  const [updating] = useState(() => isStaleBuildError(error) && mayReloadForUpdate(mark));
 
   useEffect(() => {
     if (updating) {
-      reloadForUpdate();
+      reloadForUpdate(mark);
     }
-  }, [updating]);
+  }, [updating, mark]);
 
   return (
     <main className="mx-auto max-w-xl space-y-4 px-4 pt-[calc(1.25rem+env(safe-area-inset-top))]">

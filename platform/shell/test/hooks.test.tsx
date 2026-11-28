@@ -4,6 +4,8 @@ import { CommandError } from '@onestrand/contract';
 import { useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import {
+  ShellConfigProvider,
+  shellMessages,
   isNotFound,
   readDetailed,
   useCan,
@@ -74,6 +76,25 @@ describe('useQuery and useCommand', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Hinzufügen' }));
     expect((await screen.findByRole('alert')).textContent).toBe('Dafür fehlt dir das Recht.');
     expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+  });
+
+  it('gives an error that the catalogue does not know the sentence of the shell', async () => {
+    const world = await makeWorld();
+    function Probe() {
+      const errorText = useErrorText();
+      return <p>{errorText(new Error('x'))}</p>;
+    }
+    world.within(
+      'owner',
+      <ShellConfigProvider
+        config={{
+          texts: { ...shellMessages, errors: { ...shellMessages.errors, unknown: 'Unbekannt.' } },
+        }}
+      >
+        <Probe />
+      </ShellConfigProvider>,
+    );
+    await screen.findByText('Unbekannt.');
   });
 
   it('reports a failed query as an error, not as loading for ever', async () => {

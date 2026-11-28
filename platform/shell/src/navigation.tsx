@@ -144,11 +144,14 @@ function BarEntry({ item, onCapture }: { item: BarItem; onCapture: () => void })
       aria-current={item.active ? 'page' : undefined}
       className={`${ITEM_BASE} min-h-16 w-full rounded-xl ${
         item.active
-          ? 'font-semibold text-accent-strong md:bg-accent md:text-on-accent'
+          ? 'font-semibold text-accent-strong md:bg-accent-soft md:text-accent-strong md:ring-1 md:ring-accent-edge md:ring-inset'
           : 'font-medium text-muted hover:text-fg'
       }`}
     >
-      <Icon size={22} strokeWidth={item.active ? 2 : 1.75} aria-hidden="true" />
+      {/* The box is as tall as the one of «Erfassen», so all five labels stand on one line. */}
+      <span className="flex h-8 w-12 items-center justify-center md:h-6 md:w-auto">
+        <Icon size={22} strokeWidth={item.active ? 2 : 1.75} aria-hidden="true" />
+      </span>
       <span className="hyphens-calm">{item.label}</span>
     </Link>
   );

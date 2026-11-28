@@ -287,8 +287,12 @@ function industryCoreFiles(part) {
   return `industries/*/core/${part}/**/${CODE}`;
 }
 
-/** Platform packages the pure part of an industry never imports: the browser layer and the test kit. */
-const NOT_FOR_INDUSTRY_CORE = [...Object.keys(BROWSER_PACKAGES), 'testing'];
+/** Platform packages the pure part of an industry never imports: the browser and React layers and the test kit. */
+const NOT_FOR_INDUSTRY_CORE = [
+  ...Object.keys(BROWSER_PACKAGES),
+  ...Object.keys(REACT_PACKAGES),
+  'testing',
+];
 
 const NO_OTHER_INDUSTRY = {
   group: ['**/industries/**', `${INDUSTRY_SCOPE}/*`, `${INDUSTRY_SCOPE}/**`],
@@ -319,7 +323,9 @@ function industryBoundaries({ pure }) {
                 message:
                   name === 'testing'
                     ? 'The test kit belongs in tests, never in what an industry ships.'
-                    : `@onestrand/${name} belongs to the layer «Browser»; the pure part of an industry runs without a browser (architecture 3.2).`,
+                    : name in REACT_PACKAGES
+                      ? `@onestrand/${name} belongs to the layer «React»; the pure part of an industry runs without a screen (architecture 3.2).`
+                      : `@onestrand/${name} belongs to the layer «Browser»; the pure part of an industry runs without a browser (architecture 3.2).`,
               })),
             ]
           : [],

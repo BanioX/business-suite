@@ -12,7 +12,10 @@ import type { Clock, IdGenerator } from '@onestrand/contract';
 import type { CurrencyCode, Id, LocalDate } from '@onestrand/core';
 import type { MessageTree } from '@onestrand/i18n';
 import type { FeatureRegistry } from '@onestrand/features';
+import { Button } from '@onestrand/ui';
 import type { DeviceStore } from '@onestrand/web-data';
+import { RefreshCw } from 'lucide-react';
+import { useShellTexts } from './config';
 
 /**
  * What every page of the app may ask: who acts, in which business, on which day, with which
@@ -44,6 +47,30 @@ export interface AppData {
 }
 
 const AppDataContext = createContext<AppData | undefined>(undefined);
+
+/** The data of the app, or nothing where there is none (the page for an error may stand outside it). */
+export function useAppDataIfAny(): AppData | undefined {
+  return useContext(AppDataContext);
+}
+
+/** The rights could not be read: a calm page with the way out, in the texts of the shell. */
+function AccessError() {
+  const t = useShellTexts().errors;
+  return (
+    <main className="mx-auto max-w-xl space-y-4 px-4 pt-[calc(1.25rem+env(safe-area-inset-top))]">
+      <h1 className="large-title">{t.title}</h1>
+      <p role="status">{t.text}</p>
+      <Button
+        icon={RefreshCw}
+        onClick={() => {
+          window.location.reload();
+        }}
+      >
+        {t.reload}
+      </Button>
+    </main>
+  );
+}
 
 /** The data of the app; throws outside `AppDataProvider`, because a page without data is a bug. */
 export function useAppData(): AppData {
@@ -91,16 +118,26 @@ export function AppDataProvider({
   children,
 }: AppDataProviderProps) {
   const [access, setAccess] = useState<AccessContext | undefined>(undefined);
+  // Rights that cannot be read: guessing the old ones would show what the person may no longer see.
+  const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
   const [today, setToday] = useState<LocalDate>(() => clock.today());
 
   useEffect(() => {
     let current = true;
-    void loadAccess().then((loaded) => {
-      if (current) {
-        setAccess(loaded);
-      }
-    });
+    loadAccess().then(
+      (loaded) => {
+        if (current) {
+          setAccess(loaded);
+          setFailed(false);
+        }
+      },
+      () => {
+        if (current) {
+          setFailed(true);
+        }
+      },
+    );
     return () => {
       current = false;
     };
@@ -156,6 +193,9 @@ export function AppDataProvider({
     ],
   );
 
+  if (failed) {
+    return <AccessError />;
+  }
   return data === undefined ? (
     <>{fallback}</>
   ) : (

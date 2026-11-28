@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { IndustryWebError, defineIndustryWeb, editionPartsOf, industryWebProblems } from '../src';
+import {
+  IndustryWebError,
+  PLATFORM_FEATURES,
+  defineIndustryWeb,
+  editionPartsOf,
+  industryWebProblems,
+} from '../src';
 import { fakeWeb } from './fake';
 
 const Page = () => null;
@@ -59,6 +65,53 @@ describe('defineIndustryWeb', () => {
       'invalid_path',
       'unknown_place',
     ]);
+  });
+
+  it('takes parameters after the first segment of a route, and none in a navigation or capture address', () => {
+    const route = (path: string) =>
+      industryWebProblems({
+        ...base,
+        routes: [{ id: 'fake.p', feature: 'fake.notes', path, Page }],
+      }).map((p) => p.code);
+    expect(route('fake/notizen/:noteId')).toEqual([]);
+    expect(route('fake/:kind/:id')).toEqual([]);
+    expect(route(':fake/seite')).toEqual(['invalid_path']);
+    expect(route('fake/:Id')).toEqual(['invalid_path']);
+    expect(route('fake/:')).toEqual(['invalid_path']);
+    expect(
+      industryWebProblems({
+        ...base,
+        navigation: [{ id: 'fake.n', feature: 'fake.notes', path: '/fake/:id', label: () => 'x' }],
+        capture: [{ id: 'fake.c', feature: 'fake.notes', path: '/fake/:id', label: () => 'x' }],
+      }).map((p) => p.code),
+    ).toEqual(['invalid_path', 'invalid_path']);
+  });
+
+  it('counts routes that differ only in the name of a parameter as one address', () => {
+    const codes = (a: string, b: string) =>
+      industryWebProblems({
+        ...base,
+        routes: [
+          { id: 'fake.a', feature: 'fake.notes', path: a, Page },
+          { id: 'fake.b', feature: 'fake.notes', path: b, Page },
+        ],
+      }).map((p) => p.code);
+    expect(codes('fake/a/:x', 'fake/a/:y')).toEqual(['duplicate_path']);
+    expect(codes('fake/a/:x', 'fake/a/neu')).toEqual([]);
+    expect(codes('fake/a/:x', 'fake/a/:x/b')).toEqual([]);
+  });
+
+  it('keeps a function in the namespace of the industry or in the list of the platform', () => {
+    const codes = (feature: string) =>
+      industryWebProblems({
+        ...base,
+        routes: [{ id: 'fake.p', feature, path: 'fake/a', Page }],
+      }).map((p) => p.code);
+    expect(codes('fake.notes')).toEqual([]);
+    expect(codes('business')).toEqual([]);
+    expect(codes('other.notes')).toEqual(['invalid_feature']);
+    expect(codes('business.people')).toEqual(['invalid_feature']);
+    expect(PLATFORM_FEATURES).toEqual(['business']);
   });
 
   it('refuses a double id and a double address', () => {

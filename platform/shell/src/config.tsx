@@ -10,9 +10,11 @@ export interface ShellConfig {
   readonly texts: ShellMessages;
   /** How the role of a person follows from their rights; `roleOf` unless the edition decides otherwise. */
   readonly roleOf: (profile: Profile) => Role;
+  /** The name of the app in the title of the tab; empty means the title of the page alone. */
+  readonly appName: string;
 }
 
-const DEFAULT_CONFIG: ShellConfig = { industries: [], texts: shellMessages, roleOf };
+const DEFAULT_CONFIG: ShellConfig = { industries: [], texts: shellMessages, roleOf, appName: '' };
 
 const ConfigContext = createContext<ShellConfig>(DEFAULT_CONFIG);
 

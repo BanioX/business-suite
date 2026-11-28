@@ -7,6 +7,7 @@ import {
   type SlotEntries,
   type SlotEntry,
 } from '@onestrand/manifest';
+import { BUSINESS_FEATURE } from '@onestrand/business';
 import { FEATURE_ID_PATTERN } from '@onestrand/contract';
 import { PLACE_PATHS, type PlaceId } from './places';
 
@@ -31,7 +32,7 @@ import { PLACE_PATHS, type PlaceId } from './places';
 type Label<TMessages> = (messages: TMessages) => string;
 
 export interface RouteEntry extends SlotEntry {
-  /** The address without a leading slash; its first segment is the id of the industry. */
+  /** The address without a leading slash; its first segment is the id of the industry, later ones may be `:parameters`. */
   readonly path: string;
   readonly Page: ComponentType;
 }
@@ -123,7 +124,16 @@ export class IndustryWebError extends Error {
 
 const ID_PATTERN = /^[a-z][a-z0-9]*$/;
 const SEGMENT = '[a-z0-9]+(?:-[a-z0-9]+)*';
+/** A parameter of a route: `:id`, `:customerId`; the first segment is never one. */
+const PARAM = ':[a-z][a-zA-Z0-9]*';
 const PATH_PATTERN = new RegExp(`^${SEGMENT}(?:/${SEGMENT})*$`);
+const ROUTE_PATTERN = new RegExp(`^${SEGMENT}(?:/(?:${SEGMENT}|${PARAM}))*$`);
+
+/**
+ * The functions of the platform an industry may name besides its own (`<id>.<name>`). Whether a
+ * function exists is for `defineEdition` and `check:industry` (TD-153); here only the namespace.
+ */
+export const PLATFORM_FEATURES: readonly string[] = Object.freeze([BUSINESS_FEATURE]);
 /** The first segments the platform owns: an industry's address always starts with its own id. */
 const RESERVED_FIRST_SEGMENTS: ReadonlySet<string> = new Set([
   ...Object.values(PLACE_PATHS).map((path) => path.slice(1)),
@@ -151,6 +161,15 @@ export function industryWebProblems<TMessages extends MessageTree>(
     }
     if (!FEATURE_ID_PATTERN.test(entry.feature)) {
       add('invalid_feature', entry.id, `"${entry.feature}" is not the id of a function`);
+    } else if (
+      !entry.feature.startsWith(`${input.id}.`) &&
+      !PLATFORM_FEATURES.includes(entry.feature)
+    ) {
+      add(
+        'invalid_feature',
+        entry.id,
+        `"${entry.feature}" is no function of the industry "${input.id}" or of the platform`,
+      );
     }
     if (ids.has(key)) {
       add('duplicate_id', entry.id, `${slot} has this id twice`);
@@ -164,7 +183,8 @@ export function industryWebProblems<TMessages extends MessageTree>(
     }
     const bare = path.startsWith('/') ? path.slice(1) : path;
     const first = bare.split('/')[0] ?? '';
-    if (!PATH_PATTERN.test(bare) || (slot !== 'routes' && !path.startsWith('/'))) {
+    const pattern = slot === 'routes' ? ROUTE_PATTERN : PATH_PATTERN;
+    if (!pattern.test(bare) || (slot !== 'routes' && !path.startsWith('/'))) {
       add('invalid_path', entry.id, `"${path}" is no address`);
     } else if (RESERVED_FIRST_SEGMENTS.has(first) || first !== input.id) {
       add(
@@ -174,10 +194,12 @@ export function industryWebProblems<TMessages extends MessageTree>(
       );
     }
     if (slot === 'routes') {
-      if (paths.has(bare)) {
+      // `a/:x` and `a/:y` are one address: the router cannot tell them apart.
+      const shape = bare.replace(/:[a-zA-Z0-9]+/g, ':');
+      if (paths.has(shape)) {
         add('duplicate_path', entry.id, `the address ${path} is taken`);
       }
-      paths.add(bare);
+      paths.add(shape);
     }
   };
   for (const entry of input.routes ?? []) {

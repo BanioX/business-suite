@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Inbox } from 'lucide-react';
 import { Outlet, useLocation } from 'react-router';
 import { EmptyState, GroupedList, ListRow, Sheet } from '@onestrand/ui';
 import { useAppData } from './app-data';
-import { useShellTexts } from './config';
+import { useShellConfig, useShellTexts } from './config';
 import { PlaceBar, useNavigation } from './navigation';
 
 /**
@@ -20,6 +20,22 @@ export function Frame() {
   // The sheet belongs to the page it was opened on: choosing an action leaves the page and closes it.
   const [openedAt, setOpenedAt] = useState<string | undefined>(undefined);
   const captureOpen = openedAt === pathname;
+  const { appName } = useShellConfig();
+  const arrived = useRef(false);
+
+  // A new page: its title becomes the title of the tab, and focus moves to it (a screen reader
+  // announces the page; the bar link that was pressed is no longer the place to be).
+  useEffect(() => {
+    const heading = document.querySelector<HTMLElement>('#content h1');
+    const page = heading?.textContent.trim() ?? '';
+    document.title = page === '' ? appName : appName === '' ? page : `${page} – ${appName}`;
+    if (arrived.current && heading !== null) {
+      heading.tabIndex = -1;
+      heading.style.outline = 'none';
+      heading.focus({ preventScroll: true });
+    }
+    arrived.current = true;
+  }, [pathname, appName]);
 
   return (
     <div className="min-h-dvh bg-app text-fg md:pl-24 lg:pl-60 print:pl-0">
@@ -58,16 +74,25 @@ export function Frame() {
             text={texts.capture.empty}
           />
         ) : (
-          <GroupedList label={texts.capture.title}>
-            {navigation.capture.map((entry) => (
-              <ListRow
-                key={entry.id}
-                title={entry.label(catalogue)}
-                href={entry.path}
-                {...(entry.icon === undefined ? {} : { icon: entry.icon })}
-              />
-            ))}
-          </GroupedList>
+          // An action at the address the person is on changes no path, so the sheet is closed by the click.
+          <div
+            onClick={(event) => {
+              if (event.target instanceof Element && event.target.closest('a') !== null) {
+                setOpenedAt(undefined);
+              }
+            }}
+          >
+            <GroupedList label={texts.capture.title}>
+              {navigation.capture.map((entry) => (
+                <ListRow
+                  key={entry.id}
+                  title={entry.label(catalogue)}
+                  href={entry.path}
+                  {...(entry.icon === undefined ? {} : { icon: entry.icon })}
+                />
+              ))}
+            </GroupedList>
+          </div>
         )}
       </Sheet>
     </div>

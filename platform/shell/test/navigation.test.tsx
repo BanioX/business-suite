@@ -37,6 +37,21 @@ describe('the five places', () => {
   });
 });
 
+describe('the look of the active place', () => {
+  it('is an outline on the tablet and web, not the filled accent of «Erfassen»', async () => {
+    const world = await makeWorld();
+    world.show('owner', '/auftraege');
+    await screen.findByRole('heading', { name: 'Aufträge' });
+    const active = within(bar()).getByRole('link', { name: 'Aufträge' }).className;
+    expect(active).toContain('md:bg-accent-soft');
+    expect(active).toContain('md:ring-accent-edge');
+    expect(active).not.toMatch(/md:bg-accent(\s|$)/);
+    expect(within(bar()).getByRole('button', { name: 'Erfassen' }).className).toMatch(
+      /md:bg-accent(\s|$)/,
+    );
+  });
+});
+
 describe('what an industry puts in the places', () => {
   it('lists the entries of an office place and puts the sixth entry under Mehr, never in the bar', async () => {
     const world = await makeWorld();

@@ -11,7 +11,11 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { EmptyState, GroupedList, IconButton, ListRow, PageHeader, Section } from '@onestrand/ui';
+import type { AccessContext } from '@onestrand/access';
+import type { AccessLevel } from '@onestrand/contract';
+import { BUSINESS_FEATURE } from '@onestrand/business';
 import { useAppData } from './app-data';
+import { canUse } from './hooks';
 import { useShellTexts } from './config';
 import { useNavigation } from './navigation';
 import { OVERFLOW_PLACE, type PlaceId } from './places';
@@ -19,16 +23,42 @@ import type { NavigationEntry } from './industry-web';
 import type { MessageTree } from '@onestrand/i18n';
 import { useLocation } from 'react-router';
 
-/** The addresses of the settings; stage 3b of W0-03 fills the pages behind them. */
+/** What a page of the settings asks of the person; no `access` means everyone. */
+interface SettingsPageEntry {
+  readonly id: string;
+  readonly path: string;
+  readonly icon: LucideIcon;
+  readonly access?: { readonly feature: string; readonly level: AccessLevel };
+}
+
+const MANAGE_BUSINESS = { feature: BUSINESS_FEATURE, level: 'manage' } as const;
+
+/**
+ * The addresses of the settings; stage 3b of W0-03 fills the pages behind them. Betrieb,
+ * Funktionen, Team and Daten need «verwalten» of the business functions; Über and Lizenzen are
+ * for everyone. The route and the row follow the same rule (`settingsPageAllowed`).
+ */
 export const SETTINGS_PATH = '/einstellungen';
 export const SETTINGS_PAGES = [
-  { id: 'business', path: `${SETTINGS_PATH}/betrieb`, icon: Building2 },
-  { id: 'features', path: `${SETTINGS_PATH}/funktionen`, icon: SlidersHorizontal },
-  { id: 'team', path: `${SETTINGS_PATH}/team`, icon: Users },
-  { id: 'data', path: `${SETTINGS_PATH}/daten`, icon: Database },
+  { id: 'business', path: `${SETTINGS_PATH}/betrieb`, icon: Building2, access: MANAGE_BUSINESS },
+  {
+    id: 'features',
+    path: `${SETTINGS_PATH}/funktionen`,
+    icon: SlidersHorizontal,
+    access: MANAGE_BUSINESS,
+  },
+  { id: 'team', path: `${SETTINGS_PATH}/team`, icon: Users, access: MANAGE_BUSINESS },
+  { id: 'data', path: `${SETTINGS_PATH}/daten`, icon: Database, access: MANAGE_BUSINESS },
   { id: 'about', path: `${SETTINGS_PATH}/ueber`, icon: Info },
   { id: 'licences', path: `${SETTINGS_PATH}/lizenzen`, icon: FileText },
-] as const satisfies readonly { id: string; path: string; icon: LucideIcon }[];
+] as const satisfies readonly SettingsPageEntry[];
+
+export type SettingsPageId = (typeof SETTINGS_PAGES)[number]['id'];
+
+/** Whether the person may open a page of the settings: the same decision for the route and the row. */
+export function settingsPageAllowed(page: SettingsPageEntry, access: AccessContext): boolean {
+  return page.access === undefined || canUse(access, page.access.feature, page.access.level);
+}
 
 /** The cogwheel at the top right (S-26, point 2). */
 function SettingsCorner() {
@@ -67,7 +97,7 @@ export function TodayPage() {
   return (
     <>
       <PageHeader title={texts.places.today} corner={<SettingsCorner />} />
-      <EmptyState icon={Inbox} title={texts.places.today} text={texts.place.empty} />
+      <EmptyState icon={Inbox} title={texts.today.emptyTitle} text={texts.place.empty} />
     </>
   );
 }
@@ -124,6 +154,7 @@ export function SettingsPage() {
   const texts = useShellTexts();
   const { pathname } = useLocation();
   const { role } = useNavigation(pathname);
+  const { access } = useAppData();
   const back = OVERFLOW_PLACE[role];
   return (
     <>
@@ -132,7 +163,7 @@ export function SettingsPage() {
         back={{ href: back === 'me' ? '/ich' : '/mehr', label: texts.places[back] }}
       />
       <GroupedList label={texts.settings.title}>
-        {SETTINGS_PAGES.map((page) => (
+        {SETTINGS_PAGES.filter((page) => settingsPageAllowed(page, access)).map((page) => (
           <ListRow
             key={page.id}
             title={texts.settings[page.id]}
@@ -146,7 +177,7 @@ export function SettingsPage() {
 }
 
 /** A page of the settings that stage 3b fills: an empty state with the way back. */
-export function PendingPage({ page }: { page: (typeof SETTINGS_PAGES)[number]['id'] }) {
+export function PendingPage({ page }: { page: SettingsPageId }) {
   const texts = useShellTexts();
   return (
     <>

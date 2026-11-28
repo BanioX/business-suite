@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { holdsRight, levelOf, levelReaches } from '@onestrand/access';
+import { holdsRight, levelOf, levelReaches, type AccessContext } from '@onestrand/access';
 import {
   CommandError,
   type AccessLevel,
@@ -10,6 +10,7 @@ import {
 } from '@onestrand/contract';
 import type { LocalDate } from '@onestrand/core';
 import { useAppData } from './app-data';
+import { useShellTexts } from './config';
 import { useDetailedSwitch } from './detailed';
 
 /** What a page passes to a query: everything but the business, which the app knows. */
@@ -137,15 +138,16 @@ export function useCommand() {
 /** A sentence for a failed command, in the words of the catalogue of the edition. */
 export function useErrorText(): (error: unknown) => string {
   const { catalogue } = useAppData();
+  const unknown = useShellTexts().errors.unknown;
   return useCallback(
     (error) => {
       const errors = catalogue.errors;
       const table = typeof errors === 'object' ? errors : {};
       const code = error instanceof CommandError ? error.code : 'unknown';
       const text = (table as Record<string, unknown>)[code];
-      return typeof text === 'string' ? text : 'Das hat nicht geklappt. Versuche es noch einmal.';
+      return typeof text === 'string' ? text : unknown;
     },
-    [catalogue],
+    [catalogue, unknown],
   );
 }
 
@@ -166,7 +168,15 @@ export function useRight(right: string): boolean {
 
 /** Whether the function is on and the person reaches the level in it; the same decision as an operation's. */
 export function useCan(feature: string, level: AccessLevel = 'view'): boolean {
-  const { access } = useAppData();
+  return canUse(useAppData().access, feature, level);
+}
+
+/** The decision of `useCan` for an access that is at hand (the rows of a list, the routes). */
+export function canUse(
+  access: AccessContext,
+  feature: string,
+  level: AccessLevel = 'view',
+): boolean {
   return access.features.includes(feature) && levelReaches(levelOf(access.profile, feature), level);
 }
 

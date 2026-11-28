@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import { useParams } from 'react-router';
 import type { AccessContext } from '@onestrand/access';
 import { businessContract, createAccessSource, type Business } from '@onestrand/business';
 import {
@@ -22,6 +23,8 @@ import {
   EditionShell,
   createShellRouter,
   defineIndustryWeb,
+  useAppData,
+  useCommand,
   type IndustryWeb,
 } from '../src';
 
@@ -106,6 +109,31 @@ function Page({ label }: { label: string }) {
   return <p>{label}</p>;
 }
 
+/** A page whose button takes «verwalten» from the person acting: the profile changes by a command. */
+function DemotePage() {
+  const { actor } = useAppData();
+  const run = useCommand();
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        void run(businessContract['business.people.update'], {
+          personId: actor,
+          profile: { type: 'custom', levels: { 'fake.notes': 'operate' }, rights: [] },
+        });
+      }}
+    >
+      Verwalten abgeben
+    </button>
+  );
+}
+
+/** A page with a parameter in its address: `/fake/notizen/:noteId`. */
+function NotePage() {
+  const { noteId } = useParams();
+  return <p>{`Notiz ${noteId ?? ''}`}</p>;
+}
+
 /** Entries: two in places of the office, one for staff, one that names no place, one of a function that is off. */
 export function fakeWeb(): IndustryWeb {
   return defineIndustryWeb({
@@ -117,6 +145,20 @@ export function fakeWeb(): IndustryWeb {
         feature: 'fake.notes',
         path: 'fake/notizen',
         Page: () => <Page label="Seite Notizen" />,
+      },
+      {
+        id: 'fake.notes.detail',
+        feature: 'fake.notes',
+        path: 'fake/notizen/:noteId',
+        Page: NotePage,
+      },
+      { id: 'fake.demote.page', feature: 'fake.notes', path: 'fake/abgeben', Page: DemotePage },
+      {
+        id: 'fake.manage.page',
+        feature: 'fake.notes',
+        level: 'manage',
+        path: 'fake/verwalten',
+        Page: () => <Page label="Seite verwalten" />,
       },
       {
         id: 'fake.off.page',
@@ -173,7 +215,7 @@ export function fakeWeb(): IndustryWeb {
   });
 }
 
-export type Who = 'owner' | 'staff' | 'viewer';
+export type Who = 'owner' | 'staff' | 'viewer' | 'manager';
 
 export interface World {
   readonly web: IndustryWeb;
@@ -181,11 +223,17 @@ export interface World {
   readonly businessId: Id;
   readonly staffId: Id;
   readonly viewerId: Id;
+  /** Runs the office by «verwalten» of the business and may change profiles; no owner. */
+  readonly managerId: Id;
   readonly storage: ReturnType<typeof createMemoryStorage<AnyTableRegistry, Business>>;
   /** Renders the app for the owner or for a staff member with `operate` in `fake.notes`. */
   show: (who: Who, path?: string) => ReturnType<typeof render>;
   /** Renders a component that uses the hooks, inside the data of the open business. */
-  within: (who: Who, ui: ReactNode) => ReturnType<typeof render>;
+  within: (
+    who: Who,
+    ui: ReactNode,
+    wrapLoad?: (load: () => Promise<AccessContext>) => () => Promise<AccessContext>,
+  ) => ReturnType<typeof render>;
   readonly store: DeviceStore;
   readonly composed: ReturnType<typeof composeEdition>;
 }
@@ -232,9 +280,24 @@ export async function makeWorld(): Promise<World> {
     profile: { type: 'custom', levels: { 'fake.notes': 'view' }, rights: [] },
   })) as { person: { id: Id } };
   const viewerId = viewer.person.id;
+  const manager = (await run('business.people.add', {
+    name: 'Person Leitung',
+    profile: {
+      type: 'custom',
+      levels: { business: 'manage', 'fake.notes': 'operate' },
+      rights: ['people_roles'],
+    },
+  })) as { person: { id: Id } };
+  const managerId = manager.person.id;
   const store = createMemoryDeviceStore('sample:');
   const actorOf = (who: Who): Id =>
-    who === 'owner' ? ownerId : who === 'staff' ? staffId : viewerId;
+    who === 'owner'
+      ? ownerId
+      : who === 'staff'
+        ? staffId
+        : who === 'manager'
+          ? managerId
+          : viewerId;
 
   const providerFor = (who: Who) => {
     const actor = actorOf(who);
@@ -245,8 +308,9 @@ export async function makeWorld(): Promise<World> {
     return { actor, running, loadAccess };
   };
 
-  const within: World['within'] = (who, ui) => {
-    const { actor, running, loadAccess } = providerFor(who);
+  const within: World['within'] = (who, ui, wrapLoad) => {
+    const { actor, running, loadAccess: realLoad } = providerFor(who);
+    const loadAccess = wrapLoad === undefined ? realLoad : wrapLoad(realLoad);
     return render(
       <AppDataProvider
         businessId={businessId}
@@ -282,11 +346,24 @@ export async function makeWorld(): Promise<World> {
         device={createBrowserDevice()}
         loadAccess={loadAccess}
         industries={[web]}
+        appName="Beispiel"
         router={router}
       />,
     );
   };
-  return { web, ownerId, businessId, staffId, viewerId, storage, show, within, store, composed };
+  return {
+    web,
+    ownerId,
+    businessId,
+    staffId,
+    viewerId,
+    managerId,
+    storage,
+    show,
+    within,
+    store,
+    composed,
+  };
 }
 
 export function Wrap({ children }: { children: ReactNode }) {

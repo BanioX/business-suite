@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { createMemoryDeviceStore, type DeviceStore } from '@onestrand/web-data';
@@ -60,6 +60,95 @@ describe('the page for an error', () => {
     render(<RouterProvider router={router} />);
     await screen.findByRole('heading', { name: 'Hier ist etwas schiefgegangen' });
     await userEvent.click(screen.getByRole('button', { name: 'Neu laden' }));
+  });
+});
+
+describe('the mark for the reload after an update', () => {
+  it('carries the prefix of the edition', async () => {
+    const marks = new Map<string, string>();
+    Object.defineProperty(window, 'sessionStorage', {
+      configurable: true,
+      value: {
+        getItem: (k: string) => marks.get(k) ?? null,
+        setItem: (k: string, v: string) => void marks.set(k, v),
+      },
+    });
+    Object.defineProperty(window, 'location', { configurable: true, value: { reload: vi.fn() } });
+    const world = await makeWorld();
+    const router = createMemoryRouter([
+      {
+        path: '/',
+        loader: () => {
+          throw new Error('Failed to fetch dynamically imported module: /x.js');
+        },
+        element: <p />,
+        errorElement: <RouteError />,
+      },
+    ]);
+    world.within('owner', <RouterProvider router={router} />);
+    await screen.findByText('Neue Version wird geladen');
+    expect([...marks.keys()]).toEqual(['sample:reloaded-for-update']);
+  });
+});
+
+describe('the rights cannot be read', () => {
+  const failing = () => Promise.reject(new Error('database gone'));
+
+  it('shows the page for an error with the way out when the first reading fails', async () => {
+    const world = await makeWorld();
+    world.within('owner', <p>App</p>, () => failing);
+    await screen.findByRole('heading', { name: 'Hier ist etwas schiefgegangen' });
+    expect(screen.getByRole('button', { name: 'Neu laden' })).toBeTruthy();
+    expect(screen.queryByText('App')).toBeNull();
+  });
+
+  it('shows it instead of the old rights when the reading after a command fails', async () => {
+    const world = await makeWorld();
+    function Add() {
+      const add = useCommand();
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            void add(fakeContract['fake.notes.add'], { text: 'Notiz' });
+          }}
+        >
+          Hinzufügen
+        </button>
+      );
+    }
+    let reads = 0;
+    world.within('owner', <Add />, (load) => () => {
+      reads += 1;
+      return reads === 1 ? load() : failing();
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Hinzufügen' }));
+    await screen.findByRole('heading', { name: 'Hier ist etwas schiefgegangen' });
+    expect(screen.queryByRole('button', { name: 'Hinzufügen' })).toBeNull();
+  });
+});
+
+describe('a new page', () => {
+  it('moves focus to its heading and names the tab «Seite – App»', async () => {
+    const world = await makeWorld();
+    world.show('owner', '/');
+    await screen.findByRole('heading', { name: 'Heute' });
+    await waitFor(() => {
+      expect(document.title).toBe('Heute – Beispiel');
+    });
+    await userEvent.click(screen.getByRole('link', { name: 'Aufträge' }));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Aufträge' }));
+    });
+    expect(document.activeElement?.getAttribute('tabindex')).toBe('-1');
+    expect(document.title).toBe('Aufträge – Beispiel');
+  });
+
+  it('shows «Heute» once on the empty page of today', async () => {
+    const world = await makeWorld();
+    world.show('owner', '/');
+    await screen.findByText('Noch nichts für heute');
+    expect(within(screen.getByRole('main')).getAllByText('Heute')).toHaveLength(1);
   });
 });
 

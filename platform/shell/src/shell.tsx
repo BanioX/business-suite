@@ -45,6 +45,8 @@ export interface EditionShellProps {
   readonly industries: readonly IndustryWeb[];
   readonly texts?: ShellMessages | undefined;
   readonly roleOf?: ((profile: Profile) => Role) | undefined;
+  /** The name of the app for the title of the tab: «Heute – Name». Without it the title is the page's. */
+  readonly appName?: string | undefined;
   /** A router made by `createShellRouter`; the shell makes the browser's own when left out. */
   readonly router?: DataRouter | undefined;
   readonly fallback?: ReactNode;
@@ -68,34 +70,35 @@ function Providers({ device, children }: { device: Device; children: ReactNode }
  * edition's), after `EditionStart` opened the data.
  */
 export function EditionShell(props: EditionShellProps) {
-  const { industries, router, device, texts, roleOf } = props;
+  const { industries, router, device, texts, roleOf, appName } = props;
   const made = useMemo(() => router ?? createShellRouter(industries), [router, industries]);
   return (
-    <AppDataProvider
-      businessId={props.businessId}
-      actor={props.actor}
-      currency={props.currency}
-      clock={props.clock}
-      ids={props.ids}
-      useCases={props.useCases}
-      features={props.features}
-      catalogue={props.catalogue}
-      device={props.deviceStore}
-      loadAccess={props.loadAccess}
-      fallback={props.fallback}
+    <ShellConfigProvider
+      config={{
+        industries,
+        ...(texts === undefined ? {} : { texts }),
+        ...(roleOf === undefined ? {} : { roleOf }),
+        ...(appName === undefined ? {} : { appName }),
+      }}
     >
-      <ShellConfigProvider
-        config={{
-          industries,
-          ...(texts === undefined ? {} : { texts }),
-          ...(roleOf === undefined ? {} : { roleOf }),
-        }}
+      <AppDataProvider
+        businessId={props.businessId}
+        actor={props.actor}
+        currency={props.currency}
+        clock={props.clock}
+        ids={props.ids}
+        useCases={props.useCases}
+        features={props.features}
+        catalogue={props.catalogue}
+        device={props.deviceStore}
+        loadAccess={props.loadAccess}
+        fallback={props.fallback}
       >
         <Providers device={device}>
           <RouterProvider router={made} />
         </Providers>
-      </ShellConfigProvider>
-    </AppDataProvider>
+      </AppDataProvider>
+    </ShellConfigProvider>
   );
 }
 

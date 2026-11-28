@@ -621,6 +621,15 @@ describe('the pure part of an industry', () => {
     },
   );
 
+  it.each(['@onestrand/shell', '@onestrand/ui'])(
+    'refuses %s: industry core refuses shell and ui, the layer «React»',
+    async (specifier) => {
+      for (const file of SOURCES) {
+        await expectNoImport(file, specifier);
+      }
+    },
+  );
+
   it.each([
     '@onestrand/contract/src/index',
     '@onestrand/manifest/web',

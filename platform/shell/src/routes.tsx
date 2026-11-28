@@ -1,9 +1,18 @@
+import type { ReactNode } from 'react';
 import { createBrowserRouter, createMemoryRouter, type RouteObject } from 'react-router';
 import { useCan } from './hooks';
 import { RouteError, NotFoundPage } from './errors';
 import { Frame } from './frame';
 import type { IndustryWeb, RouteEntry } from './industry-web';
-import { MorePage, PendingPage, PlacePage, SETTINGS_PAGES, SettingsPage, TodayPage } from './pages';
+import {
+  MorePage,
+  PendingPage,
+  PlacePage,
+  SETTINGS_PAGES,
+  SettingsPage,
+  TodayPage,
+  settingsPageAllowed,
+} from './pages';
 import { PLACES_OF, PLACE_PATHS, type PlaceId } from './places';
 import { useAppData } from './app-data';
 import { useShellConfig } from './config';
@@ -15,10 +24,20 @@ function Gated({ entry }: { entry: RouteEntry }) {
 }
 
 /** A place of the bar exists only for the role that has it; for the other role the address is unknown. */
-function PlaceRoute({ place }: { place: PlaceId }) {
+function PlaceRoute({ place, children }: { place: PlaceId; children?: ReactNode }) {
   const { access } = useAppData();
   const role = useShellConfig().roleOf(access.profile);
-  return PLACES_OF[role].includes(place) ? <PlacePage place={place} /> : <NotFoundPage />;
+  return PLACES_OF[role].includes(place) ? (
+    (children ?? <PlacePage place={place} />)
+  ) : (
+    <NotFoundPage />
+  );
+}
+
+/** A page of the settings: only for a person who may use it, else the address is unknown. */
+function SettingsRoute({ page }: { page: (typeof SETTINGS_PAGES)[number] }) {
+  const { access } = useAppData();
+  return settingsPageAllowed(page, access) ? <PendingPage page={page.id} /> : <NotFoundPage />;
 }
 
 /** The routes of the shell: the places, the settings, the pages of the industries, and the page for what is not there. */
@@ -38,12 +57,26 @@ export function createShellRoutes(industries: readonly IndustryWeb[]): RouteObje
         place('customers'),
         place('assignments'),
         place('hours'),
-        { path: 'mehr', element: <MorePage /> },
-        { path: 'ich', element: <MorePage /> },
+        {
+          path: PLACE_PATHS.more.slice(1),
+          element: (
+            <PlaceRoute place="more">
+              <MorePage />
+            </PlaceRoute>
+          ),
+        },
+        {
+          path: PLACE_PATHS.me.slice(1),
+          element: (
+            <PlaceRoute place="me">
+              <MorePage />
+            </PlaceRoute>
+          ),
+        },
         { path: 'einstellungen', element: <SettingsPage /> },
         ...SETTINGS_PAGES.map((page) => ({
           path: page.path.slice(1),
-          element: <PendingPage page={page.id} />,
+          element: <SettingsRoute page={page} />,
         })),
         ...industries.flatMap((industry) =>
           industry.routes.map((entry) => ({ path: entry.path, element: <Gated entry={entry} /> })),
