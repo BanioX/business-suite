@@ -7,6 +7,7 @@ Rechtliche und amtliche Angaben, auf die sich die Suite stützt. Regel (Randen-A
 | Datei | Inhalt |
 | --- | --- |
 | [`geld-steuern.md`](geld-steuern.md) | QR-Rechnung, MWST und Saldosteuersätze, Buchführung und Aufbewahrung, Offerte und Werkvertrag, Fristen, Zahlungen |
+| [`zahlungsverkehr.md`](zahlungsverkehr.md) | QR-Rechnung 2.4, camt.053 und camt.054, pain.001 (Swiss Payment Standards 2026), Kontenrahmen KMU, MWST-Ziffern, Buchführung und Abschluss; Welle 2 |
 | [`arbeit-personal.md`](arbeit-personal.md) | Arbeitszeit und Erfassung, Lohn und Sozialversicherungen, GAV-Übersicht, Arbeitssicherheit, Datenschutz, Bewilligungen, Sprachen |
 | Steckbriefe in [`../branchen/`](../branchen/README.md) | die Fakten je Branche, Abschnitt «Recht und Pflichten», mit Quelle und Prüfdatum |
 
