@@ -142,6 +142,32 @@
     "HEAD": {
       "role": "head",
       "write": ["*", ".github/**", "docs/**", "editions/**", "registry/**", "tools/**"]
+    },
+    "W0-04": {
+      "role": "platform",
+      "write": [
+        "package.json",
+        "pnpm-lock.yaml",
+        "tsconfig*.json",
+        "eslint.config.js",
+        "vitest.config.ts",
+        "tools/**",
+        "registry/**",
+        "platform/client/**",
+        "platform/assistant/**",
+        "platform/cli/**",
+        "docs/herkunft.md",
+        "docs/schulden.md",
+        "docs/nebenwirkungen.md",
+        "docs/lernbuch.md",
+        "docs/fahrplan.md",
+        "docs/auftraege/w0-04-offene-schnittstelle.md",
+        "CLAUDE.md"
+      ]
+    },
+    "F-01": {
+      "role": "facts",
+      "write": ["docs/fakten/**", "docs/auftraege/f-01-fakten-zahlungsverkehr.md"]
     }
   },
   "orderRules": [
