@@ -192,7 +192,7 @@ describe('the CI workflow (.github/workflows/ci.yml)', () => {
     const actions = trimmed
       .filter((line) => /^(- )?uses:/.test(line))
       .map((line) => line.replace(/^(- )?uses:\s*/, ''));
-    expect(actions.map((action) => action.replace(/@.*$/, '')).sort()).toEqual([
+    expect([...new Set(actions.map((action) => action.replace(/@.*$/, '')))].sort()).toEqual([
       'actions/checkout',
       'actions/setup-node',
     ]);

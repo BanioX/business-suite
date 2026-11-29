@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # One job. There is no E2E job yet: the foundation has no app to open in a browser.
+  # Two jobs: `pnpm check` and the E2E of the first edition in a browser (TD-320).
   check:
     name: pnpm check
     runs-on: ubuntu-latest
@@ -79,3 +79,32 @@ jobs:
               pnpm check
               ;;
           esac
+
+  # The edition «Vor Ort» in Chromium: build, serve under its real _headers, Playwright with axe
+  # in four views, light and dark, and offline (editions/field/e2e). On a desk the browser is
+  # preinstalled; on the runner Playwright fetches its own Chromium (free, no cache, no artifact).
+  e2e:
+    name: E2E field
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Enable corepack (pnpm version from package.json)
+        run: corepack enable
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Browser
+        run: pnpm --filter @onestrand-edition/field exec playwright install --with-deps chromium
+
+      - name: E2E
+        run: pnpm --filter @onestrand-edition/field e2e
