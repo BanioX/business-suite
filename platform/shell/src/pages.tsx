@@ -4,6 +4,7 @@ import {
   FileText,
   Info,
   Inbox,
+  Smartphone,
   Settings,
   SlidersHorizontal,
   Users,
@@ -49,6 +50,7 @@ export const SETTINGS_PAGES = [
   },
   { id: 'team', path: `${SETTINGS_PATH}/team`, icon: Users, access: MANAGE_BUSINESS },
   { id: 'data', path: `${SETTINGS_PATH}/daten`, icon: Database, access: MANAGE_BUSINESS },
+  { id: 'device', path: `${SETTINGS_PATH}/geraet`, icon: Smartphone },
   { id: 'about', path: `${SETTINGS_PATH}/ueber`, icon: Info },
   { id: 'licences', path: `${SETTINGS_PATH}/lizenzen`, icon: FileText },
 ] as const satisfies readonly SettingsPageEntry[];
@@ -61,7 +63,7 @@ export function settingsPageAllowed(page: SettingsPageEntry, access: AccessConte
 }
 
 /** The cogwheel at the top right (S-26, point 2). */
-function SettingsCorner() {
+export function SettingsCorner() {
   const texts = useShellTexts();
   const navigate = useNavigate();
   return (
@@ -88,17 +90,6 @@ function EntryRows({ entries }: { entries: readonly NavigationEntry<MessageTree>
         />
       ))}
     </GroupedList>
-  );
-}
-
-/** «Heute»: stage 3b fills it with the cards of the slots; until then an empty state with the cogwheel. */
-export function TodayPage() {
-  const texts = useShellTexts();
-  return (
-    <>
-      <PageHeader title={texts.places.today} corner={<SettingsCorner />} />
-      <EmptyState icon={Inbox} title={texts.today.emptyTitle} text={texts.place.empty} />
-    </>
   );
 }
 

@@ -20,6 +20,7 @@
     "@onestrand/i18n": "workspace:*",
     "@onestrand/manifest": "workspace:*",
     "@onestrand/storage": "workspace:*",
+    "@onestrand/today": "workspace:*",
     "@onestrand/ui": "workspace:*",
     "@onestrand/web-data": "workspace:*",
     "@onestrand/web-device": "workspace:*",

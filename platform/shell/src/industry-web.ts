@@ -9,6 +9,7 @@ import {
 } from '@onestrand/manifest';
 import { BUSINESS_FEATURE } from '@onestrand/business';
 import { FEATURE_ID_PATTERN } from '@onestrand/contract';
+import type { Band } from '@onestrand/today';
 import { PLACE_PATHS, type PlaceId } from './places';
 
 /**
@@ -52,8 +53,16 @@ export interface CaptureEntry<TMessages> extends SlotEntry {
   readonly icon?: LucideIcon;
 }
 
+/**
+ * A card of «Heute» (P-32). `band` says how soon it matters, so the shell can put what is overdue
+ * and what is due today first (default `later`); `kind: 'figure'` makes it one of the figures
+ * under «Wie steht es» (at most five are shown, whatever the industries give) instead of a card.
+ * Both fields are optional: an entry that names neither is a card of the rest of the day.
+ */
 export interface TodayCardEntry extends SlotEntry {
   readonly Card: ComponentType;
+  readonly band?: Band | undefined;
+  readonly kind?: 'card' | 'figure' | undefined;
 }
 
 export interface SectionEntry extends SectionSlotEntry {
@@ -73,6 +82,11 @@ export interface IndustryWebInput<TMessages extends MessageTree> {
   readonly capture?: readonly CaptureEntry<TMessages>[];
   readonly today?: readonly TodayCardEntry[];
   readonly sections?: readonly SectionEntry[];
+  /**
+   * The page a device shows in a mode of the register of the functions (`<industry>.<mode>`):
+   * while the device is in that mode it shows this page and nothing else of the app.
+   */
+  readonly deviceModes?: Readonly<Record<string, ComponentType>>;
   /** The slots without a screen of their own yet (lines, documents, reminders …): entries as data. */
   readonly other?: Omit<SlotEntries, 'routes' | 'navigation' | 'capture' | 'today' | 'sections'>;
 }
@@ -88,6 +102,7 @@ export interface IndustryWeb {
   readonly capture: readonly CaptureEntry<MessageTree>[];
   readonly today: readonly TodayCardEntry[];
   readonly sections: readonly SectionEntry[];
+  readonly deviceModes: Readonly<Record<string, ComponentType>>;
   readonly other: NonNullable<IndustryWebInput<MessageTree>['other']>;
 }
 
@@ -217,6 +232,11 @@ export function industryWebProblems<TMessages extends MessageTree>(
   for (const entry of input.sections ?? []) {
     check('sections', entry);
   }
+  for (const mode of Object.keys(input.deviceModes ?? {})) {
+    if (!mode.startsWith(`${input.id}.`)) {
+      add('wrong_namespace', mode, 'a device mode is named <industry>.<name>');
+    }
+  }
   for (const slot of SLOT_IDS) {
     for (const entry of (input.other as SlotEntries | undefined)?.[slot] ?? []) {
       check(slot, entry);
@@ -250,6 +270,7 @@ export function defineIndustryWeb<const TMessages extends MessageTree>(
     capture: Object.freeze([...erased(input.capture ?? [])]),
     today: Object.freeze([...(input.today ?? [])]),
     sections: Object.freeze([...(input.sections ?? [])]),
+    deviceModes: Object.freeze({ ...(input.deviceModes ?? {}) }),
     other: Object.freeze({ ...(input.other ?? {}) }),
   });
 }

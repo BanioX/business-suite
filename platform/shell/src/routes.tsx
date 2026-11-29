@@ -10,15 +10,16 @@ import {
   SETTINGS_PAGES,
   SettingsPage,
   type SettingsPageId,
-  TodayPage,
   settingsPageAllowed,
 } from './pages';
 import { PLACES_OF, PLACE_PATHS, type PlaceId } from './places';
 import { useAppData } from './app-data';
 import { useShellConfig } from './config';
+import { TodayPage } from './today';
 import { AboutPage } from './settings/AboutPage';
 import { BusinessPage } from './settings/BusinessPage';
 import { DataPage } from './settings/DataPage';
+import { DevicePage } from './settings/DevicePage';
 import { FeaturesPage } from './settings/FeaturesPage';
 import { LicencesPage } from './settings/LicencesPage';
 import { TeamPage } from './settings/TeamPage';
@@ -45,6 +46,7 @@ const SETTINGS_BODIES: Readonly<Record<SettingsPageId, ComponentType>> = {
   features: FeaturesPage,
   team: TeamPage,
   data: DataPage,
+  device: DevicePage,
   about: AboutPage,
   licences: LicencesPage,
 };

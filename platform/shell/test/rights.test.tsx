@@ -80,7 +80,7 @@ describe('the settings by right', () => {
     await screen.findByRole('heading', { name: 'Über' });
   });
 
-  it('lists for staff only the pages they may open, and for the office all six', async () => {
+  it('lists for staff only the pages they may open, and for the office all seven', async () => {
     let world = await makeWorld();
     const view = world.show('staff', '/einstellungen');
     await screen.findByRole('heading', { name: 'Einstellungen' });
@@ -88,12 +88,12 @@ describe('the settings by right', () => {
       within(screen.getByRole('list', { name: 'Einstellungen' }))
         .getAllByRole('link')
         .map((link) => link.textContent);
-    expect(rows()).toEqual(['Über', 'Lizenzen von Drittanbietern']);
+    expect(rows()).toEqual(['Betrieb und Person', 'Über', 'Lizenzen von Drittanbietern']);
     view.unmount();
     world = await makeWorld();
     world.show('owner', '/einstellungen');
     await screen.findByRole('heading', { name: 'Einstellungen' });
-    expect(rows()).toHaveLength(6);
+    expect(rows()).toHaveLength(7);
   });
 });
 

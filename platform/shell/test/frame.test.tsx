@@ -150,10 +150,10 @@ describe('a new page', () => {
     expect(document.title).toBe('Aufträge – Beispiel');
   });
 
-  it('shows «Heute» once on the empty page of today', async () => {
+  it('shows «Heute» once on the page of today', async () => {
     const world = await makeWorld();
     world.show('owner', '/');
-    await screen.findByText('Noch nichts für heute');
+    await screen.findByText('Karte überfällig');
     expect(within(screen.getByRole('main')).getAllByText('Heute')).toHaveLength(1);
   });
 });

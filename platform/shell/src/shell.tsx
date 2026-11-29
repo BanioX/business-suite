@@ -12,6 +12,8 @@ import { DeviceProvider } from '@onestrand/web-device/web';
 import type { DataTools } from './data-tools';
 import { AppDataProvider, useAppData, type AppData } from './app-data';
 import { ShellConfigProvider } from './config';
+import type { DeviceDirectory } from './device/directory';
+import { ModeGate } from './device/ModeGate';
 import type { IndustryWeb } from './industry-web';
 import type { ShellMessages } from './messages';
 import type { Role } from './places';
@@ -54,6 +56,10 @@ export interface EditionShellProps {
   readonly data?: DataTools | undefined;
   /** The sensitive rights of the edition: the page «Team» offers them to give. */
   readonly rights?: RightRegistry | undefined;
+  /** The businesses and people of the device: the page «Betrieb und Person» lists them. */
+  readonly directory?: DeviceDirectory | undefined;
+  /** Called after the person opened another business or chose who they are; reloads the page where left out. */
+  readonly onDeviceChange?: (() => void) | undefined;
   /** A router made by `createShellRouter`; the shell makes the browser's own when left out. */
   readonly router?: DataRouter | undefined;
   readonly fallback?: ReactNode;
@@ -77,7 +83,17 @@ function Providers({ device, children }: { device: Device; children: ReactNode }
  * edition's), after `EditionStart` opened the data.
  */
 export function EditionShell(props: EditionShellProps) {
-  const { industries, router, device, texts, roleOf, appName, appVersion } = props;
+  const {
+    industries,
+    router,
+    device,
+    texts,
+    roleOf,
+    appName,
+    appVersion,
+    directory,
+    onDeviceChange,
+  } = props;
   const made = useMemo(() => router ?? createShellRouter(industries), [router, industries]);
   return (
     <ShellConfigProvider
@@ -87,6 +103,8 @@ export function EditionShell(props: EditionShellProps) {
         ...(roleOf === undefined ? {} : { roleOf }),
         ...(appName === undefined ? {} : { appName }),
         ...(appVersion === undefined ? {} : { appVersion }),
+        ...(directory === undefined ? {} : { directory }),
+        ...(onDeviceChange === undefined ? {} : { onDeviceChange }),
       }}
     >
       <AppDataProvider
@@ -105,7 +123,9 @@ export function EditionShell(props: EditionShellProps) {
         fallback={props.fallback}
       >
         <Providers device={device}>
-          <RouterProvider router={made} />
+          <ModeGate>
+            <RouterProvider router={made} />
+          </ModeGate>
         </Providers>
       </AppDataProvider>
     </ShellConfigProvider>

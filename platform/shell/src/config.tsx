@@ -1,4 +1,5 @@
 import { createContext, useContext, type ReactNode } from 'react';
+import type { DeviceDirectory } from './device/directory';
 import type { IndustryWeb } from './industry-web';
 import { shellMessages, type ShellMessages } from './messages';
 import { roleOf, type Role } from './places';
@@ -14,6 +15,10 @@ export interface ShellConfig {
   readonly appName: string;
   /** The version of the edition, as the page «Über» shows it; empty says nothing. */
   readonly appVersion: string;
+  /** The businesses and people of the device, for the page «Betrieb und Person»; none where the edition gives none. */
+  readonly directory: DeviceDirectory | undefined;
+  /** Called after a choice of business or person, so the app starts again with it; reloads the page where left out. */
+  readonly onDeviceChange: () => void;
 }
 
 const DEFAULT_CONFIG: ShellConfig = {
@@ -22,6 +27,10 @@ const DEFAULT_CONFIG: ShellConfig = {
   roleOf,
   appName: '',
   appVersion: '',
+  directory: undefined,
+  onDeviceChange: () => {
+    window.location.reload();
+  },
 };
 
 const ConfigContext = createContext<ShellConfig>(DEFAULT_CONFIG);

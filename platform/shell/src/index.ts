@@ -48,3 +48,29 @@ export {
   mayReloadForUpdate,
   reloadForUpdate,
 } from './new-version';
+export { TodayPage, STEPS_DISMISSED_NAME, readStepsDismissed, writeStepsDismissed } from './today';
+export {
+  createDeviceDirectory,
+  readChoice,
+  rememberChoice,
+  resolveEntry,
+  type DeviceDirectory,
+  type DevicePerson,
+  type EntryState,
+  type NewBusiness,
+} from './device/directory';
+export { BusinessSetup, type BusinessSetupProps } from './device/BusinessSetup';
+export { DeviceEntry, BusinessList, WhoList, type DeviceEntryProps } from './device/DeviceEntry';
+export { ModeGate, useDeviceMode, type ModeApi } from './device/ModeGate';
+export {
+  MAX_PIN_LENGTH,
+  MIN_PIN_LENGTH,
+  NORMAL_MODE,
+  enterMode,
+  forgetMode,
+  leaveMode,
+  modePinName,
+  pinMatches,
+  pinProblem,
+  readMode,
+} from './device/mode';

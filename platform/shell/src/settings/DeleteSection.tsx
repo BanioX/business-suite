@@ -9,6 +9,7 @@ import { useShellTexts } from '../config';
 import type { DataTools } from '../data-tools';
 import { useQuery, useRight } from '../hooks';
 import { LockedSection } from './common';
+import { forgetMode } from '../device/mode';
 import { forgetBackupNotes } from './device-notes';
 import { reloadApp } from './RestoreSection';
 
@@ -57,6 +58,7 @@ function DeleteForm({ data }: { data: DataTools }) {
           // The device refused: the app asks again at the next start.
         }
         forgetBackupNotes(device, businessId);
+        forgetMode(device, businessId);
         reloadApp(data);
       },
       () => {

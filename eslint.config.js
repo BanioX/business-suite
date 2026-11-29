@@ -26,6 +26,9 @@ const PLATFORM_LAYERS = {
   // The kit draws and speaks: numbers and dates of the core, its catalogue through i18n. It knows
   // no data, no rights and no device; those reach a page through the hooks of the shell.
   ui: ['core', 'i18n'],
+  // «Heute» (React): the rules of what shows and the frames of cards and figures; the kit and the
+  // catalogue only. It knows no data, no rights and no router: the shell hands it what is allowed.
+  today: ['i18n', 'ui'],
   // The device: ports and the logic over the browser in `src/`, the checksum of a signature
   // through the storage. Its React part (`src/web/`) has a line of its own in REACT_PARTS.
   'web-device': ['core', 'storage'],
@@ -57,6 +60,7 @@ const PLATFORM_LAYERS = {
     'manifest',
     'web-data',
     'ui',
+    'today',
     'web-device',
     'pdf',
   ],
@@ -139,6 +143,8 @@ const NODE_CLOSED_GLOBALS = ['WebSocket', 'EventSource', 'globalThis', 'global',
  */
 const REACT_PACKAGES = {
   ui: ['window', 'document'],
+  // Pure rules and frames of the kit: no global at all.
+  today: [],
   // `window` for the reload of a new version and the session mark, `document` for the day that
   // follows the visible page and for `data-scheme` on `<html>`; storage goes through `web-data`.
   shell: ['window', 'document'],

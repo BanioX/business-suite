@@ -1267,6 +1267,7 @@ describe('the shell: a package of the layer «React» that opens React parts by 
     'manifest',
     'web-data',
     'ui',
+    'today',
     'web-device',
     'pdf',
   ];
@@ -1562,5 +1563,39 @@ describe('the command line: a package of the layer «Node»', () => {
     for (const other of ['client', 'assistant', 'manifest']) {
       await expectNoImport(source(other), 'node:fs');
     }
+  });
+});
+
+describe('today: a package of the layer «React» with no global at all', () => {
+  // `today` (P-32) holds the rules and the frames of «Heute». It knows the kit and the catalogue
+  // and nothing else of the platform; the shell hands it what is allowed. Written down a second
+  // time on purpose (`PLATFORM_LAYERS` and `REACT_PACKAGES` of `eslint.config.js`).
+  const NAME = 'today';
+  const file = () => source(NAME, 'boundary-probe.tsx');
+
+  it.each(['react', 'lucide-react', '@onestrand/ui', '@onestrand/i18n'])(
+    'may import %s',
+    async (specifier) => {
+      await expectAccepted(file(), importing(specifier));
+    },
+  );
+
+  it.each([
+    'access',
+    'business',
+    'contract',
+    'core',
+    'features',
+    'manifest',
+    'shell',
+    'storage',
+    'web-data',
+    'web-device',
+  ])('may not import %s', async (layer) => {
+    await expectNoImport(file(), `@onestrand/${layer}`);
+  });
+
+  it.each(['window', 'document', 'localStorage', 'navigator'])('may not reach %s', async (name) => {
+    await expectRefused(file(), reading(name), 'no-restricted-globals', name);
   });
 });

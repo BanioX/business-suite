@@ -32,8 +32,11 @@ import {
   defineIndustryWeb,
   useAppData,
   useCommand,
+  createDeviceDirectory,
   type DataTools,
+  type EditionShellProps,
   type IndustryWeb,
+  type DeviceDirectory,
 } from '../src';
 
 /**
@@ -128,6 +131,17 @@ export const fakeIndustry = defineIndustry({
       },
       { id: 'fake.extras', group: 'fake.notes', requires: ['fake.notes'] },
     ],
+    kinds: [{ id: 'fake.office', on: ['fake.notes'] }],
+    questions: [
+      {
+        id: 'fake.extras_q',
+        answers: [
+          { id: 'yes', enable: ['fake.extras'] },
+          { id: 'no', disable: ['fake.extras'] },
+        ],
+      },
+    ],
+    deviceModes: [{ id: 'fake.counter', feature: 'fake.notes' }],
   },
   events: ['fake_note.added'],
 });
@@ -142,6 +156,11 @@ const messages = {
   },
   capture: { note: 'Notiz erfassen' },
   tables: { fake_notes: 'Kurznotizen' },
+  kinds: { 'fake.office': 'Büro' },
+  questions: {
+    'fake.extras_q': { text: 'Brauchst du Zusatzfunktionen?', answers: { yes: 'Ja', no: 'Nein' } },
+  },
+  deviceModes: { 'fake.counter': 'Theke' },
   options: {
     'fake.notes': {
       dailyReminder: 'Tägliche Erinnerung',
@@ -251,6 +270,33 @@ export function fakeWeb(): IndustryWeb {
         place: 'orders',
       },
     ],
+    today: [
+      {
+        id: 'fake.today.later',
+        feature: 'fake.notes',
+        Card: () => <p>Karte später</p>,
+      },
+      {
+        id: 'fake.today.over',
+        feature: 'fake.notes',
+        band: 'overdue',
+        Card: () => <p>Karte überfällig</p>,
+      },
+      { id: 'fake.today.off', feature: 'fake.off', band: 'overdue', Card: () => <p>Karte aus</p> },
+      {
+        id: 'fake.today.manage',
+        feature: 'fake.notes',
+        level: 'manage',
+        Card: () => <p>Karte Leitung</p>,
+      },
+      ...[1, 2, 3, 4, 5, 6, 7].map((n) => ({
+        id: `fake.figure.${String(n)}`,
+        feature: 'fake.notes',
+        kind: 'figure' as const,
+        Card: () => <p>{`Zahl ${String(n)}`}</p>,
+      })),
+    ],
+    deviceModes: { 'fake.counter': () => <h1>Theke offen</h1> },
     capture: [
       {
         id: 'fake.capture.note',
@@ -277,7 +323,12 @@ export interface World {
   readonly adminId: Id;
   readonly storage: ReturnType<typeof createMemoryStorage<AnyTableRegistry, Business>>;
   /** Renders the app for the owner or for a staff member with `operate` in `fake.notes`. */
-  show: (who: Who, path?: string, device?: Device) => ReturnType<typeof render>;
+  show: (
+    who: Who,
+    path?: string,
+    device?: Device,
+    extra?: Partial<EditionShellProps>,
+  ) => ReturnType<typeof render>;
   /** Renders a component that uses the hooks, inside the data of the open business. */
   within: (
     who: Who,
@@ -288,8 +339,12 @@ export interface World {
   readonly composed: ReturnType<typeof composeEdition>;
   /** What the page «Daten» gets: the storage, the backup kit of the edition, an envelope. */
   readonly data: DataTools;
+  /** The directory of the device over the storage; `create` makes a business with its owner. */
+  readonly directory: DeviceDirectory;
   /** Called where the app would reload itself (after a restore or a delete). */
   readonly reload: ReturnType<typeof vi.fn>;
+  /** Called where the app starts again with another business or person. */
+  readonly onDeviceChange: ReturnType<typeof vi.fn>;
 }
 
 export async function makeWorld(): Promise<World> {
@@ -354,6 +409,18 @@ export async function makeWorld(): Promise<World> {
   const adminId = admin.person.id;
   const store = createMemoryDeviceStore('sample:');
   const reload = vi.fn();
+  const onDeviceChange = vi.fn();
+  const directory = createDeviceDirectory(storage, async (input) => {
+    const newBusiness = ids.next();
+    const newOwner = ids.next();
+    const made = startEdition(composed, { storage, ...ports, actor: newOwner });
+    const create = made.useCases['business.create'];
+    if (create === undefined) {
+      throw new Error('business.create');
+    }
+    await create({ ...input, commandId: ids.next(), businessId: newBusiness });
+    return { businessId: newBusiness, actor: newOwner };
+  });
   const data: DataTools = {
     storage,
     backups: owner.backups,
@@ -406,7 +473,7 @@ export async function makeWorld(): Promise<World> {
     );
   };
 
-  const show: World['show'] = (who, path = '/', deviceOverride) => {
+  const show: World['show'] = (who, path = '/', deviceOverride, extra = {}) => {
     const { actor, running, loadAccess } = providerFor(who);
     const router = createShellRouter([web], { memory: [path] });
     return render(
@@ -427,6 +494,9 @@ export async function makeWorld(): Promise<World> {
         industries={[web]}
         appName="Beispiel"
         router={router}
+        directory={directory}
+        onDeviceChange={onDeviceChange}
+        {...extra}
       />,
     );
   };
@@ -445,6 +515,8 @@ export async function makeWorld(): Promise<World> {
     composed,
     data,
     reload,
+    directory,
+    onDeviceChange,
   };
 }
 
