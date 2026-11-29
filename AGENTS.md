@@ -10,7 +10,7 @@ Stand 27.11.2026: **Fundament und Zusammensetzen gebaut, noch keine Oberfläche.
 
 ## Lesereihenfolge
 
-1. [`CLAUDE.md`](CLAUDE.md): Sprache, Arbeitsweise, harte Regeln, Definition of Done.
+1. [`CLAUDE.md`](CLAUDE.md): Sprache, Arbeitsweise, harte Regeln, Definition of Done. Danach das Gesamtbild in [`docs/prd.md`](docs/prd.md): Produkt, Zielgruppen, Nutzergeschichten, Anforderungen, Erfolgskriterien.
 2. **Dein Auftrag** in [`docs/auftraege/`](docs/auftraege/README.md): Ziel, Pfade, Abnahme, Tabu, Testweg. Ohne Auftrag kein Code.
 3. [`docs/zusammenarbeit.md`](docs/zusammenarbeit.md): Rollen, Eigentum an Pfaden, Sammelstellen, Plattform-Antrag, Landen, Stopp-Regeln.
 4. [`docs/architektur.md`](docs/architektur.md) und [`docs/plattform.md`](docs/plattform.md): Plattform, Branche, Ausgabe; Pakete; Datenmodell; Abgleich; Sprachen.
