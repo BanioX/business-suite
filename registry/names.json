@@ -3,234 +3,44 @@
   "about": "Every identifier that reaches a device or a backup, entered before it is used and never renamed. Only the head writes this file. Format and rules: tools/src/names.ts; compared with the code by «pnpm names».",
   "version": 1,
   "names": [
-    {
-      "kind": "package",
-      "name": "@onestrand/core",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/contract",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/storage",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/ledger",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/features",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/access",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/business",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/i18n",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/manifest",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/testing",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/web-data",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/ui",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/today",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/web-device",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/shell",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/pdf",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/client",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/assistant",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/cli",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "package",
-      "name": "@onestrand/tooling",
-      "owner": "head",
-      "status": "active"
-    },
-    {
-      "kind": "table",
-      "name": "businesses",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "table",
-      "name": "events",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "table",
-      "name": "commands",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "table",
-      "name": "files",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "table",
-      "name": "people",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "unit",
-      "name": "g",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "unit",
-      "name": "ml",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "unit",
-      "name": "pcs",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "unit",
-      "name": "h",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "unit",
-      "name": "min",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "unit",
-      "name": "m",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "unit",
-      "name": "m2",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "unit",
-      "name": "m3",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "unit",
-      "name": "km",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "unit",
-      "name": "flat",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "operation",
-      "name": "business.create",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "operation",
-      "name": "business.get",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "operation",
-      "name": "business.update",
-      "owner": "platform",
-      "status": "active"
-    },
+    { "kind": "package", "name": "@onestrand/core", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/contract", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/storage", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/ledger", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/features", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/access", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/business", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/i18n", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/manifest", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/testing", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/web-data", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/ui", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/today", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/web-device", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/shell", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/pdf", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/client", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/assistant", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/cli", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/tooling", "owner": "head", "status": "active" },
+    { "kind": "table", "name": "businesses", "owner": "platform", "status": "active" },
+    { "kind": "table", "name": "events", "owner": "platform", "status": "active" },
+    { "kind": "table", "name": "commands", "owner": "platform", "status": "active" },
+    { "kind": "table", "name": "files", "owner": "platform", "status": "active" },
+    { "kind": "table", "name": "people", "owner": "platform", "status": "active" },
+    { "kind": "unit", "name": "g", "owner": "platform", "status": "active" },
+    { "kind": "unit", "name": "ml", "owner": "platform", "status": "active" },
+    { "kind": "unit", "name": "pcs", "owner": "platform", "status": "active" },
+    { "kind": "unit", "name": "h", "owner": "platform", "status": "active" },
+    { "kind": "unit", "name": "min", "owner": "platform", "status": "active" },
+    { "kind": "unit", "name": "m", "owner": "platform", "status": "active" },
+    { "kind": "unit", "name": "m2", "owner": "platform", "status": "active" },
+    { "kind": "unit", "name": "m3", "owner": "platform", "status": "active" },
+    { "kind": "unit", "name": "km", "owner": "platform", "status": "active" },
+    { "kind": "unit", "name": "flat", "owner": "platform", "status": "active" },
+    { "kind": "operation", "name": "business.create", "owner": "platform", "status": "active" },
+    { "kind": "operation", "name": "business.get", "owner": "platform", "status": "active" },
+    { "kind": "operation", "name": "business.update", "owner": "platform", "status": "active" },
     {
       "kind": "operation",
       "name": "business.features.switch",
@@ -243,12 +53,7 @@
       "owner": "platform",
       "status": "active"
     },
-    {
-      "kind": "operation",
-      "name": "business.people.add",
-      "owner": "platform",
-      "status": "active"
-    },
+    { "kind": "operation", "name": "business.people.add", "owner": "platform", "status": "active" },
     {
       "kind": "operation",
       "name": "business.people.update",
@@ -267,78 +72,18 @@
       "owner": "platform",
       "status": "active"
     },
-    {
-      "kind": "event",
-      "name": "business.created",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "event",
-      "name": "business.updated",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "event",
-      "name": "feature.switched",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "event",
-      "name": "feature.option_set",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "event",
-      "name": "person.created",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "event",
-      "name": "person.updated",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "event",
-      "name": "person.deactivated",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "event",
-      "name": "person.reactivated",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "feature",
-      "name": "business",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "module",
-      "name": "business",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "right",
-      "name": "people_roles",
-      "owner": "platform",
-      "status": "active"
-    },
-    {
-      "kind": "right",
-      "name": "settings",
-      "owner": "platform",
-      "status": "active"
-    },
+    { "kind": "event", "name": "business.created", "owner": "platform", "status": "active" },
+    { "kind": "event", "name": "business.updated", "owner": "platform", "status": "active" },
+    { "kind": "event", "name": "feature.switched", "owner": "platform", "status": "active" },
+    { "kind": "event", "name": "feature.option_set", "owner": "platform", "status": "active" },
+    { "kind": "event", "name": "person.created", "owner": "platform", "status": "active" },
+    { "kind": "event", "name": "person.updated", "owner": "platform", "status": "active" },
+    { "kind": "event", "name": "person.deactivated", "owner": "platform", "status": "active" },
+    { "kind": "event", "name": "person.reactivated", "owner": "platform", "status": "active" },
+    { "kind": "feature", "name": "business", "owner": "platform", "status": "active" },
+    { "kind": "module", "name": "business", "owner": "platform", "status": "active" },
+    { "kind": "right", "name": "people_roles", "owner": "platform", "status": "active" },
+    { "kind": "right", "name": "settings", "owner": "platform", "status": "active" },
     {
       "kind": "package",
       "name": "@onestrand-industry/muster",
@@ -346,12 +91,7 @@
       "status": "active",
       "note": "The pure part of the reference industry, industries/muster/core."
     },
-    {
-      "kind": "table",
-      "name": "muster_entries",
-      "owner": "industry:muster",
-      "status": "active"
-    },
+    { "kind": "table", "name": "muster_entries", "owner": "industry:muster", "status": "active" },
     {
       "kind": "operation",
       "name": "muster.entries.add",
@@ -370,18 +110,8 @@
       "owner": "industry:muster",
       "status": "active"
     },
-    {
-      "kind": "feature",
-      "name": "muster.entries",
-      "owner": "industry:muster",
-      "status": "active"
-    },
-    {
-      "kind": "module",
-      "name": "muster.journal",
-      "owner": "industry:muster",
-      "status": "active"
-    },
+    { "kind": "feature", "name": "muster.entries", "owner": "industry:muster", "status": "active" },
+    { "kind": "module", "name": "muster.journal", "owner": "industry:muster", "status": "active" },
     {
       "kind": "right",
       "name": "muster.journal_read",

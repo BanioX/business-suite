@@ -13,7 +13,7 @@ import { useCan, useQuery } from './hooks';
 import { SETTINGS_PATH, SettingsCorner } from './pages';
 import { readLastBackup } from './settings/device-notes';
 
-/** The first steps are hidden on this device for this business once the person asks (row SE-19). */
+/** The first steps are hidden on this device for this business once the person asks (row SE-18). */
 export const STEPS_DISMISSED_NAME = 'today.steps';
 const dismissedName = (businessId: Id): string => `${STEPS_DISMISSED_NAME}:${businessId}`;
 
