@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "owners.schema.json",
+  "title": "Pfad-Eigentum der Suite",
+  "description": "registry/owners.json: wem welcher Pfad gehört und was ein Auftrag schreiben darf. Das erste passende Muster gewinnt; geprüft von «pnpm ownership» (tools/src/ownership.ts).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["about", "version", "owners", "orders"],
+  "properties": {
+    "$schema": {
+      "const": "schemas/owners.schema.json"
+    },
+    "about": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "owners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pattern", "owner"],
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "minLength": 1
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "^(?:head|facts|(?:platform|industry):(?:\\*|[a-z][a-z0-9]*(?:-[a-z0-9]+)*))$"
+          }
+        }
+      }
+    },
+    "orders": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/order"
+      }
+    },
+    "orderRules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["order", "role", "write"],
+        "properties": {
+          "order": {
+            "type": "string",
+            "pattern": "^(?=.*[A-Za-z0-9])[A-Za-z0-9._-]*\\*[A-Za-z0-9._-]*$"
+          },
+          "role": {
+            "enum": ["head", "platform", "industry", "facts"]
+          },
+          "write": {
+            "$ref": "#/$defs/write"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "write": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "order": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "write"],
+      "properties": {
+        "role": {
+          "enum": ["head", "platform", "industry", "facts"]
+        },
+        "write": {
+          "$ref": "#/$defs/write"
+        }
+      }
+    }
+  }
+}

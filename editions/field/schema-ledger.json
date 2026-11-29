@@ -1,0 +1,14 @@
+[
+  {
+    "tables": [
+      {
+        "name": "people",
+        "indexes": []
+      },
+      {
+        "name": "muster_entries",
+        "indexes": ["on"]
+      }
+    ]
+  }
+]

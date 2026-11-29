@@ -10,8 +10,24 @@ import {
 import { PLATFORM_UNITS } from '@onestrand/core';
 import { RESERVED_TABLE_NAMES } from '@onestrand/storage';
 import { describe, expect, it } from 'vitest';
-import { NAMES_PATH, namesProblems, packageNames, readNames, type UsedName } from '../src/names.ts';
+import { loadEditions } from '../src/editions.ts';
+import { loadIndustries } from '../src/industries.ts';
+import {
+  NAMES_PATH,
+  editionNames,
+  industryNames,
+  namesProblems,
+  packageNames,
+  readNames,
+  type UsedName,
+} from '../src/names.ts';
 import { formatProblem, readTextFiles, REPO_ROOT } from '../src/repo-files.ts';
+
+/** Every industry of the repository, read from its manifest: a new one is read without a line here. */
+const industries = await loadIndustries(REPO_ROOT);
+
+/** Every edition of the repository, read from `editions/<id>/edition.ts`. */
+const editions = await loadEditions(REPO_ROOT);
 
 /**
  * Every identifier stands in the name register, none twice (docs/architektur.md, 3.4; acceptance
@@ -66,6 +82,11 @@ describe('identifiers of the suite (registry/names.json)', () => {
       name: id,
       path: 'platform/business/src/entries.ts',
     })),
+    ...industries.flatMap(({ folder, manifest }) => industryNames(manifest, folder.entry)),
+    // The frozen names of every edition: its id, database, key prefix, backup format and envelope.
+    ...editions.flatMap(({ entry, edition, envelopeFormat }) =>
+      editionNames(edition, envelopeFormat, entry),
+    ),
   ];
 
   it('reads the identifiers the code uses', () => {
@@ -80,6 +101,26 @@ describe('identifiers of the suite (registry/names.json)', () => {
     expect(names).toContain('feature business');
     expect(names).toContain('module business');
     expect(names).toContain('right settings');
+    // The industries: their package and what their manifests set, the reference industry first.
+    expect(industries.map(({ folder }) => folder.id)).toContain('muster');
+    expect(names).toContain('package @onestrand-industry/muster');
+    expect(names).toContain('table muster_entries');
+    expect(names).toContain('operation muster.entries.add');
+    expect(names).toContain('event muster_entry.added');
+    expect(names).toContain('feature muster.entries');
+    expect(names).toContain('module muster.journal');
+    expect(names).toContain('right muster.journal_read');
+    // The editions: their package and their frozen names.
+    expect(editions.map(({ id }) => id)).toContain('field');
+    expect(names).toContain('package @onestrand-edition/field');
+    expect(names).toContain('edition field');
+    expect(names).toContain('database field');
+    expect(names).toContain('storage_prefix field:');
+    expect(names).toContain('backup_format field-backup');
+    expect(names).toContain('envelope_format field-encrypted');
+    for (const { folder, manifest } of industries) {
+      expect(industryNames(manifest, folder.entry).length, folder.id).toBeGreaterThan(0);
+    }
   });
 
   it('has a register that is well formed', () => {

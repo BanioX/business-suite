@@ -60,8 +60,10 @@
 //    only what an industry owns, `facts` only what `facts` owns, `platform` what a platform
 //    package or the head owns. This second fence holds when the register itself is wrong.
 //
-// Merge commits are skipped: what a merge brings was changed by the commits it merges, and those
-// are checked. (A change made by hand inside a merge is not seen; the suite lands by rebase.)
+// A merge that went through cleanly is skipped: what it brings was changed by the commits it
+// merges, and those are checked. A merge that changes paths itself (a conflict settled, an edit
+// made on the way: the paths that differ from every parent, tools/src/git.ts) is a commit like
+// any other, with its own trailers and only the paths of its order.
 //
 // Which commits are read (everything after `OWNERSHIP_BASE`, else after `origin/main`; on the CI
 // the variable must be set) is written down in tools/src/git.ts and in the guard,
@@ -76,6 +78,9 @@
 import type { GitCommit } from './git.ts';
 import { compileGlob, type Glob, globProblems } from './globs.ts';
 import type { Problem } from './repo-files.ts';
+
+/** What `$schema` of the register says, exactly: the schema beside it, by relative path, never a URL. */
+export const OWNERS_SCHEMA_REFERENCE = 'schemas/owners.schema.json';
 
 /** The register, from the root of the repository. */
 export const REGISTER_PATH = 'registry/owners.json';
@@ -156,17 +161,17 @@ const ID_SHAPE = '[a-z][a-z0-9]*(?:-[a-z0-9]+)*';
 const ID = new RegExp(`^${ID_SHAPE}$`);
 
 /** An owner: `head`, `facts`, `platform:<package>`, `industry:<id>`; `*` for «the path says». */
-const OWNER = new RegExp(`^(?:head|facts|(?:platform|industry):(?:\\*|${ID_SHAPE}))$`);
+export const OWNER = new RegExp(`^(?:head|facts|(?:platform|industry):(?:\\*|${ID_SHAPE}))$`);
 
 /** The name of an order: `W0-01`, `HEAD`, `branche-maler`. */
-const ORDER_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+export const ORDER_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 
 /** The name of a family of orders: as an order, with exactly one `*` and something beside it. */
-const ORDER_FAMILY = /^(?=.*[A-Za-z0-9])[A-Za-z0-9._-]*\*[A-Za-z0-9._-]*$/;
+export const ORDER_FAMILY = /^(?=.*[A-Za-z0-9])[A-Za-z0-9._-]*\*[A-Za-z0-9._-]*$/;
 
 const PLACEHOLDER = /<(?:name|id)>/g;
 
-const TOP_LEVEL = ['about', 'version', 'owners', 'orders', 'orderRules'];
+const TOP_LEVEL = ['$schema', 'about', 'version', 'owners', 'orders', 'orderRules'];
 
 /** A part of the register as it was read: the value, or the reasons why there is none. */
 export interface Parsed<T> {
@@ -351,6 +356,9 @@ export function parseRegister(value: unknown): Parsed<Register> {
   const problems = [
     ...unknownKeys(value, TOP_LEVEL, 'the register'),
     ...(value.about === undefined || typeof value.about === 'string' ? [] : ['«about» is a text']),
+    ...(value.$schema === undefined || value.$schema === OWNERS_SCHEMA_REFERENCE
+      ? []
+      : [`«$schema» is exactly "${OWNERS_SCHEMA_REFERENCE}" (a relative path, no URL)`]),
     ...(value.version === 1 ? [] : ['«version» is 1: this tool reads no other format']),
     ...owners.problems,
     ...orders.problems,
@@ -642,11 +650,13 @@ export function checkOwnership(commits: readonly GitCommit[], register: Register
   let checked = 0;
   for (const commit of commits) {
     const subject = subjectOf(commit.message);
-    if (commit.parents.length > 1) {
+    // A merge is passed over only when it changes nothing itself. With paths of its own it is
+    // judged like every commit: otherwise a file changed inside a merge would never be seen.
+    if (commit.parents.length > 1 && commit.paths.length === 0) {
       skipped.push({
         commit: commit.hash,
         subject,
-        reason: 'a merge: the commits it merges are checked on their own',
+        reason: 'a clean merge: the commits it merges are checked on their own',
       });
       continue;
     }

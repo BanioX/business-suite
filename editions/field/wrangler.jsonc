@@ -1,0 +1,11 @@
+// The edition on Cloudflare Workers (static assets), project name `field`, published under
+// bs.onestrand.ch (Alban, 29.11.2026). Cloudflare builds it from main; set up once as in
+// docs/veroeffentlichen.md. Project name and address never change.
+{
+  "name": "field",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+}

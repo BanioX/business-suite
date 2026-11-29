@@ -1,0 +1,25 @@
+{
+  "name": "@onestrand/assistant",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.src.json && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@onestrand/access": "workspace:*",
+    "@onestrand/client": "workspace:*",
+    "@onestrand/contract": "workspace:*",
+    "@onestrand/storage": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@onestrand/core": "workspace:*",
+    "@onestrand/features": "workspace:*",
+    "@onestrand/testing": "workspace:*"
+  }
+}

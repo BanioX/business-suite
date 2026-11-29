@@ -1,0 +1,8 @@
+/* The styles of the edition: the CSS of its theme comes first (`virtual:theme.css`, written at
+   build time because the policy allows no inline style), then the kit, then what to scan. */
+@import '@onestrand/ui/kit.css';
+@source '../../../platform/shell/src';
+@source '../../../platform/today/src';
+@source '../../../platform/pdf/src/web';
+@source '../../../platform/web-device/src/web';
+@source '../../../industries/muster/web/src';

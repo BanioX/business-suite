@@ -1,0 +1,376 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "names.schema.json",
+  "title": "Namensregister der Suite",
+  "description": "registry/names.json: jede Kennung, die ein Gerät oder eine Sicherung erreicht. Die Form eines Namens hängt von seiner Art ab; die Regeln im Code stehen in tools/src/names.ts und werden von «pnpm names» geprüft.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["about", "version", "names"],
+  "properties": {
+    "$schema": {
+      "const": "schemas/names.schema.json"
+    },
+    "about": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1
+    },
+    "names": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/package"
+          },
+          {
+            "$ref": "#/$defs/table"
+          },
+          {
+            "$ref": "#/$defs/unit"
+          },
+          {
+            "$ref": "#/$defs/operation"
+          },
+          {
+            "$ref": "#/$defs/event"
+          },
+          {
+            "$ref": "#/$defs/feature"
+          },
+          {
+            "$ref": "#/$defs/module"
+          },
+          {
+            "$ref": "#/$defs/right"
+          },
+          {
+            "$ref": "#/$defs/edition"
+          },
+          {
+            "$ref": "#/$defs/database"
+          },
+          {
+            "$ref": "#/$defs/storage_prefix"
+          },
+          {
+            "$ref": "#/$defs/backup_format"
+          },
+          {
+            "$ref": "#/$defs/envelope_format"
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "owner": {
+      "type": "string",
+      "pattern": "^(?:head|platform|(?:industry|edition):[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$",
+      "description": "head, platform, industry:<id> oder edition:<id>"
+    },
+    "status": {
+      "enum": ["active", "reserved"],
+      "description": "active: der Code benutzt den Namen; reserved: gehalten für später"
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "package"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^@onestrand(?:-industry|-edition)?/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "table"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "unit"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "operation"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*(?:\\.[a-z][a-zA-Z0-9]*){1,3}$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "event"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z_]*\\.[a-z][a-z_]*$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "feature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "feature"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)?$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "module"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)?$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "right": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "right"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*){0,2}$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "edition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "edition"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "database"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "storage_prefix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "storage_prefix"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*:$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "backup_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "backup_format"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*-backup$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "envelope_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "envelope_format"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*-encrypted$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,13 +1,19 @@
 import { DomainEventSchema } from '@onestrand/contract';
-import { describe, expect, it } from 'vitest';
+import type { Edition, Industry } from '@onestrand/manifest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   EVENT_TYPE_PATTERN,
   NAME_KINDS,
   NAME_STATUSES,
   NAMES_PATH,
+  PACKAGE_SCOPES,
+  editionNames,
+  industryNames,
   namesProblems,
   packageNames,
   readNames,
+  type EditionShape,
+  type IndustryShape,
   type NameEntry,
   type UsedName,
 } from '../src/names.ts';
@@ -49,6 +55,11 @@ describe('readNames', () => {
       'feature',
       'module',
       'right',
+      'edition',
+      'database',
+      'storage_prefix',
+      'backup_format',
+      'envelope_format',
     ]);
     expect(NAME_STATUSES).toEqual(['active', 'reserved']);
   });
@@ -83,14 +94,14 @@ describe('readNames', () => {
       'an unknown kind',
       { ...CORE, kind: 'record' },
       [
-        'names[0]: kind must be one of package, table, unit, operation, event, feature, module, right',
+        'names[0]: kind must be one of package, table, unit, operation, event, feature, module, right, edition, database, storage_prefix, backup_format, envelope_format',
       ],
     ],
     ['a name that is no text', { ...CORE, name: 7 }, ['names[0]: name must be a text']],
     [
       'an owner the suite does not know',
       { ...CORE, owner: 'somebody' },
-      ['names[0]: owner must be head, platform or industry:<id>'],
+      ['names[0]: owner must be head, platform, industry:<id> or edition:<id>'],
     ],
     [
       'an unknown state',
@@ -107,9 +118,9 @@ describe('readNames', () => {
       'an entry without anything',
       {},
       [
-        'names[0]: kind must be one of package, table, unit, operation, event, feature, module, right',
+        'names[0]: kind must be one of package, table, unit, operation, event, feature, module, right, edition, database, storage_prefix, backup_format, envelope_format',
         'names[0]: name must be a text',
-        'names[0]: owner must be head, platform or industry:<id>',
+        'names[0]: owner must be head, platform, industry:<id> or edition:<id>',
         'names[0]: status must be one of active, reserved',
       ],
     ],
@@ -123,6 +134,10 @@ describe('readNames', () => {
     ['package', 'onestrand-core'],
     ['package', '@other/core'],
     ['package', '@onestrand/Core'],
+    ['package', '@onestrand-industries/muster'],
+    ['package', '@onestrand-industry/Muster'],
+    ['package', '@onestrand-editions/field'],
+    ['package', '@onestrand-edition/Field'],
     ['table', 'facility-keys'],
     ['table', 'Businesses'],
     ['table', 'keys_'],
@@ -161,6 +176,8 @@ describe('readNames', () => {
     ['feature', 'team_time'],
     ['feature', 'facility.keys'],
     ['module', 'muster.visits'],
+    ['package', '@onestrand-industry/muster'],
+    ['package', '@onestrand-industry/muster-web'],
     ['right', 'export_delete'],
     ['right', 'facility.keys.assign'],
   ])('takes a %s in the form of the contract: %s', (kind, name) => {
@@ -200,11 +217,117 @@ describe('packageNames', () => {
       { path: 'platform/broken/package.json', text: '{ "name": ' },
       { path: 'platform/odd/package.json', text: '[]' },
       { path: 'platform/nameless/package.json', text: '{ "private": true }' },
+      {
+        path: 'industries/sample/core/package.json',
+        text: '{ "name": "@onestrand-industry/sample" }',
+      },
+      { path: 'industries/other/core/package.json', text: '{ "name": "@onestrand-other/x" }' },
     ];
     expect(packageNames(files)).toEqual([
       { kind: 'package', name: '@onestrand/core', path: 'platform/core/package.json' },
       { kind: 'package', name: '@onestrand/tooling', path: 'tools/package.json' },
+      {
+        kind: 'package',
+        name: '@onestrand-industry/sample',
+        path: 'industries/sample/core/package.json',
+      },
     ]);
+    expect(PACKAGE_SCOPES).toEqual(['@onestrand/', '@onestrand-industry/', '@onestrand-edition/']);
+  });
+});
+
+describe('industryNames', () => {
+  const sample: IndustryShape = {
+    kind: 'industry',
+    id: 'sample',
+    tables: [{ name: 'sample_rounds' }],
+    contract: { 'sample.rounds.add': {}, 'sample.rounds.list': {} },
+    events: ['sample_round.added'],
+    catalog: { groups: [{ id: 'sample.rounds' }], features: [{ id: 'sample.rounds' }] },
+    rights: { rights: [{ id: 'sample.keys' }] },
+  };
+  const at = 'industries/sample/core/src/index.ts';
+
+  it('reads what a manifest sets for good, kind by kind', () => {
+    expect(industryNames(sample, at).map(({ kind, name }) => `${kind} ${name}`)).toEqual([
+      'table sample_rounds',
+      'operation sample.rounds.add',
+      'operation sample.rounds.list',
+      'event sample_round.added',
+      'feature sample.rounds',
+      'module sample.rounds',
+      'right sample.keys',
+    ]);
+    expect(industryNames(sample, at).every(({ path }) => path === at)).toBe(true);
+  });
+
+  it('reads a manifest without functions, modules or rights', () => {
+    const bare: IndustryShape = { ...sample, catalog: {}, rights: {} };
+    expect(industryNames(bare, at).map(({ kind }) => kind)).toEqual([
+      'table',
+      'operation',
+      'operation',
+      'event',
+    ]);
+  });
+
+  it('has the shape of a manifest made by defineIndustry', () => {
+    // If the manifest changes its shape, the guard would read nothing: this does not compile then.
+    expectTypeOf<Industry>().toExtend<IndustryShape>();
+  });
+});
+
+describe('editionNames', () => {
+  const sample: EditionShape = {
+    kind: 'edition',
+    id: 'sample',
+    database: 'sample',
+    storagePrefix: 'sample:',
+    backupFormat: 'sample-backup',
+  };
+  const at = 'editions/sample/edition.ts';
+
+  it('reads the five names an edition freezes, from its manifest and its file', () => {
+    expect(editionNames(sample, 'sample-encrypted', at)).toEqual([
+      { kind: 'edition', name: 'sample', path: at },
+      { kind: 'database', name: 'sample', path: at },
+      { kind: 'storage_prefix', name: 'sample:', path: at },
+      { kind: 'backup_format', name: 'sample-backup', path: at },
+      { kind: 'envelope_format', name: 'sample-encrypted', path: at },
+    ]);
+  });
+
+  it('has the shape of an edition made by defineEdition', () => {
+    expectTypeOf<Edition>().toExtend<EditionShape>();
+  });
+
+  it('takes the forms of the names an edition freezes, and an owner of the kind edition:<id>', () => {
+    const entry = (kind: string, name: string) => ({
+      kind,
+      name,
+      owner: 'edition:sample',
+      status: 'active',
+    });
+    expect(
+      readNames(
+        registerOf([
+          entry('edition', 'sample'),
+          entry('database', 'sample'),
+          entry('storage_prefix', 'sample:'),
+          entry('backup_format', 'sample-backup'),
+          entry('envelope_format', 'sample-encrypted'),
+          entry('package', '@onestrand-edition/sample'),
+        ]),
+      ).problems,
+    ).toEqual([]);
+    for (const wrong of [
+      entry('storage_prefix', 'sample'),
+      entry('backup_format', 'sample-save'),
+      entry('envelope_format', 'sample-backup'),
+      entry('database', 'Sample'),
+    ]) {
+      expect(readNames(registerOf([wrong])).problems, wrong.kind).not.toEqual([]);
+    }
   });
 });
 

@@ -1,0 +1,9 @@
+{
+  "//": "Node package: src may use the Node types (files, standard input); the lint layer `cli` closes the network modules. Tests and configs are checked via tsconfig.json.",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["src"]
+}

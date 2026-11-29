@@ -1,5 +1,7 @@
 # Zielbild
 
+Das Gesamtbild mit Nutzergeschichten, Anforderungen und Erfolgskriterien steht im [Product Requirements Document](prd.md); dieses Dokument hält Zielgruppe, Prüfsteine und Leitsätze fest.
+
 ## Für wen
 
 Für den Schweizer Kleinbetrieb mit 1 bis 20 Personen, der bei der Digitalisierung zurückliegt: die Reinigung mit sechs Teilzeitangestellten, die vier Sprachen sprechen; den Hauswart allein mit dreissig Liegenschaften; den Malerbetrieb, in dem die Partnerin abends die Offerten schreibt; den Dachdecker, dessen Rapporte im Lieferwagen liegen; das Umzugsunternehmen mit Aushilfen im Stundenlohn; das kleine Hotel; den Coiffeur zu zweit; das Fitnesscenter mit einem Ordner voller Verträge; den Imbiss an der Ecke (Randen).

@@ -1,4 +1,5 @@
 {
+  "$schema": "schemas/names.schema.json",
   "about": "Every identifier that reaches a device or a backup, entered before it is used and never renamed. Only the head writes this file. Format and rules: tools/src/names.ts; compared with the code by «pnpm names».",
   "version": 1,
   "names": [
@@ -13,6 +14,14 @@
     { "kind": "package", "name": "@onestrand/manifest", "owner": "platform", "status": "active" },
     { "kind": "package", "name": "@onestrand/testing", "owner": "platform", "status": "active" },
     { "kind": "package", "name": "@onestrand/web-data", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/ui", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/today", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/web-device", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/shell", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/pdf", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/client", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/assistant", "owner": "platform", "status": "active" },
+    { "kind": "package", "name": "@onestrand/cli", "owner": "platform", "status": "active" },
     { "kind": "package", "name": "@onestrand/tooling", "owner": "head", "status": "active" },
     { "kind": "table", "name": "businesses", "owner": "platform", "status": "active" },
     { "kind": "table", "name": "events", "owner": "platform", "status": "active" },
@@ -74,6 +83,89 @@
     { "kind": "feature", "name": "business", "owner": "platform", "status": "active" },
     { "kind": "module", "name": "business", "owner": "platform", "status": "active" },
     { "kind": "right", "name": "people_roles", "owner": "platform", "status": "active" },
-    { "kind": "right", "name": "settings", "owner": "platform", "status": "active" }
+    { "kind": "right", "name": "settings", "owner": "platform", "status": "active" },
+    {
+      "kind": "package",
+      "name": "@onestrand-industry/muster",
+      "owner": "industry:muster",
+      "status": "active",
+      "note": "The pure part of the reference industry, industries/muster/core."
+    },
+    { "kind": "table", "name": "muster_entries", "owner": "industry:muster", "status": "active" },
+    {
+      "kind": "operation",
+      "name": "muster.entries.add",
+      "owner": "industry:muster",
+      "status": "active"
+    },
+    {
+      "kind": "operation",
+      "name": "muster.entries.list",
+      "owner": "industry:muster",
+      "status": "active"
+    },
+    {
+      "kind": "event",
+      "name": "muster_entry.added",
+      "owner": "industry:muster",
+      "status": "active"
+    },
+    { "kind": "feature", "name": "muster.entries", "owner": "industry:muster", "status": "active" },
+    { "kind": "module", "name": "muster.journal", "owner": "industry:muster", "status": "active" },
+    {
+      "kind": "right",
+      "name": "muster.journal_read",
+      "owner": "industry:muster",
+      "status": "active"
+    },
+    {
+      "kind": "edition",
+      "name": "field",
+      "owner": "edition:field",
+      "status": "active",
+      "note": "The id of the first edition, working title «Vor Ort». Frozen: the id is the root of the other names."
+    },
+    {
+      "kind": "database",
+      "name": "field",
+      "owner": "edition:field",
+      "status": "active",
+      "note": "The IndexedDB database of the edition. Never renamed: another name opens an empty database."
+    },
+    {
+      "kind": "storage_prefix",
+      "name": "field:",
+      "owner": "edition:field",
+      "status": "active",
+      "note": "The prefix of every key the edition keeps on the device outside the database. Never renamed."
+    },
+    {
+      "kind": "backup_format",
+      "name": "field-backup",
+      "owner": "edition:field",
+      "status": "active",
+      "note": "The format name in a backup file. Never renamed: older backups would no longer be read."
+    },
+    {
+      "kind": "envelope_format",
+      "name": "field-encrypted",
+      "owner": "edition:field",
+      "status": "active",
+      "note": "The name of the envelope around a backup that a password protects. Never renamed."
+    },
+    {
+      "kind": "package",
+      "name": "@onestrand-industry/muster-web",
+      "owner": "head",
+      "status": "active",
+      "note": "The React part of the reference industry, industries/muster/web. Held by the head: the generator copies the pure part only (debt TD-318)."
+    },
+    {
+      "kind": "package",
+      "name": "@onestrand-edition/field",
+      "owner": "edition:field",
+      "status": "active",
+      "note": "The first edition, editions/field."
+    }
   ]
 }

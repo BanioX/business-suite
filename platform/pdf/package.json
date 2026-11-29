@@ -1,0 +1,39 @@
+{
+  "name": "@onestrand/pdf",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./web": "./src/web/index.ts",
+    "./unused-part": "./src/unused-part.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.src.json && tsc -p tsconfig.json",
+    "gallery": "vite --config gallery/vite.config.ts"
+  },
+  "dependencies": {
+    "@onestrand/core": "workspace:*",
+    "@onestrand/i18n": "workspace:*",
+    "@onestrand/ui": "workspace:*",
+    "@onestrand/web-device": "workspace:*",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.70.0",
+    "pdfjs-dist": "6.5.438",
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@onestrand/testing": "workspace:*",
+    "@tailwindcss/vite": "^4.3.4",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.8",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "jsdom": "^31.0.0",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.4",
+    "vite": "^8.3.6"
+  }
+}

@@ -4,11 +4,13 @@ Die Onestrand Business Suite ist eine local-first Plattform für Schweizer Klein
 
 ## Stand
 
-Stand 24.11.2026: **nur Plan, noch kein Code.** Als Nächstes baut ein Agent das Fundament nach Auftrag [W0-01](docs/auftraege/w0-01-fundament.md). Den Weg zeigt der [Fahrplan](docs/fahrplan.md).
+Stand 29.11.2026: **Fundament, Zusammensetzen, Oberfläche und offene Schnittstelle gebaut und geprüft.** Fertig sind W0-01, W0-02, W0-04 (Client, Assistent, Kommandozeile) und von W0-03 die Stufen 1 bis 4a: UI-Kit, Gerät, PDF, Shell mit Einstellungen und Einrichten, «Heute», die Web-Hälfte von `muster` und die Ausgabe `editions/field` («Vor Ort»). Offen in W0-03: Start im echten Browser, E2E mit axe und Vorschaubilder (Stufe 4b). Fakten für Welle 2 in `docs/fakten/zahlungsverkehr.md` (F-01). Produkt: [PRD](docs/prd.md); Projekt-Skills unter `.claude/skills/`. Den Weg zeigt der [Fahrplan](docs/fahrplan.md).
+
+**Eine neue Branche** beginnt mit `pnpm industry:new <id>`, wird mit `pnpm check:industry <id>` geprüft und folgt [`industries/muster/README.md`](industries/muster/README.md). Ihre Kennungen schlägt sie in `industries/<id>/NAMES.md` vor; der Kopf trägt sie ins Namensregister ein.
 
 ## Lesereihenfolge
 
-1. [`CLAUDE.md`](CLAUDE.md): Sprache, Arbeitsweise, harte Regeln, Definition of Done.
+1. [`CLAUDE.md`](CLAUDE.md): Sprache, Arbeitsweise, harte Regeln, Definition of Done. Danach das Gesamtbild in [`docs/prd.md`](docs/prd.md): Produkt, Zielgruppen, Nutzergeschichten, Anforderungen, Erfolgskriterien.
 2. **Dein Auftrag** in [`docs/auftraege/`](docs/auftraege/README.md): Ziel, Pfade, Abnahme, Tabu, Testweg. Ohne Auftrag kein Code.
 3. [`docs/zusammenarbeit.md`](docs/zusammenarbeit.md): Rollen, Eigentum an Pfaden, Sammelstellen, Plattform-Antrag, Landen, Stopp-Regeln.
 4. [`docs/architektur.md`](docs/architektur.md) und [`docs/plattform.md`](docs/plattform.md): Plattform, Branche, Ausgabe; Pakete; Datenmodell; Abgleich; Sprachen.
@@ -27,7 +29,7 @@ Stand 24.11.2026: **nur Plan, noch kein Code.** Als Nächstes baut ein Agent das
 | `industries/muster/` | Kopf | Referenz-Branche, nutzt jeden Steckplatz einmal |
 | `editions/<id>/` | Kopf | dünne App: `edition.ts`, Marke, `public/`, `_headers`, `wrangler.jsonc`, Schema-Ledger, eingefrorene Sicherungen, E2E |
 | `services/vermittler/` | Kopf | Handschlag der Kopplung (nur mit Albans JA) |
-| `tools/` | Kopf | `check`, `ownership`, `names`, `stamp`, `industry:new` |
+| `tools/` | Kopf | `check`, `ownership`, `names`, `industry:new`, `check:industry`, Wächter (`guards/`), Prüfschritte einer Branche (`conformity/`) |
 
 ## Eine Branche in fünf Sätzen
 
