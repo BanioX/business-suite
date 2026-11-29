@@ -46,6 +46,8 @@ Gemeint sind Register (AP-1), Rollen und Rechte (AP-2), Zeit (AP-3 bis AP-6), Er
 
 **Empfehlung: (a), mit Wörtern nach Zweck.** Eine Adresse lässt sich nach dem Pilot nicht mehr ändern, ohne dass jeder Betrieb mit seiner Sicherung umzieht; eine Marke schon. Laut Cloudflare-Doku braucht eine eigene Domain an einem Worker eine aktive Zone; vor dem Umzug prüft der Kopf das noch einmal und macht ihn mit dir am Bildschirm. Kostet nichts. Muss vor dem ersten Pilot von Randen fallen.
 
+
+**Teilentscheid Albans, 29.11.2026, wörtlich:** «pushe es auf bs.onestrand.ch». Die erste Ausgabe «Vor Ort» (`editions/field`, Projekt `field`) läuft unter `bs.onestrand.ch`; die Adresse wird nie umbenannt. Einrichten: [`veroeffentlichen.md`](veroeffentlichen.md).
 ### S-05 Namen der Ausgaben und Marke [Geld bei der Marke]
 
 - Bis zum Pilot einer Ausgabe gelten **Arbeitstitel** (Gastro, Vor Ort, Haus, Studio). Name und Symbol stehen vor ihrem ersten Pilot fest; die technischen Namen folgen nie der Marke.
