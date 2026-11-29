@@ -63,14 +63,20 @@ export { BusinessSetup, type BusinessSetupProps } from './device/BusinessSetup';
 export { DeviceEntry, BusinessList, WhoList, type DeviceEntryProps } from './device/DeviceEntry';
 export { ModeGate, useDeviceMode, type ModeApi } from './device/ModeGate';
 export {
+  FIRST_WAIT_MS,
+  FREE_TRIES,
   MAX_PIN_LENGTH,
+  MAX_WAIT_MS,
   MIN_PIN_LENGTH,
   NORMAL_MODE,
   enterMode,
   forgetMode,
   leaveMode,
   modePinName,
+  modeTriesName,
   pinMatches,
   pinProblem,
   readMode,
+  waitAfter,
+  type LeaveResult,
 } from './device/mode';

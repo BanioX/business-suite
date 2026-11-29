@@ -5,14 +5,20 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   BusinessSetup,
   DeviceEntry,
+  FREE_TRIES,
+  ModeGate,
+  ShellConfigProvider,
   enterMode,
   leaveMode,
+  useDeviceMode,
+  waitAfter,
   pinMatches,
   readMode,
   readStepsDismissed,
   resolveEntry,
   type DeviceDirectory,
 } from '../src';
+import { DeviceProvider } from '@onestrand/web-device/web';
 import { makeWorld } from './fake';
 
 describe('«Heute»', () => {
@@ -376,11 +382,166 @@ describe('the mode of a device', () => {
     // A mode the register no longer offers is no mode.
     expect(readMode(world.store, id, [])).toBe('normal');
     expect(await pinMatches(world.store, device, id, '4321')).toBe(false);
-    expect(await leaveMode(world.store, device, id, '4321')).toBe(false);
+    expect(await leaveMode(world.store, device, id, '4321', 0)).toEqual({ left: false, waitMs: 0 });
     expect(readMode(world.store, id, ['fake.counter'])).toBe('fake.counter');
-    expect(await leaveMode(world.store, device, id, '1234')).toBe(true);
+    expect(await leaveMode(world.store, device, id, '1234', 0)).toEqual({ left: true, waitMs: 0 });
     expect(readMode(world.store, id, ['fake.counter'])).toBe('normal');
     // Without any PIN stored nothing matches.
-    expect(await leaveMode(world.store, device, id, '1234')).toBe(false);
+    expect((await leaveMode(world.store, device, id, '1234', 0)).left).toBe(false);
+  });
+
+  it('makes the person wait after five wrong PINs, checks no PIN while the wait runs, and keeps the count over a reload', async () => {
+    const world = await makeWorld();
+    const { createBrowserDevice } = await import('@onestrand/web-device');
+    const device = createBrowserDevice();
+    const id = world.businessId;
+    const minute = 60_000;
+    expect(await enterMode(world.store, device, id, 'fake.counter', '1234', 's')).toBe(true);
+    for (let tried = 1; tried < 5; tried += 1) {
+      expect(await leaveMode(world.store, device, id, '0000', 0)).toEqual({
+        left: false,
+        waitMs: 0,
+      });
+    }
+    // The fifth wrong PIN starts a wait of a minute.
+    expect(await leaveMode(world.store, device, id, '0000', 0)).toEqual({
+      left: false,
+      waitMs: minute,
+    });
+    // Even the right PIN is not checked before the minute is over.
+    expect(await leaveMode(world.store, device, id, '1234', minute - 1)).toEqual({
+      left: false,
+      waitMs: 1,
+    });
+    expect(readMode(world.store, id, ['fake.counter'])).toBe('fake.counter');
+    // The next wrong one doubles the wait; the count lives on the device, not in the page.
+    expect(await leaveMode(world.store, device, id, '0000', minute)).toEqual({
+      left: false,
+      waitMs: 2 * minute,
+    });
+    expect(world.store.get(`modetries:${id}`)).toBe(`6:${String(3 * minute)}`);
+    expect(await leaveMode(world.store, device, id, '1234', 3 * minute)).toEqual({
+      left: true,
+      waitMs: 0,
+    });
+    expect(world.store.get(`modetries:${id}`)).toBeUndefined();
+    expect([FREE_TRIES, waitAfter(4), waitAfter(5), waitAfter(7), waitAfter(40)]).toEqual([
+      5,
+      0,
+      minute,
+      4 * minute,
+      15 * minute,
+    ]);
+  });
+
+  it('checks no PIN where the device refuses to count the try', async () => {
+    const world = await makeWorld();
+    const { createBrowserDevice } = await import('@onestrand/web-device');
+    const device = createBrowserDevice();
+    const id = world.businessId;
+    expect(await enterMode(world.store, device, id, 'fake.counter', '1234', 's')).toBe(true);
+    const set = world.store.set.bind(world.store);
+    world.store.set = (name: string, value: string) => {
+      if (name.startsWith('modetries:')) {
+        throw new Error('full');
+      }
+      set(name, value);
+    };
+    expect(await leaveMode(world.store, device, id, '1234', 0)).toEqual({ left: false, waitMs: 0 });
+    expect(readMode(world.store, id, ['fake.counter'])).toBe('fake.counter');
+  });
+
+  it('says how long to wait in the sheet after five wrong PINs, and the wait holds after a reload', async () => {
+    const world = await makeWorld();
+    const { createBrowserDevice } = await import('@onestrand/web-device');
+    world.clock.setNow('2026-11-28T10:00:00.000Z');
+    expect(
+      await enterMode(
+        world.store,
+        createBrowserDevice(),
+        world.businessId,
+        'fake.counter',
+        '1234',
+        's',
+      ),
+    ).toBe(true);
+    const first = world.show('owner', '/');
+    await userEvent.click(await screen.findByRole('button', { name: 'Modus verlassen' }));
+    const dialog = await screen.findByRole('dialog');
+    const field = within(dialog).getByLabelText(/PIN zum Verlassen/);
+    for (let tried = 1; tried <= 5; tried += 1) {
+      await userEvent.clear(field);
+      await userEvent.type(field, '0000');
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Verlassen' }));
+      await within(dialog).findByText(
+        tried < 5
+          ? 'Die PIN stimmt nicht.'
+          : 'Zu viele falsche Versuche. Versuch es in einer Minute wieder.',
+      );
+    }
+    // A reload: the page starts anew, the count stays on the device.
+    first.unmount();
+    world.clock.setNow('2026-11-28T10:00:30.000Z');
+    world.show('owner', '/');
+    await userEvent.click(await screen.findByRole('button', { name: 'Modus verlassen' }));
+    const sheet = await screen.findByRole('dialog');
+    await userEvent.type(within(sheet).getByLabelText(/PIN zum Verlassen/), '1234');
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Verlassen' }));
+    await within(sheet).findByText('Zu viele falsche Versuche. Versuch es in einer Minute wieder.');
+    expect(world.store.get(DEVICE_NAMES.deviceMode(world.businessId))).toBe('fake.counter');
+  });
+
+  it('never lets a page replace the PIN of a running mode', async () => {
+    const world = await makeWorld();
+    const { createBrowserDevice } = await import('@onestrand/web-device');
+    expect(
+      await enterMode(
+        world.store,
+        createBrowserDevice(),
+        world.businessId,
+        'fake.counter',
+        '1234',
+        's',
+      ),
+    ).toBe(true);
+    let api: ReturnType<typeof useDeviceMode> | undefined;
+    function Probe() {
+      api = useDeviceMode();
+      return null;
+    }
+    world.show('owner', '/', undefined, {
+      industries: [{ ...world.web, deviceModes: { 'fake.counter': Probe } }],
+    });
+    await waitFor(() => {
+      expect(api?.mode).toBe('fake.counter');
+    });
+    expect(await api?.enter('fake.counter', '9999')).toBe(false);
+    expect((await api?.leave('9999'))?.left).toBe(false);
+    expect((await api?.leave('1234'))?.left).toBe(true);
+  });
+
+  it('refuses a mode to a person without «Einstellungen», even when a page asks for it', async () => {
+    const world = await makeWorld();
+    const { createBrowserDevice } = await import('@onestrand/web-device');
+    let api: ReturnType<typeof useDeviceMode> | undefined;
+    function Probe() {
+      api = useDeviceMode();
+      return null;
+    }
+    world.within(
+      'staff',
+      <ShellConfigProvider config={{ industries: [world.web] }}>
+        <DeviceProvider device={createBrowserDevice()}>
+          <ModeGate>
+            <Probe />
+          </ModeGate>
+        </DeviceProvider>
+      </ShellConfigProvider>,
+    );
+    await waitFor(() => {
+      expect(api?.offered).toContain('fake.counter');
+    });
+    expect(await api?.enter('fake.counter', '1234')).toBe(false);
+    expect(world.store.get(DEVICE_NAMES.deviceMode(world.businessId))).toBeUndefined();
   });
 });

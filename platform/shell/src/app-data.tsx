@@ -32,6 +32,8 @@ export interface AppData {
   readonly currency: CurrencyCode;
   /** The Swiss calendar day, refreshed when the app comes back to the front. */
   readonly today: LocalDate;
+  /** The clock of the edition, for what is timed on the device (the wait after wrong PINs). */
+  readonly clock: Clock;
   readonly ids: IdGenerator;
   /** Every operation of the contract, each behind the guard of `@onestrand/access`. */
   readonly useCases: Readonly<Record<string, RunUseCase | undefined>>;
@@ -177,6 +179,7 @@ export function AppDataProvider({
             actor,
             currency,
             today,
+            clock,
             ids,
             useCases,
             access,
@@ -194,6 +197,7 @@ export function AppDataProvider({
       actor,
       currency,
       today,
+      clock,
       ids,
       useCases,
       features,

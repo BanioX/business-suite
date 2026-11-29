@@ -9,19 +9,22 @@ import {
 } from 'react';
 import { RouterProvider, createMemoryRouter } from 'react-router';
 import { Button, Sheet } from '@onestrand/ui';
+import { holdsRight } from '@onestrand/access';
+import { RIGHT_SETTINGS } from '@onestrand/business';
 import { useDevice } from '@onestrand/web-device/web';
 import { useAppData } from '../app-data';
 import { useShellConfig, useShellTexts } from '../config';
 import { PasswordField } from '../settings/PasswordField';
-import { NORMAL_MODE, enterMode, leaveMode, readMode } from './mode';
+import { NORMAL_MODE, enterMode, leaveMode, readMode, type LeaveResult } from './mode';
 
 /** What the page of the device asks of the mode: which one it is in, which are offered, how to enter and leave. */
 export interface ModeApi {
   readonly mode: string;
   /** The modes the register offers with the functions that are on, `normal` left out. */
   readonly offered: readonly string[];
+  /** Refused (false) for a person without the right «Einstellungen» and while a mode is on: a PIN is never replaced without the old one. */
   enter(mode: string, pin: string): Promise<boolean>;
-  leave(pin: string): Promise<boolean>;
+  leave(pin: string): Promise<LeaveResult>;
 }
 
 const ModeContext = createContext<ModeApi | undefined>(undefined);
@@ -60,7 +63,7 @@ function ModePage({ Page, onLeave }: { Page: ComponentType; onLeave: () => void 
  * a device is never shut out of the app by a missing page.
  */
 export function ModeGate({ children }: { children: ReactNode }) {
-  const { device: store, businessId, access, features, ids } = useAppData();
+  const { device: store, businessId, access, features, ids, clock } = useAppData();
   const { industries } = useShellConfig();
   const shellTexts = useShellTexts();
   const texts = shellTexts.device;
@@ -68,7 +71,8 @@ export function ModeGate({ children }: { children: ReactNode }) {
   const [stamp, setStamp] = useState(0);
   const [asking, setAsking] = useState(false);
   const [pin, setPin] = useState('');
-  const [wrong, setWrong] = useState(false);
+  /** What the sheet says under the PIN: wrong, or how long to wait. */
+  const [problem, setProblem] = useState<string | null>(null);
 
   const offered = useMemo(
     () => features.deviceModesFor(access.features).filter((id) => id !== NORMAL_MODE),
@@ -89,22 +93,26 @@ export function ModeGate({ children }: { children: ReactNode }) {
     [store, businessId, offered, stamp],
   );
   const mode = pages[stored] === undefined ? NORMAL_MODE : stored;
+  const mayEnter = mode === NORMAL_MODE && holdsRight(access.profile, RIGHT_SETTINGS);
 
   const enter = useCallback(
     async (next: string, secret: string) => {
+      if (!mayEnter) {
+        return false;
+      }
       const done = await enterMode(store, device, businessId, next, secret, ids.next());
       setStamp((count) => count + 1);
       return done;
     },
-    [store, device, businessId, ids],
+    [mayEnter, store, device, businessId, ids],
   );
   const leave = useCallback(
     async (secret: string) => {
-      const done = await leaveMode(store, device, businessId, secret);
+      const result = await leaveMode(store, device, businessId, secret, Date.parse(clock.now()));
       setStamp((count) => count + 1);
-      return done;
+      return result;
     },
-    [store, device, businessId],
+    [store, device, businessId, clock],
   );
   const api = useMemo<ModeApi>(
     () => ({ mode, offered, enter, leave }),
@@ -115,7 +123,7 @@ export function ModeGate({ children }: { children: ReactNode }) {
   const close = () => {
     setAsking(false);
     setPin('');
-    setWrong(false);
+    setProblem(null);
   };
   return (
     <ModeContext.Provider value={api}>
@@ -140,11 +148,13 @@ export function ModeGate({ children }: { children: ReactNode }) {
                 </Button>
                 <Button
                   onClick={() => {
-                    void leave(pin).then((left) => {
+                    void leave(pin).then(({ left, waitMs }) => {
                       if (left) {
                         close();
                       } else {
-                        setWrong(true);
+                        setProblem(
+                          waitMs > 0 ? texts.pinWait(Math.ceil(waitMs / 60_000)) : texts.pinWrong,
+                        );
                       }
                     });
                   }}
@@ -160,9 +170,9 @@ export function ModeGate({ children }: { children: ReactNode }) {
               value={pin}
               onChange={(value) => {
                 setPin(value);
-                setWrong(false);
+                setProblem(null);
               }}
-              error={wrong ? texts.pinWrong : null}
+              error={problem}
               autoComplete="current-password"
               inputMode="numeric"
             />

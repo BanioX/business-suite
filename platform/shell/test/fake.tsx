@@ -19,7 +19,7 @@ import {
   defineTable,
   type AnyTableRegistry,
 } from '@onestrand/storage';
-import { fixedClock, sequentialIds, testHasher } from '@onestrand/testing';
+import { fixedClock, sequentialIds, testHasher, type TestClock } from '@onestrand/testing';
 import { createMemoryDeviceStore, type DeviceStore } from '@onestrand/web-data';
 import { createBrowserDevice, type Device } from '@onestrand/web-device';
 import { render } from '@testing-library/react';
@@ -335,6 +335,8 @@ export interface World {
     ui: ReactNode,
     wrapLoad?: (load: () => Promise<AccessContext>) => () => Promise<AccessContext>,
   ) => ReturnType<typeof render>;
+  /** The clock of the app, to move time in a test. */
+  readonly clock: TestClock;
   readonly store: DeviceStore;
   readonly composed: ReturnType<typeof composeEdition>;
   /** What the page «Daten» gets: the storage, the backup kit of the edition, an envelope. */
@@ -502,6 +504,7 @@ export async function makeWorld(): Promise<World> {
   };
   return {
     web,
+    clock,
     ownerId,
     businessId,
     staffId,

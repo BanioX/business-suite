@@ -110,6 +110,9 @@ export const shellMessages = {
     leaveText: 'Gib die PIN ein, die für dieses Gerät festgelegt wurde.',
     leaveAction: 'Verlassen',
     pinWrong: 'Die PIN stimmt nicht.',
+    /** After too many wrong PINs; the wait is rounded up to whole minutes. */
+    pinWait: (minutes: number) =>
+      `Zu viele falsche Versuche. Versuch es ${minutes === 1 ? 'in einer Minute' : `in ${String(minutes)} Minuten`} wieder.`,
   },
   place: {
     empty: 'Hier gibt es noch nichts. Sobald eine Funktion dazu da ist, steht sie hier.',

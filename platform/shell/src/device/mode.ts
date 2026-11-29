@@ -6,15 +6,48 @@ import { checksumOf, type Device } from '@onestrand/web-device';
  * The mode of a device (P-06, P-09): a device dedicated to one page of one function, like a
  * counter. The mode is chosen from the register of the functions (`deviceModesFor`), kept on the
  * device per business (`mode:<id>`), and left only with a PIN. The PIN is never stored: only a
- * salted hash (`modepin:<id>` as `salt:hash`), on the device and in no backup (row SE-17). It
- * keeps a customer from the other pages of a shared device; it is no lock against a person who
- * has the device in their hands (that is the app lock, not built yet).
+ * salted hash (`modepin:<id>` as `salt:hash`), on the device and in no backup (row SE-17). Wrong
+ * PINs are counted on the device (`modetries:<id>` as `count:until`): after `FREE_TRIES` in a row
+ * the device makes the person wait, a minute first and twice as long after each further wrong
+ * one, up to `MAX_WAIT_MS`; a reload does not reset it. It keeps a customer from the other pages
+ * of a shared device; it is no lock against a person who has the device in their hands (that is
+ * the app lock, not built yet, TD-163).
  */
 export const NORMAL_MODE = 'normal';
 export const MIN_PIN_LENGTH = 4;
 export const MAX_PIN_LENGTH = 12;
 
+/** Wrong PINs in a row before the device asks the person to wait. */
+export const FREE_TRIES = 5;
+/** The first wait; it doubles with each further wrong PIN, up to `MAX_WAIT_MS`. */
+export const FIRST_WAIT_MS = 60_000;
+export const MAX_WAIT_MS = 15 * 60_000;
+
 export const modePinName = (businessId: Id): string => `modepin:${businessId}`;
+export const modeTriesName = (businessId: Id): string => `modetries:${businessId}`;
+
+/** How a try to leave the mode went; `waitMs` above 0: no PIN is checked before that time. */
+export interface LeaveResult {
+  readonly left: boolean;
+  readonly waitMs: number;
+}
+
+/** The wait after the given number of wrong PINs in a row. */
+export function waitAfter(failures: number): number {
+  return failures < FREE_TRIES
+    ? 0
+    : Math.min(FIRST_WAIT_MS * 2 ** (failures - FREE_TRIES), MAX_WAIT_MS);
+}
+
+function readTries(store: DeviceStore, businessId: Id): { failures: number; until: number } {
+  const [count = '', until = ''] = (store.get(modeTriesName(businessId)) ?? '').split(':');
+  const failures = Number(count);
+  const end = Number(until);
+  return {
+    failures: Number.isSafeInteger(failures) && failures > 0 ? failures : 0,
+    until: Number.isFinite(end) ? end : 0,
+  };
+}
 
 /** A PIN is four to twelve digits. */
 export function pinProblem(pin: string): 'short' | 'form' | undefined {
@@ -58,6 +91,7 @@ export async function enterMode(
     return false;
   }
   try {
+    store.remove(modeTriesName(businessId));
     store.set(modePinName(businessId), `${salt}:${await hashOf(device, salt, pin)}`);
     store.set(DEVICE_NAMES.deviceMode(businessId), mode);
     return true;
@@ -92,23 +126,42 @@ export async function pinMatches(
   return (await hashOf(device, stored.slice(0, at), pin)) === stored.slice(at + 1);
 }
 
-/** Leaves the mode: only with the right PIN, and then the PIN is forgotten. Returns whether it left. */
+/**
+ * Leaves the mode: only with the right PIN, and then the PIN is forgotten. Every try is counted
+ * before the PIN is checked, so a device that refuses to store the count checks nothing; while a
+ * wait runs, no PIN is checked at all. `now` is the instant in milliseconds.
+ */
 export async function leaveMode(
   store: DeviceStore,
   device: Device,
   businessId: Id,
   pin: string,
-): Promise<boolean> {
+  now: number,
+): Promise<LeaveResult> {
+  let failures: number;
+  let until: number;
+  try {
+    const tries = readTries(store, businessId);
+    if (tries.until > now) {
+      return { left: false, waitMs: tries.until - now };
+    }
+    failures = tries.failures + 1;
+    until = failures < FREE_TRIES ? 0 : now + waitAfter(failures);
+    store.set(modeTriesName(businessId), `${failures}:${until}`);
+  } catch {
+    return { left: false, waitMs: 0 };
+  }
   if (!(await pinMatches(store, device, businessId, pin))) {
-    return false;
+    return { left: false, waitMs: until - now > 0 ? until - now : 0 };
   }
   try {
     store.remove(DEVICE_NAMES.deviceMode(businessId));
     store.remove(modePinName(businessId));
+    store.remove(modeTriesName(businessId));
   } catch {
-    return false;
+    return { left: false, waitMs: 0 };
   }
-  return true;
+  return { left: true, waitMs: 0 };
 }
 
 /** Takes the mode and its PIN away without asking (the business is deleted from this device). */
@@ -116,6 +169,7 @@ export function forgetMode(store: DeviceStore, businessId: Id): void {
   try {
     store.remove(DEVICE_NAMES.deviceMode(businessId));
     store.remove(modePinName(businessId));
+    store.remove(modeTriesName(businessId));
   } catch {
     // The device refused: a mode of a business that is gone does no harm.
   }
