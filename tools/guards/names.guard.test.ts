@@ -7,6 +7,12 @@ import {
   businessRightEntries,
   businessTables,
 } from '@onestrand/business';
+import {
+  CUSTOMERS_EVENT_TYPES,
+  customersContract,
+  customersFeatureEntries,
+  customersTables,
+} from '@onestrand/customers';
 import { PLATFORM_UNITS } from '@onestrand/core';
 import { RESERVED_TABLE_NAMES } from '@onestrand/storage';
 import { describe, expect, it } from 'vitest';
@@ -81,6 +87,32 @@ describe('identifiers of the suite (registry/names.json)', () => {
       kind: 'right' as const,
       name: id,
       path: 'platform/business/src/entries.ts',
+    })),
+    // The customers (P-22), read from the exports of the package in the same way.
+    ...customersTables.map(({ name }) => ({
+      kind: 'table' as const,
+      name,
+      path: 'platform/customers/src/model.ts',
+    })),
+    ...Object.keys(customersContract).map((name) => ({
+      kind: 'operation' as const,
+      name,
+      path: 'platform/customers/src/contract.ts',
+    })),
+    ...CUSTOMERS_EVENT_TYPES.map((name) => ({
+      kind: 'event' as const,
+      name,
+      path: 'platform/customers/src/contract.ts',
+    })),
+    ...customersFeatureEntries.features.map(({ id }) => ({
+      kind: 'feature' as const,
+      name: id,
+      path: 'platform/customers/src/entries.ts',
+    })),
+    ...customersFeatureEntries.groups.map(({ id }) => ({
+      kind: 'module' as const,
+      name: id,
+      path: 'platform/customers/src/entries.ts',
     })),
     ...industries.flatMap(({ folder, manifest }) => industryNames(manifest, folder.entry)),
     // The frozen names of every edition: its id, database, key prefix, backup format and envelope.

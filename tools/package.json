@@ -16,6 +16,7 @@
     "@onestrand/client": "workspace:*",
     "@onestrand/contract": "workspace:*",
     "@onestrand/core": "workspace:*",
+    "@onestrand/customers": "workspace:*",
     "@onestrand/ledger": "workspace:*",
     "@onestrand/manifest": "workspace:*",
     "@onestrand/storage": "workspace:*",
