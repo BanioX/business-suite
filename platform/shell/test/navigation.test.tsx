@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { makeWorld } from './fake';
@@ -10,6 +10,19 @@ const labels = () =>
     .map((item) => item.textContent);
 
 describe('the five places', () => {
+  it('puts the cogwheel at the top right of every page, and not inside the settings', async () => {
+    for (const path of ['/', '/auftraege', '/fake/notizen']) {
+      const world = await makeWorld();
+      world.show('owner', path);
+      expect(await screen.findAllByRole('button', { name: 'Einstellungen' })).toHaveLength(1);
+      cleanup();
+    }
+    const world = await makeWorld();
+    world.show('owner', '/einstellungen');
+    await screen.findByRole('heading', { name: 'Einstellungen' });
+    expect(screen.queryByRole('button', { name: 'Einstellungen' })).toBeNull();
+  });
+
   it('shows the office exactly Heute, Aufträge, Erfassen, Kundschaft, Mehr', async () => {
     const world = await makeWorld();
     world.show('owner');

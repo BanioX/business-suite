@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 import { useAppData } from './app-data';
 import { useShellConfig, useShellTexts } from './config';
 import { useCan, useQuery } from './hooks';
-import { SETTINGS_PATH, SettingsCorner } from './pages';
+import { SETTINGS_PATH } from './pages';
 import { PageSections } from './sections';
 import { readLastBackup } from './settings/device-notes';
 
@@ -105,7 +105,7 @@ export function TodayPage() {
   });
   return (
     <>
-      <PageHeader title={texts.places.today} corner={<SettingsCorner />} />
+      <PageHeader title={texts.places.today} />
       <TodayView
         cards={entries.filter((entry) => entry.kind !== 'figure').map(item)}
         figures={entries.filter((entry) => entry.kind === 'figure').map(item)}

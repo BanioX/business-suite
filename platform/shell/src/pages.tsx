@@ -123,7 +123,7 @@ export function MorePage() {
   const title = OVERFLOW_PLACE[role] === 'me' ? texts.more.meTitle : texts.more.title;
   return (
     <>
-      <PageHeader title={title} corner={<SettingsCorner />} />
+      <PageHeader title={title} />
       <div className="space-y-6">
         {model.overflow.length === 0 ? null : (
           <Section title={texts.more.others} titleStyle="group">

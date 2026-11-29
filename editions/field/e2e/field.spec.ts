@@ -54,7 +54,9 @@ for (const view of VIEWS) {
         const text = `Prüfung ${view.name} ${scheme}`;
         await page.locator('input:not([type="hidden"])').last().fill(text);
         await page.getByRole('button', { name: 'Eintrag speichern' }).click();
-        await page.goto('/muster/eintraege');
+        // The form leads back to the list once the command is stored; going there earlier
+        // could leave the page before the database has written the entry.
+        await expect(page).toHaveURL(/\/muster\/eintraege$/);
         await expect(page.getByRole('link', { name: new RegExp(text) })).toBeVisible();
 
         // Settings: Daten.
