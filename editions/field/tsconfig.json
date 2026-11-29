@@ -11,6 +11,8 @@
     "theme.ts",
     "src",
     "test",
+    "e2e",
+    "playwright.config.ts",
     "vite.config.ts",
     "vitest.config.ts",
     "../../platform/pdf/src/web/assets.d.ts"

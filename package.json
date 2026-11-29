@@ -17,6 +17,7 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "build": "pnpm -r --if-present run build",
+    "preview:shots": "node tools/preview-shots.mjs",
     "licenses:check": "node tools/check-licenses.mjs",
     "guards": "vitest run --config tools/vitest.guards.config.ts",
     "ownership": "vitest run --config tools/vitest.guards.config.ts ownership",

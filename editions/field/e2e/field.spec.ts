@@ -19,7 +19,9 @@ for (const view of VIEWS) {
         await page.goto('/?demo');
 
         // Heute shows the card of the reference industry.
-        await expect(page.getByRole('heading', { name: 'Heute' }).first()).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByRole('heading', { name: 'Heute' }).first()).toBeVisible({
+          timeout: 15_000,
+        });
         await expect(page.getByRole('link', { name: /Eintrag Beispiel/ }).first()).toBeVisible();
         await expectGoodPage(page, 'Heute');
 
@@ -69,16 +71,22 @@ for (const view of VIEWS) {
 test('offline: after the first load the app still starts', async ({ page, context }) => {
   const errors = watchErrors(page);
   await page.goto('/?demo');
-  await expect(page.getByRole('heading', { name: 'Heute' }).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: 'Heute' }).first()).toBeVisible({
+    timeout: 15_000,
+  });
   // The service worker precaches the app; wait until it controls the page.
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
   await page.reload();
-  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+  await expect
+    .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null))
+    .toBe(true);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Heute' }).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: 'Heute' }).first()).toBeVisible({
+    timeout: 15_000,
+  });
   await expect(page.getByRole('link', { name: /Eintrag Beispiel/ }).first()).toBeVisible();
   errors.expectNoErrors();
 });

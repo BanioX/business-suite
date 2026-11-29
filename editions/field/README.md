@@ -24,10 +24,12 @@ pnpm --filter @onestrand-edition/field dev          # http://localhost:5173
 pnpm --filter @onestrand-edition/field build        # dist/ mit Service Worker und Manifest
 pnpm --filter @onestrand-edition/field preview      # dist/ mit den Headern von public/_headers
 pnpm exec vitest run --project field                # Tests der Ausgabe
+pnpm --filter @onestrand-edition/field e2e          # baut, startet die Vorschau, Playwright mit axe (Chromium vorinstalliert, PW_CHROMIUM_EXECUTABLE setzt den Pfad)
+pnpm preview:shots [ordner]                         # Bilder von Heute, Liste, Eintrag, Erfassen, Einstellungen (390 und 1180 px, hell und dunkel) und sheet.png
 ```
 
 `?demo` an der Adresse legt auf einem Gerät ohne Betrieb den erfundenen Demo-Betrieb von `muster` an (SE-21); ein Gerät mit Betrieb bleibt unberührt. Der Build lädt `vite` mit `--configLoader runner`, weil die Pakete der Suite TypeScript ohne Endung importieren.
 
 ## Was noch fehlt
 
-Playwright mit axe in vier Ansichten, hell und dunkel, und die Vorschaubilder (`pnpm preview:shots`) kommen mit Stufe 4b; ebenso der Test auf einem echten iPhone.
+Das E2E läuft noch nicht in der CI (TD-320); Sichern und Zurückholen im Browser und der Test auf einem echten iPhone fehlen (TD-319).
