@@ -8,7 +8,7 @@ Fertige Aufträge zum Weitergeben an Agenten. Jeder Auftrag nennt Ziel, Lesestof
 | --- | --- | --- | --- | --- |
 | W0-01 | [Werkzeuge und Fundament](w0-01-fundament.md) | Plattform-Agent | – | erledigt 25.11.2026, Prüfungen nachgetragen 27.11.2026 |
 | W0-02 | [Zusammensetzen](w0-02-zusammensetzen.md) | Plattform-Agent | W0-01 | erledigt 27.11.2026, geprüft |
-| W0-03 | [Oberfläche und erste Ausgabe](w0-03-oberflaeche.md) | Plattform-Agent | W0-02 | läuft seit 27.11.2026; Stufen 1 bis 4a gebaut und geprüft (29.11.2026), offen: Browser, E2E, Vorschaubilder |
+| W0-03 | [Oberfläche und erste Ausgabe](w0-03-oberflaeche.md) | Plattform-Agent | W0-02 | erledigt 29.11.2026, geprüft: UI-Kit, Gerät, PDF, Shell, «Heute», `muster/web`, Ausgabe «Vor Ort» mit E2E im Browser und in der CI; offen: TD-164 (App-Sperre), TD-319 (Sicherung im Browser, echtes iPhone) |
 | W0-04 | [Offene Schnittstelle und Vorbereitung für den Assistenten](w0-04-offene-schnittstelle.md) | Plattform-Agent | W0-02 (parallel zu W0-03) | erledigt 28.11.2026, geprüft; offen bleiben das Ausführen von Code des Modells (TD-172) und die Entscheide zu S-24 |
 | F-01 | [Fakten für Geld und Buchhaltung](f-01-fakten-zahlungsverkehr.md) | Fakten-Agent | – | zwei Durchgänge 28.11.2026; Rest vor Welle 2 ([S-30](../entscheide.md)) |
 | W1-00 | [Verträge des Auftragskerns (alpha)](w1-auftragskern.md#w1-00) | Kopf oder Plattform-Agent | W0-03 | offen |
