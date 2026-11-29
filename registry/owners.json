@@ -142,7 +142,15 @@
     },
     "HEAD": {
       "role": "head",
-      "write": ["*", ".github/**", "docs/**", "editions/**", "registry/**", "tools/**"]
+      "write": [
+        "*",
+        ".claude/**",
+        ".github/**",
+        "docs/**",
+        "editions/**",
+        "registry/**",
+        "tools/**"
+      ]
     },
     "W0-04": {
       "role": "platform",
