@@ -8,7 +8,8 @@
     "dev": "vite --configLoader runner",
     "build": "vite build --configLoader runner",
     "preview": "vite preview --configLoader runner",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "e2e": "vite build --configLoader runner && playwright test --trace off"
   },
   "dependencies": {
     "@onestrand-industry/muster": "workspace:*",
@@ -26,8 +27,10 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@onestrand/pdf": "workspace:*",
     "@onestrand/testing": "workspace:*",
+    "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "^4.3.4",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.8",
