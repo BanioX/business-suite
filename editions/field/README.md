@@ -12,7 +12,7 @@ Die erste Ausgabe der Suite (Arbeitstitel «Vor Ort»; Name und Symbol sind Alba
 | `src/` | `main.tsx` (hängt die App ein), `App.tsx` (`EditionStart`, Wahl von Betrieb und Person, `EditionShell`), `open.ts` (Ausgabe zusammengesetzt, Betrieb anlegen, Demo-Betrieb) |
 | `vite.config.ts` | schreibt `themeCss` beim Bauen in eine CSS-Datei (kein Stil im Dokument), wendet `public/_headers` in `vite preview` an, ersetzt die ungenutzten Teile von jsPDF, macht die App mit `vite-plugin-pwa` installierbar und offline (Vorspeicher der App und des Workers von pdf.js, sonst nichts) |
 | `public/_headers`, `index.html` | CSP nur `'self'` (dazu `img-src blob: data:` für die Vorschau von Fotos), `noindex`, Kamera nur für die App, kein Standort |
-| `wrangler.jsonc` | Vorschau auf Cloudflare unter dem Projektnamen `field` (wird von Hand veröffentlicht, nicht von hier) |
+| `wrangler.jsonc` | nur für `wrangler dev` hier; veröffentlicht wird über die `wrangler.jsonc` im Wurzelordner (Projekt `business-suite`, bs.onestrand.ch, siehe [`docs/veroeffentlichen.md`](../../docs/veroeffentlichen.md)) |
 
 Die Ausgabe ist ein Paket (`@onestrand-edition/field`); `index.html`, `public/_headers` und `vite.config.ts` folgen der Gastro-Ausgabe (Herkunft in `docs/herkunft.md`).
 

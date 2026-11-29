@@ -1,0 +1,16 @@
+// The edition «Vor Ort» (editions/field) on Cloudflare Workers with static assets. Cloudflare
+// builds it from main (Alban, 29.11.2026): project name `business-suite`, address bs.onestrand.ch.
+// Project name and address never change: a new address is another app with empty storage.
+// `npx wrangler deploy` in the repository root builds the edition first (build.command) and
+// ships editions/field/dist with its _headers (CSP 'self', noindex).
+{
+  "name": "business-suite",
+  "compatibility_date": "2026-11-01",
+  "build": {
+    "command": "pnpm --filter @onestrand-edition/field build",
+  },
+  "assets": {
+    "directory": "./editions/field/dist",
+    "not_found_handling": "single-page-application",
+  },
+}
