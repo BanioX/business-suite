@@ -14,6 +14,7 @@ Das Paket gehört dem Kopf (`registry/owners.json`); eine echte Branche gehört 
 ```
 industries/muster/
 ├── README.md                diese Datei
+├── web/                     @onestrand-industry/muster-web: die Seiten, der Katalog, das Dokument (api.md)
 └── core/                    @onestrand-industry/muster: reines TypeScript, kein Text
     ├── package.json         Name, Einstieg src/index.ts, Abhängigkeiten nur auf Plattform-Pakete
     ├── tsconfig.json        Typprüfung von src, test und Konfiguration (mit Node-Typen)

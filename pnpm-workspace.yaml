@@ -1,8 +1,10 @@
 packages:
   - platform/*
-  # The pure part of every industry (industries/<id>/core); the React part (industries/<id>/web)
-  # gets its own line with W0-03.
+  # The pure part of every industry (industries/<id>/core), its React part
+  # (industries/<id>/web) and the editions (editions/<id>).
   - industries/*/core
+  - industries/*/web
+  - editions/*
   - tools
 
 # Install only versions published at least three days ago: a poisoned release is usually found

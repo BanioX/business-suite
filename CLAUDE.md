@@ -61,6 +61,7 @@ pnpm contrast                   # nur der Kontrast jedes Themas (Kit und Ausgabe
 pnpm --filter @onestrand/ui gallery  # Galerie des UI-Kits im Beispiel-Thema (nur zur Entwicklung)
 pnpm --filter @onestrand/web-device gallery  # Galerie des Geräts (Drucken, Foto, QR, Unterschrift; nur zur Entwicklung)
 pnpm --filter @onestrand/pdf gallery  # Galerie des PDF in der Ansicht (drei Stile; nur zur Entwicklung)
+pnpm --filter @onestrand-edition/field dev|build|preview  # die erste Ausgabe «Vor Ort» (editions/field); build schreibt dist/ mit Service Worker
 pnpm industry:new <id>          # neue Branche nach dem Muster von muster; Namen als Vorschlag in industries/<id>/NAMES.md
 pnpm check:industry <id>        # alles, was eine Branche vor dem Landen besteht, mit exit= je Schritt und ALL=; Exit 2 = konnte nicht starten
 node tools/provenance.mjs       # docs/herkunft.md aus den Herkunftsvermerken neu schreiben

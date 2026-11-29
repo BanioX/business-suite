@@ -82,19 +82,22 @@ export function codeArgs(
   input: {
     readonly dir: string;
     readonly core: WorkspacePackage;
+    /** The React part of the industry (`industries/<id>/web`), when it has one: checked with the core. */
+    readonly web?: WorkspacePackage | undefined;
     readonly reportsDirectory: string;
   },
 ): string[] {
+  const packages = input.web === undefined ? [input.core] : [input.core, input.web];
   switch (step) {
     case 'format':
       return ['exec', 'prettier', '--check', input.dir];
     case 'lint':
       return ['exec', 'eslint', '--max-warnings', '0', input.dir];
     case 'typecheck':
-      return narrowedArgs('typecheck', [input.core]);
+      return narrowedArgs('typecheck', packages);
     case 'tests':
       return [
-        ...narrowedArgs('test:coverage', [input.core]),
+        ...narrowedArgs('test:coverage', packages),
         `--coverage.reportsDirectory=${input.reportsDirectory}`,
       ];
   }

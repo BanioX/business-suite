@@ -23,7 +23,8 @@
 //   fragment), `event` (a type of event a command appends), `feature` and `module` (an id in the
 //   register of features, a module being a group) and `right` (a delicate right). Of an industry
 //   the guard reads them from its manifest (`industryNames`). The frozen names of an edition get
-//   their kinds with the editions; kinds of business, setup questions, device modes, options,
+//   their kinds (`edition`, `database`, `storage_prefix`, `backup_format`, `envelope_format`, read
+//   from `editions/<id>/edition.ts` by `editionNames`); kinds of business, setup questions, device modes, options,
 //   templates and rule sets of an industry have no kind yet (debt TD-52).
 // - `name`: the identifier, in the form of its kind.
 // - `owner`: `head`, `platform` or `industry:<id>`: who may use the name.
@@ -61,6 +62,11 @@ export const NAME_KINDS = [
   'feature',
   'module',
   'right',
+  'edition',
+  'database',
+  'storage_prefix',
+  'backup_format',
+  'envelope_format',
 ] as const;
 
 export type NameKind = (typeof NAME_KINDS)[number];
@@ -72,8 +78,8 @@ export type NameStatus = (typeof NAME_STATUSES)[number];
 
 /** The form of an identifier, by kind. */
 export const NAME_FORM: Readonly<Record<NameKind, RegExp>> = {
-  // The platform and the tools, or the core of an industry.
-  package: /^@onestrand(?:-industry)?\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/,
+  // The platform and the tools, an industry (its core and its web part) or an edition.
+  package: /^@onestrand(?:-industry|-edition)?\/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/,
   table: /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/,
   unit: /^[a-z][a-z0-9_]*$/,
   // The forms of the contract package, so a name in the register cannot drift from the code.
@@ -82,10 +88,16 @@ export const NAME_FORM: Readonly<Record<NameKind, RegExp>> = {
   feature: FEATURE_ID_PATTERN,
   module: FEATURE_ID_PATTERN,
   right: RIGHT_ID_PATTERN,
+  // The frozen names of an edition (suite ADR-0008): the id, and the names that carry it.
+  edition: /^[a-z][a-z0-9]*$/,
+  database: /^[a-z][a-z0-9]*$/,
+  storage_prefix: /^[a-z][a-z0-9]*:$/,
+  backup_format: /^[a-z][a-z0-9]*-backup$/,
+  envelope_format: /^[a-z][a-z0-9]*-encrypted$/,
 };
 
-/** The owner of a name: `head`, `platform` or `industry:<id>`. */
-export const NAME_OWNER = /^(?:head|platform|industry:[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/;
+/** The owner of a name: `head`, `platform`, `industry:<id>` or `edition:<id>`. */
+export const NAME_OWNER = /^(?:head|platform|(?:industry|edition):[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$/;
 
 const TOP_LEVEL = ['$schema', 'about', 'version', 'names'];
 const ENTRY_FIELDS = ['kind', 'name', 'owner', 'status', 'note'];
@@ -144,7 +156,7 @@ function readEntry(value: unknown, where: string): NameEntry | string[] {
     reasons.push(`${where}: "${name}" has not the form of a ${kind} (${String(NAME_FORM[kind])})`);
   }
   if (typeof owner !== 'string' || !NAME_OWNER.test(owner)) {
-    reasons.push(`${where}: owner must be head, platform or industry:<id>`);
+    reasons.push(`${where}: owner must be head, platform, industry:<id> or edition:<id>`);
   }
   if (!isStatus(status)) {
     reasons.push(`${where}: status must be one of ${NAME_STATUSES.join(', ')}`);
@@ -219,8 +231,12 @@ export function readNames(text: string | undefined): {
     : { entries, problems: [] };
 }
 
-/** The scopes of the packages of the suite: the platform and the tools, and the industries. */
-export const PACKAGE_SCOPES = ['@onestrand/', '@onestrand-industry/'] as const;
+/** The scopes of the packages of the suite: the platform and the tools, the industries and the editions. */
+export const PACKAGE_SCOPES = [
+  '@onestrand/',
+  '@onestrand-industry/',
+  '@onestrand-edition/',
+] as const;
 
 /**
  * The names of the packages of the workspace: the `name` of every package.json given, as far as
@@ -291,6 +307,38 @@ export function industryNames(industry: IndustryShape, path: string): UsedName[]
       'right',
       (industry.rights.rights ?? []).map(({ id }) => id),
     ),
+  ];
+}
+
+/**
+ * The edition as far as the register reads it: what `defineEdition` of `@onestrand/manifest`
+ * returns has this shape (a test of the guard holds both together), plus the name of the envelope
+ * around a password-protected backup, which the edition file exports as `envelopeFormat`.
+ */
+export interface EditionShape {
+  readonly kind: 'edition';
+  readonly id: string;
+  readonly database: string;
+  readonly storagePrefix: string;
+  readonly backupFormat: string;
+}
+
+/**
+ * The names an edition freezes, read from its manifest and its file, not from a list: its id, its
+ * database, the prefix of its keys on the device, the format of its backup and the name of the
+ * envelope. A device or a backup carries every one of them, so none is ever renamed.
+ */
+export function editionNames(
+  edition: EditionShape,
+  envelopeFormat: string,
+  path: string,
+): UsedName[] {
+  return [
+    { kind: 'edition', name: edition.id, path },
+    { kind: 'database', name: edition.database, path },
+    { kind: 'storage_prefix', name: edition.storagePrefix, path },
+    { kind: 'backup_format', name: edition.backupFormat, path },
+    { kind: 'envelope_format', name: envelopeFormat, path },
   ];
 }
 

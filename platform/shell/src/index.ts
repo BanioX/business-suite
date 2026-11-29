@@ -27,6 +27,9 @@ export {
 export { DETAILED_NAME, readDetailed, useDetailedSwitch, writeDetailed } from './detailed';
 export { useNavigation, PlaceBar, type BarItem, type Navigation } from './navigation';
 export { Frame } from './frame';
+export { PageSections } from './sections';
+export { useDocumentBase, type DocumentBase, type DocumentLetterhead } from './document-base';
+export type { PaletteSource } from './theme-source';
 export { createShellRoutes, createShellRouter } from './routes';
 export { NotFoundPage, RouteError } from './errors';
 export { SETTINGS_PAGES, SETTINGS_PATH, type SettingsPageId } from './pages';

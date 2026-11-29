@@ -11,6 +11,7 @@ import { useAppData } from './app-data';
 import { useShellConfig, useShellTexts } from './config';
 import { useCan, useQuery } from './hooks';
 import { SETTINGS_PATH, SettingsCorner } from './pages';
+import { PageSections } from './sections';
 import { readLastBackup } from './settings/device-notes';
 
 /** The first steps are hidden on this device for this business once the person asks (row SE-18). */
@@ -111,6 +112,7 @@ export function TodayPage() {
         steps={steps}
         onDismissSteps={dismiss}
       />
+      <PageSections page="today" />
     </>
   );
 }

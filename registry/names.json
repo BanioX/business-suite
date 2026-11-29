@@ -117,6 +117,55 @@
       "name": "muster.journal_read",
       "owner": "industry:muster",
       "status": "active"
+    },
+    {
+      "kind": "edition",
+      "name": "field",
+      "owner": "edition:field",
+      "status": "active",
+      "note": "The id of the first edition, working title «Vor Ort». Frozen: the id is the root of the other names."
+    },
+    {
+      "kind": "database",
+      "name": "field",
+      "owner": "edition:field",
+      "status": "active",
+      "note": "The IndexedDB database of the edition. Never renamed: another name opens an empty database."
+    },
+    {
+      "kind": "storage_prefix",
+      "name": "field:",
+      "owner": "edition:field",
+      "status": "active",
+      "note": "The prefix of every key the edition keeps on the device outside the database. Never renamed."
+    },
+    {
+      "kind": "backup_format",
+      "name": "field-backup",
+      "owner": "edition:field",
+      "status": "active",
+      "note": "The format name in a backup file. Never renamed: older backups would no longer be read."
+    },
+    {
+      "kind": "envelope_format",
+      "name": "field-encrypted",
+      "owner": "edition:field",
+      "status": "active",
+      "note": "The name of the envelope around a backup that a password protects. Never renamed."
+    },
+    {
+      "kind": "package",
+      "name": "@onestrand-industry/muster-web",
+      "owner": "head",
+      "status": "active",
+      "note": "The React part of the reference industry, industries/muster/web. Held by the head: the generator copies the pure part only (debt TD-318)."
+    },
+    {
+      "kind": "package",
+      "name": "@onestrand-edition/field",
+      "owner": "edition:field",
+      "status": "active",
+      "note": "The first edition, editions/field."
     }
   ]
 }

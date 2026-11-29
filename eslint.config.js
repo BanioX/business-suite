@@ -1,6 +1,7 @@
 // @ts-check
 import js from '@eslint/js';
 import reactHooks from 'eslint-plugin-react-hooks';
+import { readdirSync } from 'node:fs';
 import { builtinModules } from 'node:module';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -344,7 +345,7 @@ function platformBoundaries(
  * - it imports no other industry, by path or by name, and itself only by relative path;
  * - it imports no edition: the edition lists the industry, never the other way round.
  *
- * The React part (`industries/<id>/web`) gets its rules with W0-03.
+ * The React part (`industries/<id>/web`) has its rules below (`industryWebBoundaries`).
  */
 function industryCoreFiles(part) {
   return `industries/*/core/${part}/**/${CODE}`;
@@ -372,6 +373,98 @@ const NO_OTHER_INDUSTRY_DYNAMIC = dynamicImportOf(
   `(^|\\/)(industries|editions)(\\/|$)|^${INDUSTRY_SCOPE}\\/`,
   'An industry imports no other industry and no edition (suite ADR-0004).',
 );
+
+/**
+ * The React part of an industry (`industries/<id>/web`, package `@onestrand-industry/<id>-web`):
+ * its screens and its catalogue. Its sources import the shell (`defineIndustryWeb`, the hooks),
+ * the kit, the PDF kit, the device, the cards of «Heute», the money and date helpers of the core
+ * and the catalogue types, and its own pure part by the name of its package; no other package of
+ * the platform (the data, the rights and the registers reach it through the shell), no other
+ * industry, no edition, and no `react-dom` (the edition mounts the app). Only `src/` and
+ * `messages.ts` are held to the list; the tests may reach what they need to build an edition,
+ * and still no other industry and no edition.
+ */
+const INDUSTRY_WEB_ALLOWED = ['shell', 'ui', 'pdf', 'today', 'web-device', 'core', 'i18n'];
+
+function industryWebFiles(id, part) {
+  return part === undefined
+    ? [`industries/${id}/web/messages.ts`, `industries/${id}/web/src/**/${CODE}`]
+    : [`industries/${id}/web/${part}/**/${CODE}`];
+}
+
+function industryWebBoundaries(id, { strict }) {
+  const other = {
+    // Every other industry: its package by name, and anything under `industries/`. The own pure
+    // part comes back through the negation, by its name.
+    group: [
+      '**/industries/**',
+      `${INDUSTRY_SCOPE}/*`,
+      `${INDUSTRY_SCOPE}/**`,
+      `!${INDUSTRY_SCOPE}/${id}`,
+    ],
+    message:
+      'An industry imports no other industry, and its own files by relative path (suite ADR-0004).',
+  };
+  const noInternals = {
+    regex: '^(\\.\\./){2,}',
+    message: 'Stay inside the package: other packages are imported by their name.',
+  };
+  return {
+    'no-restricted-imports': [
+      'error',
+      {
+        patterns: [
+          {
+            group: ['react-dom', 'react-dom/**'],
+            message: 'The edition mounts the app; a screen of an industry never does.',
+          },
+          ...(strict
+            ? [
+                {
+                  group: [
+                    '@onestrand/*',
+                    ...INDUSTRY_WEB_ALLOWED.map((name) => `!@onestrand/${name}`),
+                  ],
+                  message: `The web part of an industry imports only: ${INDUSTRY_WEB_ALLOWED.map((name) => `@onestrand/${name}`).join(', ')}, and its own pure part (docs/zusammenarbeit.md). Data, rights and registers reach it through the shell.`,
+                },
+                {
+                  group: ['@onestrand/*/*', '!@onestrand/pdf/web', '!@onestrand/web-device/web'],
+                  message: 'Import the public entry of a package, never a file inside it.',
+                },
+              ]
+            : [
+                {
+                  group: ['@onestrand/*/*', '!@onestrand/*/web', '!@onestrand/*/testing'],
+                  message: 'Import the public entry of a package, never a file inside it.',
+                },
+              ]),
+          other,
+          NO_EDITION,
+          noInternals,
+        ],
+      },
+    ],
+    'no-restricted-syntax': [
+      'error',
+      NO_OTHER_INDUSTRY_DYNAMIC,
+      dynamicImportOf(
+        '^@onestrand\\/[^\\/]+\\/(?!(web|testing)$)',
+        'Import the public entry of a package, never a file inside it.',
+      ),
+      dynamicImportOf(
+        '^(\\.\\.\\/){2,}',
+        'Stay inside the package: other packages are imported by their name.',
+      ),
+    ],
+  };
+}
+
+/** The industries that have a web part on disk: each gets the rules above, with its own name as the one it may import. */
+const INDUSTRIES_WITH_WEB = readdirSync(new URL('./industries/', import.meta.url), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+  .map((entry) => entry.name);
 
 function industryBoundaries({ pure }) {
   return {
@@ -411,7 +504,9 @@ function industryBoundaries({ pure }) {
                 message: 'Stay inside the package: other packages are imported by their name.',
               }
             : {
-                regex: '^(\\.\\./){2,}',
+                // The one way out: the catalogue of its own web part, which the tests of the
+                // pure part read for the conformity check (`web/messages.ts`, TD-111).
+                regex: '^(\\.\\./){2,}(?!web/messages$)',
                 message: 'Stay inside the package: other packages are imported by their name.',
               },
           ...(pure
@@ -440,7 +535,7 @@ function industryBoundaries({ pure }) {
             'Import the public entry of a package, never a file inside it.',
           ),
           dynamicImportOf(
-            '^(\\.\\.\\/){2,}',
+            '^(\\.\\.\\/){2,}(?!web\\/messages$)',
             'Stay inside the package: other packages are imported by their name.',
           ),
         ],
@@ -644,12 +739,33 @@ export default tseslint.config(
     files: [industryCoreFiles('test')],
     rules: industryBoundaries({ pure: false }),
   },
+  ...INDUSTRIES_WITH_WEB.flatMap((id) => [
+    {
+      // The screens and the catalogue of an industry: no global of the browser (the shell and the
+      // device reach them), and the list of packages above.
+      files: industryWebFiles(id),
+      languageOptions: { globals: {} },
+      rules: {
+        'no-restricted-globals': ['error', ...PURE_RESTRICTED_GLOBALS],
+        ...industryWebBoundaries(id, { strict: true }),
+      },
+    },
+    {
+      // Its tests run on jsdom and may build an edition; no other industry, no edition.
+      files: industryWebFiles(id, 'test'),
+      rules: industryWebBoundaries(id, { strict: false }),
+    },
+  ]),
   {
     // The rules of the hooks of React, wherever a React package keeps code: its sources, its
     // tests and its gallery.
-    files: [...Object.keys(REACT_PACKAGES), ...Object.keys(REACT_PARTS)].map(
-      (name) => `platform/${name}/**/${CODE}`,
-    ),
+    files: [
+      ...[...Object.keys(REACT_PACKAGES), ...Object.keys(REACT_PARTS)].map(
+        (name) => `platform/${name}/**/${CODE}`,
+      ),
+      ...INDUSTRIES_WITH_WEB.map((id) => `industries/${id}/web/**/${CODE}`),
+      'editions/**/*.{ts,tsx}',
+    ],
     extends: [reactHooks.configs.flat.recommended],
   },
 );

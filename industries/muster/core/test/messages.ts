@@ -5,11 +5,11 @@
  * under the ids of the registers).
  *
  * Why it stands here, among the tests: the pure part of an industry holds no text (suite ADR-0004,
- * «Was eine Branche nicht darf»; architecture 3.2, rule 6), and an industry keeps its catalogue in
- * its React part, `industries/<id>/web` (`@onestrand/i18n`, rule 8), which comes with W0-03
- * (`defineIndustryWeb({ messages })`). Until then the only reader of these texts is the
- * conformity test of the industry, so they live with it. W0-03 moves the file to
- * `industries/muster/web` unchanged and the test imports it from there (debt TD-111).
+ * «Was eine Branche nicht darf»; architecture 3.2, rule 6). The catalogue of the industry lives in
+ * its React part, `industries/muster/web/messages.ts`, with the texts of its screens; `pnpm
+ * check:industry` reads it from there first. This file is the register part of it, kept as the
+ * pattern `pnpm industry:new` copies (the generator copies the pure part only, debt TD-318);
+ * `edition.test.ts` holds the two together, so they cannot drift apart.
  */
 export const musterMessages = {
   modules: {

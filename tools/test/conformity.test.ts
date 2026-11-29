@@ -106,7 +106,8 @@ describe('the conformity of muster', () => {
     expect(muster.loadProblems).toEqual([]);
     expect(muster.manifest?.id).toBe('muster');
     expect(typeof muster.exports[demoExport('muster')]).toBe('function');
-    expect(muster.catalogueFrom).toBe('industries/muster/core/test/messages.ts');
+    // The web part holds the whole catalogue and is read first (the pattern in core/test is its register part).
+    expect(muster.catalogueFrom).toBe('industries/muster/web/messages.ts');
     expect(muster.catalogueProblems).toEqual([]);
     expect(cataloguePlaces('muster')).toEqual([
       'industries/muster/web/messages.ts',

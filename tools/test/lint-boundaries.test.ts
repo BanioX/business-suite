@@ -743,7 +743,6 @@ describe('the tests of an industry', () => {
     '@onestrand-industry/other',
     '@onestrand-industry/muster',
     '../../../other/core/src/index',
-    '../../web/messages',
     '../../../../editions/field/edition',
     '@onestrand/contract/src/index',
     '../../../../platform/storage/src/memory',
@@ -1597,5 +1596,94 @@ describe('today: a package of the layer «React» with no global at all', () => 
 
   it.each(['window', 'document', 'localStorage', 'navigator'])('may not reach %s', async (name) => {
     await expectRefused(file(), reading(name), 'no-restricted-globals', name);
+  });
+});
+
+describe('the web part of an industry', () => {
+  // `industries/<id>/web` holds the screens and the catalogue of an industry. Its sources import
+  // the shell, the kit, the PDF kit, the device, the cards of «Heute» and the core, and its own
+  // pure part by name; nothing else of the platform, no other industry, no edition. Written down a
+  // second time on purpose (`industryWebBoundaries` of `eslint.config.js`).
+  const file = (part = 'src/boundary-probe.tsx') => `industries/muster/web/${part}`;
+
+  it.each([
+    'react',
+    'react-router',
+    'lucide-react',
+    '@onestrand/shell',
+    '@onestrand/ui',
+    '@onestrand/pdf',
+    '@onestrand/pdf/web',
+    '@onestrand/web-device',
+    '@onestrand/web-device/web',
+    '@onestrand/today',
+    '@onestrand/core',
+    '@onestrand/i18n',
+    '@onestrand-industry/muster',
+    './texts',
+  ])('may import %s', async (specifier) => {
+    await expectAccepted(file(), importing(specifier));
+  });
+
+  it.each([
+    'access',
+    'business',
+    'contract',
+    'features',
+    'manifest',
+    'storage',
+    'web-data',
+    'testing',
+    'client',
+  ])('may not import @onestrand/%s', async (layer) => {
+    await expectNoImport(file(), `@onestrand/${layer}`);
+  });
+
+  it('opens no file inside a package and no React part but the two it names', async () => {
+    await expectNoImport(file(), '@onestrand/shell/src/hooks');
+    await expectNoImport(file(), '@onestrand/ui/web');
+    await expectRefusedBy(file(), loading('@onestrand/shell/src/hooks'), DYNAMIC);
+  });
+
+  it('imports no other industry, by name or by path, and no edition', async () => {
+    await expectNoImport(file(), '@onestrand-industry/facility');
+    await expectNoImport(file(), '@onestrand-industry/muster/src/index');
+    await expectNoImport(file(), '../../../facility/core/src/index');
+    await expectNoImport(file(), '../../../../editions/field/edition');
+    await expectRefusedBy(file(), loading('@onestrand-industry/facility'), DYNAMIC);
+  });
+
+  it('imports its own pure part by the name of its package, never by a path', async () => {
+    await expectNoImport(file(), '../../core/src/index');
+  });
+
+  it('never mounts the app', async () => {
+    await expectNoImport(file(), 'react-dom');
+    await expectNoImport(file(), 'react-dom/client');
+  });
+
+  it('reaches no global of the browser or of Node', async () => {
+    for (const name of ['window', 'document', 'localStorage', 'navigator', 'process']) {
+      await expectRefused(file(), reading(name), 'no-restricted-globals', name);
+    }
+  });
+
+  it('holds its catalogue to the same list', async () => {
+    await expectNoImport(file('messages.ts'), '@onestrand/storage');
+  });
+
+  it('lets its tests build an edition, but no other industry and no edition', async () => {
+    const test = file('test/boundary-probe.test.tsx');
+    for (const specifier of ['@onestrand/manifest', '@onestrand/web-data', '@onestrand/testing']) {
+      await expectAccepted(test, importing(specifier));
+    }
+    await expectNoImport(test, '@onestrand-industry/facility');
+    await expectNoImport(test, '../../../../editions/field/edition');
+  });
+
+  it('lets the tests of the pure part read the catalogue of the web part, and nothing else of it', async () => {
+    const core = industryTest('muster');
+    await expectAccepted(core, importing('../../web/messages'));
+    await expectNoImport(core, '../../web/src/index');
   });
 });

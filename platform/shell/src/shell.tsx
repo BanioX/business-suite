@@ -16,6 +16,7 @@ import type { DeviceDirectory } from './device/directory';
 import { ModeGate } from './device/ModeGate';
 import type { IndustryWeb } from './industry-web';
 import type { ShellMessages } from './messages';
+import type { PaletteSource } from './theme-source';
 import type { Role } from './places';
 import { createShellRouter } from './routes';
 
@@ -60,6 +61,8 @@ export interface EditionShellProps {
   readonly directory?: DeviceDirectory | undefined;
   /** Called after the person opened another business or chose who they are; reloads the page where left out. */
   readonly onDeviceChange?: (() => void) | undefined;
+  /** The theme of the edition: documents take its light colours (`useDocumentBase`). The kit's neutral one without it. */
+  readonly theme?: PaletteSource | undefined;
   /** A router made by `createShellRouter`; the shell makes the browser's own when left out. */
   readonly router?: DataRouter | undefined;
   readonly fallback?: ReactNode;
@@ -93,6 +96,7 @@ export function EditionShell(props: EditionShellProps) {
     appVersion,
     directory,
     onDeviceChange,
+    theme,
   } = props;
   const made = useMemo(() => router ?? createShellRouter(industries), [router, industries]);
   return (
@@ -105,6 +109,7 @@ export function EditionShell(props: EditionShellProps) {
         ...(appVersion === undefined ? {} : { appVersion }),
         ...(directory === undefined ? {} : { directory }),
         ...(onDeviceChange === undefined ? {} : { onDeviceChange }),
+        ...(theme === undefined ? {} : { theme }),
       }}
     >
       <AppDataProvider

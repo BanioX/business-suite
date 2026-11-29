@@ -43,6 +43,21 @@
           },
           {
             "$ref": "#/$defs/right"
+          },
+          {
+            "$ref": "#/$defs/edition"
+          },
+          {
+            "$ref": "#/$defs/database"
+          },
+          {
+            "$ref": "#/$defs/storage_prefix"
+          },
+          {
+            "$ref": "#/$defs/backup_format"
+          },
+          {
+            "$ref": "#/$defs/envelope_format"
           }
         ]
       }
@@ -51,8 +66,8 @@
   "$defs": {
     "owner": {
       "type": "string",
-      "pattern": "^(?:head|platform|industry:[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$",
-      "description": "head, platform oder industry:<id>"
+      "pattern": "^(?:head|platform|(?:industry|edition):[a-z][a-z0-9]*(?:-[a-z0-9]+)*)$",
+      "description": "head, platform, industry:<id> oder edition:<id>"
     },
     "status": {
       "enum": ["active", "reserved"],
@@ -68,7 +83,7 @@
         },
         "name": {
           "type": "string",
-          "pattern": "^@onestrand(?:-industry)?/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          "pattern": "^@onestrand(?:-industry|-edition)?/[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
         },
         "owner": {
           "$ref": "#/$defs/owner"
@@ -230,6 +245,121 @@
         "name": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*(?:\\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*){0,2}$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "edition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "edition"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "database"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "storage_prefix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "storage_prefix"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*:$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "backup_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "backup_format"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*-backup$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "envelope_format": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "name", "owner", "status"],
+      "properties": {
+        "kind": {
+          "const": "envelope_format"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*-encrypted$"
         },
         "owner": {
           "$ref": "#/$defs/owner"

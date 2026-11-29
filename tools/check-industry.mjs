@@ -119,9 +119,14 @@ function main(args) {
     process.stdout.write(`conformity exit=${String(code)} (${seconds.toFixed(1)} s)\n`);
     conformityResults(readReport(report), code).forEach(print);
 
+    // The React part, when the industry has one: typechecked and tested with its pure part.
+    const web = readWorkspace(root).find(
+      (candidate) => candidate.dir === `${INDUSTRIES_DIR}/${id}/web`,
+    );
     const input = {
       dir: `${INDUSTRIES_DIR}/${id}`,
       core,
+      web,
       reportsDirectory: join(scratch, 'coverage'),
     };
     for (const step of CODE_STEPS) {

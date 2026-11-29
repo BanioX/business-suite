@@ -4,10 +4,16 @@ export default defineConfig({
   test: {
     // The guards over the whole repository have their own config (tools/vitest.guards.config.ts)
     // and their own step in `pnpm check`.
-    projects: ['platform/*', 'industries/*/core', 'tools'],
+    projects: ['platform/*', 'industries/*/core', 'industries/*/web', 'editions/*', 'tools'],
     coverage: {
       provider: 'v8',
-      include: ['platform/*/src/**', 'industries/*/core/src/**', 'tools/src/**'],
+      include: [
+        'platform/*/src/**',
+        'industries/*/core/src/**',
+        'industries/*/web/src/**',
+        'editions/*/src/**',
+        'tools/src/**',
+      ],
       exclude: ['**/*.d.ts'],
       reporter: ['text', 'html', 'json-summary'],
       thresholds: {

@@ -71,6 +71,32 @@ describe('the steps of check:industry', () => {
     expect(readdirSync(join(REPO_ROOT, 'tools'))).toContain('vitest.conformity.config.ts');
   });
 
+  it('check the React part of an industry along with its pure part', () => {
+    const web = {
+      name: '@onestrand-industry/muster-web',
+      dir: 'industries/muster/web',
+      project: 'muster-web',
+      dependsOn: [MUSTER.name],
+    };
+    const input = {
+      dir: 'industries/muster',
+      core: MUSTER,
+      web,
+      reportsDirectory: '/tmp/x/coverage',
+    };
+    expect(codeArgs('typecheck', input)).toEqual([
+      '--filter',
+      '@onestrand-industry/muster',
+      '--filter',
+      '@onestrand-industry/muster-web',
+      'run',
+      '--parallel',
+      'typecheck',
+    ]);
+    expect(codeArgs('tests', input)).toContain('muster-web');
+    expect(codeArgs('tests', input)).toContain('muster-core');
+  });
+
   it('check the code with the commands of pnpm check --affected for the package: one rule, two runners', () => {
     const input = { dir: 'industries/muster', core: MUSTER, reportsDirectory: '/tmp/x/coverage' };
     expect(CODE_STEPS.map((step) => codeArgs(step, input))).toEqual([
@@ -96,11 +122,16 @@ describe('the steps of check:industry', () => {
     const narrowed = (step: string) =>
       affected.steps.find((planned) => planned.step === step && planned.action === 'command');
     // The proof of the open interface (tools/test/open-interface.test.ts) uses muster, so the
-    // tooling package depends on it and is checked along with a change inside the industry.
+    // tooling package depends on it and is checked along with a change inside the industry; its
+    // React part depends on its pure part and is checked with it, and so is the edition that lists them.
     expect(narrowed('typecheck')).toMatchObject({
       args: [
         '--filter',
+        '@onestrand-edition/field',
+        '--filter',
         '@onestrand-industry/muster',
+        '--filter',
+        '@onestrand-industry/muster-web',
         '--filter',
         '@onestrand/tooling',
         'run',
@@ -115,7 +146,11 @@ describe('the steps of check:industry', () => {
         'run',
         '--coverage',
         '--project',
+        'field',
+        '--project',
         'muster-core',
+        '--project',
+        'muster-web',
         '--project',
         'tooling',
         '--coverage.include=src/**',

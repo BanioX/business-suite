@@ -296,6 +296,33 @@ export function fakeWeb(): IndustryWeb {
         Card: () => <p>{`Zahl ${String(n)}`}</p>,
       })),
     ],
+    sections: [
+      {
+        id: 'fake.section.today',
+        feature: 'fake.notes',
+        page: 'today',
+        Section: () => <p>Abschnitt Heute</p>,
+      },
+      {
+        id: 'fake.section.manage',
+        feature: 'fake.notes',
+        level: 'manage',
+        page: 'today',
+        Section: () => <p>Abschnitt Leitung</p>,
+      },
+      {
+        id: 'fake.section.off',
+        feature: 'fake.off',
+        page: 'today',
+        Section: () => <p>Abschnitt aus</p>,
+      },
+      {
+        id: 'fake.section.customers',
+        feature: 'fake.notes',
+        page: 'customers',
+        Section: () => <p>Abschnitt Kundschaft</p>,
+      },
+    ],
     deviceModes: { 'fake.counter': () => <h1>Theke offen</h1> },
     capture: [
       {

@@ -1,0 +1,10 @@
+// A preview on Cloudflare Pages (static assets), project name `field`. Not deployed by this file:
+// publishing is a step of Alban (docs/previews), and the address stays under workers.dev.
+{
+  "name": "field",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+}
