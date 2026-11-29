@@ -191,6 +191,18 @@ Angeschaut am Klickentwurf, Stand 27.11.2026. Ob das Stempeln schon in Welle 1 v
 
 Angeschaut am Klickentwurf, Stand 27.11.2026. Pakete und Wellen wie im [Katalog](plattform.md): Kundschaft in Welle 1, Ferien mit Team und Zeit in Welle 2.
 
+### S-31 Onestrand CRM: eine Ausgabe für die eigene Kundschaft
+
+**Alban, 29.11.2026, wörtlich:** «Dafür brauche ich ein CRM System wo ich meine eigenen Kunden anlege» und «Onestrand CRM für den eigenen Ableger basierend auf den gleichen Tech Stack». Was Onestrand damit geschäftlich vorhat, steht nach [ADR-0011](adr/0011-oeffentliches-repo.md) nicht hier, sondern in Albans privater Ablage.
+
+**Was gilt:**
+
+1. **Eine fünfte Ausgabe «Onestrand CRM»** (`editions/crm`), gebaut aus derselben Plattform wie «Vor Ort»: dieselben Pakete, dasselbe UI-Kit, dieselben Regeln (local-first, kein Konto, kein Server, Daten auf dem Gerät). Kein eigenes Repo und keine Kopie der Plattform: Was das CRM braucht, braucht jeder Dienstleister (S-29, Punkt 2; Regel der zwei). S-01 wächst damit auf fünf Ausgaben.
+2. **Der erste Betrieb ist Onestrand selbst:** Alban führt darin seine eigene Kundschaft. Er ist damit der erste Pilot der Plattform; was fehlt, zeigt sich zuerst bei ihm.
+3. **Inhalt, in dieser Reihenfolge:** Kundschaft mit Kontakten, Notizen, Verlauf und nächstem Schritt mit Datum in «Heute» (P-22, S-29); Einlesen einer Tabelle als CSV; Aufträge von der Anfrage bis zur Verrechnung als Ledger (P-25, nur der Status-Teil); Leistungen (P-24); Erinnerungen und Kalenderdatei (P-28); in Welle 2 Offerte und Rechnung mit QR-Zahlteil (P-29). Auftrag [A-01](auftraege/a-01-onestrand-crm.md).
+4. **Welle 1 in neuer Reihenfolge:** Die Verträge (W1-00) beginnen mit P-21, P-22, P-24, P-25 und P-28; gebaut werden zuerst W1-02 (nur Kundschaft), W1-04 (zuerst Auftrag und Status), W1-06 (zuerst Kalender und Erinnerungen), dann die Ausgabe. Objekte, Pläne, Checklisten und Facility folgen unverändert.
+5. **Wartet auf Alban vor der ersten Auslieferung:** die Adresse (Vorschlag `crm.onestrand.ch`) und das Cloudflare-Projekt (Vorschlag `onestrand-crm`). Beides wird danach nie umbenannt, genau wie Kennung `crm`, Datenbank `crm`, Speicher-Präfix `crm:` und Sicherungsformat `crm-backup`.
+
 ## Vor Welle 2 und 3
 
 ### S-06 Abgleich zwischen Büro und Aussendienst ohne Server [Datenfluss]

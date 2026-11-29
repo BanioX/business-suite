@@ -1,6 +1,6 @@
 # W1: Auftragskern
 
-Die Pakete, die fast jede Branche als Muss braucht: Rechte, Kundschaft, Objekte, Katalog, Aufträge mit Einsätzen und Rapporten, Pläne, Checklisten, Kalender und Erinnerungen. Zuerst die Verträge (W1-00), dann parallel je ein Agent. Gleichzeitig beginnt die Branche Facility ([Auftrag](branche-facility.md)) gegen die Verträge.
+Die Pakete, die fast jede Branche als Muss braucht: Rechte, Kundschaft, Objekte, Katalog, Aufträge mit Einsätzen und Rapporten, Pläne, Checklisten, Kalender und Erinnerungen. Zuerst die Verträge (W1-00), dann parallel je ein Agent. **Reihenfolge nach [S-31](../entscheide.md):** Die Verträge beginnen mit P-21, P-22, P-24, P-25 und P-28; gebaut werden zuerst W1-02 (Kundschaft), W1-04 (Auftrag und Status) und W1-06 (Kalender und Erinnerungen), weil die Ausgabe «Onestrand CRM» ([A-01](a-01-onestrand-crm.md)) sie als Erste braucht. Gleichzeitig beginnt die Branche Facility ([Auftrag](branche-facility.md)) gegen die Verträge.
 
 **Abnahme der Welle:** Eine Reinigung mit drei Objekten plant eine Woche, hakt ab, schreibt Rapporte mit Fotos und Unterschrift, druckt den Reinigungsplan als Aushang; ein Rapport ist nach der Unterschrift gesperrt, ein Nachtrag bleibt sichtbar. Alles auf einem Gerät, ohne Netz.
 

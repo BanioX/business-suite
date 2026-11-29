@@ -177,6 +177,17 @@
     "F-01": {
       "role": "facts",
       "write": ["docs/fakten/**"]
+    },
+    "A-01": {
+      "role": "platform",
+      "write": [
+        "editions/crm/**",
+        "docs/auftraege/a-01-onestrand-crm.md",
+        "docs/schulden.md",
+        "docs/nebenwirkungen.md",
+        "docs/lernbuch.md",
+        "docs/glossar.md"
+      ]
     }
   },
   "orderRules": [

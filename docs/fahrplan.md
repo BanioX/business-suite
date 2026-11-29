@@ -49,6 +49,7 @@ W7  ───── Stufe 2 nur nach Albans JA ───────────
 **Ziel:** Eine Reinigung mit drei Objekten plant eine Woche, hakt ab, schreibt Rapporte mit Fotos und druckt den Reinigungsplan, auf einem Gerät.
 
 - Plattform, parallel je ein Agent sobald die Verträge «alpha» sind: P-21 Rechte (Ernte aus Randen AP-2 oder Vertrag zuerst, je nach Stand), P-22 Kundschaft, P-23 Objekte, P-24 Katalog, P-25 Aufträge, Einsätze, Rapporte, P-26 Pläne, P-27 Checklisten, P-28 Kalender, P-32 Heute.
+- Ausgabe **«Onestrand CRM»** ([S-31](entscheide.md), [Auftrag A-01](auftraege/a-01-onestrand-crm.md)): Onestrand führt darin seine eigene Kundschaft und ist der erste Pilot der Plattform. Darum zuerst P-22 Kundschaft, P-25 (Auftrag und Status) und P-28 (Kalender und Erinnerungen); die Rechnung folgt mit Welle 2.
 - Branche **Facility** ([Steckbrief](branchen/facility.md), [Auftrag](auftraege/branche-facility.md)): Leistungsverzeichnis, Reinigungsplan als Aushang, Schlüssel, Mängel, Wohnungsabnahme, Qualitätskontrolle.
 
 **Abnahme:** wie oben; dazu ein Rapport ist nach der Unterschrift gesperrt, und ein Nachtrag bleibt sichtbar.
