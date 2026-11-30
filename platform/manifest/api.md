@@ -110,7 +110,7 @@ await running.useCases['alpha.visits.add']?.({ commandId, businessId, place: 'Or
 
 ## Was dazugehört, aber nicht hier steht
 
-- **Die Web-Hälfte** (`defineIndustryWeb`: Routen, Navigation, Seiten, Dokument-Stile, Texte, Lexikon der Branche) und das Thema der Ausgabe kommen mit W0-03. Die Texte einer Branche (`texts`) und ihre Wörter (`lexicon.industries`) gibt die Ausgabe heute von Hand hierher; mit W0-03 holt sie sie aus `defineIndustryWeb`.
+- **Die Web-Hälfte** (`defineIndustryWeb` in `@onestrand/shell`, seit W0-03): Routen, Navigation, Seiten, Dokument-Stile, Texte und Lexikon der Branche. Die Ausgabe nimmt `texts` und `lexicon.industries` von dort (`editions/field/edition.ts`: `texts: web.texts`, `lexicon: { industries: web.terms }`); das Thema der Ausgabe kommt aus `@onestrand/ui`.
 - **Die Datenbank des Browsers** (`@onestrand/web-data`, Schritt 7): baut ihre Stores aus `composed.tables`, nimmt Namen und Präfix aus der Ausgabe und die Migrationen aus `industry.migrations`.
 - **`pnpm check:industry <id>` und der Generator** (Schritt 9): bauen eine Ausgabe aus dem Betrieb und der einen Branche und rufen `editionProblems`.
 - **Die Referenz-Branche `muster`** (Schritt 8) ist die erste echte Branche, die so andockt.
