@@ -63,35 +63,15 @@ const PhoneSchema = nameSchema(40);
 const EmailSchema = z.email().max(120);
 
 /**
- * What a person enters for a customer: everything of the row but the fields the package keeps
- * (`id`, `businessId`, times, the next step and the archive mark).
+ * The fields a person enters for a customer, declared once: the draft takes them as they are, the
+ * row adds what the package keeps (`id`, `businessId`, times, the next step and the archive mark).
  *
  * `name` is the name of the company or body, or the family name of a private person; `givenName`
  * is only for a private person. `reference` is the number of the customer the business uses
  * itself, typed by hand (numbers given by the app come with invoices in wave 2). `sector` is what
  * the customer does, in the words of the business.
  */
-export const CustomerDraftSchema = z
-  .object({
-    kind: z.enum(CUSTOMER_KINDS),
-    name: nameSchema(200),
-    givenName: nameSchema(120).optional(),
-    reference: nameSchema(40).optional(),
-    sector: nameSchema(120).optional(),
-    address: PostalAddressSchema.optional(),
-    billingAddress: PostalAddressSchema.optional(),
-    phone: PhoneSchema.optional(),
-    email: EmailSchema.optional(),
-    documentLanguage: z.enum(DOCUMENT_LANGUAGES),
-  })
-  .refine((draft) => draft.kind === 'private' || draft.givenName === undefined, {
-    message: 'Only a private person has a given name',
-    path: ['givenName'],
-  });
-export type CustomerDraft = z.infer<typeof CustomerDraftSchema>;
-
-export const CustomerSchema = z.object({
-  ...syncFields,
+const customerFields = {
   kind: z.enum(CUSTOMER_KINDS),
   name: nameSchema(200),
   givenName: nameSchema(120).optional(),
@@ -102,6 +82,19 @@ export const CustomerSchema = z.object({
   phone: PhoneSchema.optional(),
   email: EmailSchema.optional(),
   documentLanguage: z.enum(DOCUMENT_LANGUAGES),
+};
+
+export const CustomerDraftSchema = z
+  .object(customerFields)
+  .refine((draft) => draft.kind === 'private' || draft.givenName === undefined, {
+    message: 'Only a private person has a given name',
+    path: ['givenName'],
+  });
+export type CustomerDraft = z.infer<typeof CustomerDraftSchema>;
+
+export const CustomerSchema = z.object({
+  ...syncFields,
+  ...customerFields,
   nextStep: NextStepSchema.optional(),
   /** Set when the business no longer works with the customer; the row and its history stay. */
   archivedAt: IsoDateTimeSchema.optional(),
@@ -109,7 +102,7 @@ export const CustomerSchema = z.object({
 export type Customer = z.infer<typeof CustomerSchema>;
 
 /** A person to talk to at a customer. At most one contact of a customer is `primary`. */
-export const ContactDraftSchema = z.object({
+const contactFields = {
   givenName: nameSchema(120).optional(),
   familyName: nameSchema(120),
   /** The function of the person at the customer, in the words of the business. */
@@ -118,20 +111,12 @@ export const ContactDraftSchema = z.object({
   mobile: PhoneSchema.optional(),
   email: EmailSchema.optional(),
   primary: z.boolean(),
-});
+};
+
+export const ContactDraftSchema = z.object(contactFields);
 export type ContactDraft = z.infer<typeof ContactDraftSchema>;
 
-export const ContactSchema = z.object({
-  ...syncFields,
-  customerId: IdSchema,
-  givenName: nameSchema(120).optional(),
-  familyName: nameSchema(120),
-  position: nameSchema(120).optional(),
-  phone: PhoneSchema.optional(),
-  mobile: PhoneSchema.optional(),
-  email: EmailSchema.optional(),
-  primary: z.boolean(),
-});
+export const ContactSchema = z.object({ ...syncFields, customerId: IdSchema, ...contactFields });
 export type Contact = z.infer<typeof ContactSchema>;
 
 export const NoteSchema = z.object({
