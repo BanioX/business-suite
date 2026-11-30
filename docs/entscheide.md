@@ -203,6 +203,26 @@ Angeschaut am Klickentwurf, Stand 27.11.2026. Pakete und Wellen wie im [Katalog]
 4. **Welle 1 in neuer Reihenfolge:** Die Verträge (W1-00) beginnen mit P-21, P-22, P-24, P-25 und P-28; gebaut werden zuerst W1-02 (nur Kundschaft), W1-04 (zuerst Auftrag und Status), W1-06 (zuerst Kalender und Erinnerungen), dann die Ausgabe. Objekte, Pläne, Checklisten und Facility folgen unverändert.
 5. **Wartet auf Alban vor der ersten Auslieferung:** die Adresse (Vorschlag `crm.onestrand.ch`) und das Cloudflare-Projekt (Vorschlag `onestrand-crm`). Beides wird danach nie umbenannt, genau wie Kennung `crm`, Datenbank `crm`, Speicher-Präfix `crm:` und Sicherungsformat `crm-backup`.
 
+### S-32 Einfach zuerst: das Minimum als Start
+
+**Alban, 30.11.2026 (Brainstorming), wörtlich:** «Ich bin der Meinung das jeder Mensch Faul ist und Ihn der Funktionsumfang abschreckt. Es braucht einen Lazy Modus: Heruntergetrimmt bis auf das Bare Minimum.»
+
+- (a) **Ein Schalter «Einfach» oder «Erweitert»** in den Einstellungen; «Einfach» blendet alles bis aufs Minimum aus.
+- (b) **Das Minimum ist der Start, und die App wächst mit:** Jede Ausgabe beginnt mit dem kleinsten Satz an Funktionen. Weitere schlägt die App vor, wenn sie gebraucht werden, oder die Person schaltet sie unter «Funktionen» ein. Es gibt keinen Modus, den man zuerst wählen muss.
+- (c) **Wie heute:** Betriebsart und Fragen beim Einrichten (fünf Schritte) schlagen die Funktionen vor.
+
+**Empfehlung: (b).** Ein Schalter ist selbst eine Entscheidung, und wer ihn nicht findet, sieht trotzdem alles. Das Register der Funktionen (W0-02) kann das schon; neu wären die Vorschläge und die Fragen im richtigen Moment. Auswertungen bleiben hinter «Erweitert» je Seite, wie bei Randen (ADR-0015).
+
+**Was das hiesse** (Arbeitsannahme bis zu Albans Entscheid):
+
+1. **Einrichten in einem Schritt:** der Name des Betriebs, fertig. Alles andere fragt die App beim ersten Gebrauch: Bankkonto und MWST-Nummer bei der ersten Rechnung, Kanton bei den Feiertagen, Personen beim ersten Einsatz für jemand anderen.
+2. **Das Minimum je Ausgabe:** «Onestrand CRM»: Kundschaft, Notiz, nächster Schritt. «Vor Ort»: Heute, Auftrag, Rapport mit Foto und Unterschrift; die Rechnung ab Welle 2.
+3. **Kurze Formulare:** Sichtbar ist, was fast immer gebraucht wird (bei der Kundschaft: Name und Telefon); der Rest liegt hinter «Mehr Angaben».
+4. **Vorschlagen, nie selbst einschalten:** Die App schlägt eine Funktion vor, wenn die Arbeit es nahelegt (etwa nach der dritten überfälligen Rechnung die Mahnung). Wer ablehnt, wird nicht wieder gefragt. Kein Lockmittel ([S-26](#s-26-bedienmuster-fünf-punkte-unten-einstellungen-oben-rechts), Punkt 4).
+5. **Die fünf Punkte bleiben** (S-26); was ausgeschaltet ist, erscheint auch unter «Mehr» nicht.
+6. **Die Regeln gelten auch im Minimum:** Sperre nach Unterschrift, Ledger, Sicherung. Ausschalten blendet aus und löscht nie Daten.
+7. **Prüfstein im Pilot:** Die Zeit vom Öffnen bis zur ersten nützlichen Handlung (erste Kundschaft, erster Rapport) wird beobachtet, ohne Analytics; Ziel unter zwei Minuten.
+
 ## Vor Welle 2 und 3
 
 ### S-06 Abgleich zwischen Büro und Aussendienst ohne Server [Datenfluss]
