@@ -213,7 +213,7 @@ Angeschaut am Klickentwurf, Stand 27.11.2026. Pakete und Wellen wie im [Katalog]
 
 **Empfehlung: (b).** Ein Schalter ist selbst eine Entscheidung, und wer ihn nicht findet, sieht trotzdem alles. Das Register der Funktionen (W0-02) kann das schon; neu wären die Vorschläge und die Fragen im richtigen Moment. Auswertungen bleiben hinter «Erweitert» je Seite, wie bei Randen (ADR-0015).
 
-**Was das hiesse** (Arbeitsannahme bis zu Albans Entscheid):
+**Was gilt:**
 
 1. **Einrichten in einem Schritt:** der Name des Betriebs, fertig. Alles andere fragt die App beim ersten Gebrauch: Bankkonto und MWST-Nummer bei der ersten Rechnung, Kanton bei den Feiertagen, Personen beim ersten Einsatz für jemand anderen.
 2. **Das Minimum je Ausgabe:** «Onestrand CRM»: Kundschaft, Notiz, nächster Schritt. «Vor Ort»: Heute, Auftrag, Rapport mit Foto und Unterschrift; die Rechnung ab Welle 2.
@@ -222,6 +222,8 @@ Angeschaut am Klickentwurf, Stand 27.11.2026. Pakete und Wellen wie im [Katalog]
 5. **Die fünf Punkte bleiben** (S-26); was ausgeschaltet ist, erscheint auch unter «Mehr» nicht.
 6. **Die Regeln gelten auch im Minimum:** Sperre nach Unterschrift, Ledger, Sicherung. Ausschalten blendet aus und löscht nie Daten.
 7. **Prüfstein im Pilot:** Die Zeit vom Öffnen bis zur ersten nützlichen Handlung (erste Kundschaft, erster Rapport) wird beobachtet, ohne Analytics; Ziel unter zwei Minuten.
+
+**Entscheid Albans, 30.11.2026, wörtlich:** «Go» (auf die Empfehlung (b)). Gilt für jede Ausgabe, zuerst für «Onestrand CRM» ([A-01](auftraege/a-01-onestrand-crm.md)). Das Einrichten in einem Schritt und die Vorschläge kommen als eigener Auftrag in die Plattform (`shell`, `features`); bis dahin baut jede Ausgabe ihr Minimum über die Betriebsart und die eingeschalteten Funktionen.
 
 ## Vor Welle 2 und 3
 
