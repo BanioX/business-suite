@@ -19,7 +19,22 @@ export const CUSTOMERS_FEATURE = 'customers';
 /** The module the function belongs to. */
 export const CUSTOMERS_MODULE = 'customers';
 
+/**
+ * The question of the setup, asked in every edition that has the customers (no kind of business
+ * switches the function on by itself, and an edition without an industry has no kind at all).
+ */
+export const KEEPS_CUSTOMERS_QUESTION = 'keeps_customers';
+
 export const customersFeatureEntries = {
   groups: [{ id: CUSTOMERS_MODULE }],
   features: [{ id: CUSTOMERS_FEATURE, group: CUSTOMERS_MODULE }],
+  questions: [
+    {
+      id: KEEPS_CUSTOMERS_QUESTION,
+      answers: [
+        { id: 'yes', enable: [CUSTOMERS_FEATURE] },
+        { id: 'no', disable: [CUSTOMERS_FEATURE] },
+      ],
+    },
+  ],
 } as const satisfies FeatureEntries;

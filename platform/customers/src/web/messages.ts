@@ -17,6 +17,12 @@ export const customersMessages = {
       summary: 'Du führst deine Kundschaft mit Kontakten, Notizen und dem nächsten Schritt.',
     },
   },
+  questions: {
+    keeps_customers: {
+      text: 'Führst du deine Kundschaft in der App?',
+      answers: { yes: 'Ja', no: 'Nein' },
+    },
+  },
   capture: {
     'customers.new': 'Kundschaft erfassen',
   },
