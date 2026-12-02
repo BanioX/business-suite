@@ -402,12 +402,22 @@ importers:
       '@onestrand/features':
         specifier: workspace:*
         version: link:../features
+      '@onestrand/manifest':
+        specifier: workspace:*
+        version: link:../manifest
       '@onestrand/storage':
         specifier: workspace:*
         version: link:../storage
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+    devDependencies:
+      '@onestrand/business':
+        specifier: workspace:*
+        version: link:../business
+      '@onestrand/testing':
+        specifier: workspace:*
+        version: link:../testing
 
   platform/features:
     dependencies:

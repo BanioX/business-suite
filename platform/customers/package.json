@@ -15,7 +15,12 @@
     "@onestrand/contract": "workspace:*",
     "@onestrand/core": "workspace:*",
     "@onestrand/features": "workspace:*",
+    "@onestrand/manifest": "workspace:*",
     "@onestrand/storage": "workspace:*",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@onestrand/business": "workspace:*",
+    "@onestrand/testing": "workspace:*"
   }
 }

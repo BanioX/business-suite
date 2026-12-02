@@ -22,7 +22,7 @@ const PLATFORM_LAYERS = {
   access: ['contract', 'storage', 'features'],
   business: ['core', 'contract', 'storage', 'features', 'access'],
   // The customers of a business (P-22): contract «alpha» of W1-00, use cases with W1-02.
-  customers: ['core', 'contract', 'storage', 'features', 'access'],
+  customers: ['core', 'contract', 'storage', 'features', 'access', 'manifest'],
   i18n: [],
   manifest: ['core', 'contract', 'storage', 'features', 'access', 'business', 'i18n'],
   'web-data': ['core', 'contract', 'storage', 'business', 'manifest'],
