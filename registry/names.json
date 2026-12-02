@@ -166,6 +166,75 @@
       "owner": "edition:field",
       "status": "active",
       "note": "The first edition, editions/field."
-    }
+    },
+    {
+      "kind": "package",
+      "name": "@onestrand/customers",
+      "owner": "platform",
+      "status": "active",
+      "note": "The customers of a business (P-22), contract «alpha» of order W1-00."
+    },
+    { "kind": "table", "name": "customers", "owner": "platform", "status": "active" },
+    { "kind": "table", "name": "customer_contacts", "owner": "platform", "status": "active" },
+    { "kind": "table", "name": "customer_notes", "owner": "platform", "status": "active" },
+    { "kind": "operation", "name": "customers.create", "owner": "platform", "status": "active" },
+    { "kind": "operation", "name": "customers.update", "owner": "platform", "status": "active" },
+    { "kind": "operation", "name": "customers.archive", "owner": "platform", "status": "active" },
+    {
+      "kind": "operation",
+      "name": "customers.reactivate",
+      "owner": "platform",
+      "status": "active"
+    },
+    {
+      "kind": "operation",
+      "name": "customers.setNextStep",
+      "owner": "platform",
+      "status": "active"
+    },
+    {
+      "kind": "operation",
+      "name": "customers.contacts.add",
+      "owner": "platform",
+      "status": "active"
+    },
+    {
+      "kind": "operation",
+      "name": "customers.contacts.update",
+      "owner": "platform",
+      "status": "active"
+    },
+    {
+      "kind": "operation",
+      "name": "customers.contacts.remove",
+      "owner": "platform",
+      "status": "active"
+    },
+    { "kind": "operation", "name": "customers.notes.add", "owner": "platform", "status": "active" },
+    { "kind": "operation", "name": "customers.import", "owner": "platform", "status": "active" },
+    { "kind": "operation", "name": "customers.list", "owner": "platform", "status": "active" },
+    { "kind": "operation", "name": "customers.get", "owner": "platform", "status": "active" },
+    { "kind": "operation", "name": "customers.dueSteps", "owner": "platform", "status": "active" },
+    { "kind": "event", "name": "customer.created", "owner": "platform", "status": "active" },
+    { "kind": "event", "name": "customer.updated", "owner": "platform", "status": "active" },
+    { "kind": "event", "name": "customer.archived", "owner": "platform", "status": "active" },
+    { "kind": "event", "name": "customer.reactivated", "owner": "platform", "status": "active" },
+    { "kind": "event", "name": "customer.next_step_set", "owner": "platform", "status": "active" },
+    { "kind": "event", "name": "customer_contact.added", "owner": "platform", "status": "active" },
+    {
+      "kind": "event",
+      "name": "customer_contact.updated",
+      "owner": "platform",
+      "status": "active"
+    },
+    {
+      "kind": "event",
+      "name": "customer_contact.removed",
+      "owner": "platform",
+      "status": "active"
+    },
+    { "kind": "event", "name": "customer_note.added", "owner": "platform", "status": "active" },
+    { "kind": "feature", "name": "customers", "owner": "platform", "status": "active" },
+    { "kind": "module", "name": "customers", "owner": "platform", "status": "active" }
   ]
 }

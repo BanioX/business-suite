@@ -178,6 +178,34 @@
       "role": "facts",
       "write": ["docs/fakten/**"]
     },
+    "W1-00": {
+      "role": "platform",
+      "write": [
+        "platform/customers/**",
+        "platform/catalog/**",
+        "platform/jobs/**",
+        "platform/calendar/**",
+        "platform/sites/**",
+        "platform/plans/**",
+        "platform/checks/**",
+        "platform/files/**",
+        "platform/access/**",
+        "package.json",
+        "pnpm-lock.yaml",
+        "tsconfig*.json",
+        "eslint.config.js",
+        "vitest.config.ts",
+        "tools/**",
+        "registry/names.json",
+        "docs/plattform.md",
+        "docs/herkunft.md",
+        "docs/schulden.md",
+        "docs/nebenwirkungen.md",
+        "docs/lernbuch.md",
+        "docs/glossar.md",
+        "docs/auftraege/w1-auftragskern.md"
+      ]
+    },
     "A-01": {
       "role": "platform",
       "write": [

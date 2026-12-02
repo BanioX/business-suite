@@ -31,7 +31,7 @@ industries/muster/
     │   ├── industry.ts      das Manifest: defineIndustry({ … })
     │   └── index.ts         der öffentliche Einstieg
     └── test/
-        ├── messages.ts      die Texte in de-CH (bis W0-03, siehe unten)
+        ├── messages.ts      Muster des Katalogs für den Generator (siehe unten)
         ├── support.ts       eine Ausgabe aus Betrieb und muster, ein Betrieb im Speicher
         ├── industry.test.ts Manifest, Register, Andocken ohne Plattform-Datei, Namensräume
         ├── edition.test.ts  editionProblems, Texte, Rückfall auf Deutsch
@@ -66,7 +66,7 @@ Was nicht im Manifest steht, aber zur Branche gehört: `musterTableAccess` nennt
 ## Wo Texte und Namen leben
 
 - **Kein Text im reinen Teil.** `core/src` hält nur Kennungen, Schemas und Daten. Die Namen und Sätze der Branche stehen im Katalog unter denselben Kennungen (`modules`, `features`, `options`, `kinds`, `questions`, `deviceModes`, `rights`; die Regel steht in `platform/i18n/api.md`, Regel 9).
-- **Der Katalog liegt bis W0-03 bei den Tests** (`core/test/messages.ts`). Seinen Platz hat er im React-Teil der Branche (`industries/<id>/web`, `@onestrand/i18n`, Regel 8), und diesen Teil bringt erst W0-03 mit `defineIndustryWeb`. Bis dahin liest ihn nur der Konformitätstest, also steht er bei ihm. W0-03 verschiebt die Datei unverändert (Schuld TD-111).
+- **Der Katalog steht im React-Teil** (`web/messages.ts`, `@onestrand/i18n`, Regel 8) und hängt an `defineIndustryWeb`. Eine Kopie seines Register-Teils liegt bei den Tests (`core/test/messages.ts`), weil `pnpm industry:new` nur den reinen Teil kopiert (Schuld TD-318); `edition.test.ts` hält beide gleich.
 - **Getippte Daten sind kein Text der App.** Die Namen im Demo-Betrieb und die Titel seiner Einträge sind erfundene Namen im Stil von «Betrieb Muster»; sie werden nie übersetzt (ADR-0007).
 - **Die Kennungen stehen im Namensregister** (`registry/names.json`): Paket, Tabelle, Operationen, Ereignis, Funktion, Modul und Recht. Der Wächter `pnpm names` liest sie aus dem Manifest jeder Branche unter `industries/`, eine neue Branche braucht dort keine Zeile. Betriebsart, Frage, Gerätemodus, Option, Vorlage und Regelwerk kennt das Register noch nicht als Art (Schuld TD-52).
 
@@ -91,7 +91,7 @@ Was die Tests jeder Branche zeigen, und woran sie rot werden: Das Manifest wird 
 
 ## Was noch fehlt
 
-- **Der React-Teil** (`industries/<id>/web`, `defineIndustryWeb`: Routen, Navigation, Abschnitte, Texte, Lexikon) kommt mit W0-03. Die Tests zeigen heute schon mit `availableSlotEntries`, dass eine ausgeschaltete Funktion keinen Einstieg hat.
+- **Der Generator** kopiert den React-Teil noch nicht mit (Schuld TD-318); eine neue Branche schreibt `industries/<id>/web` bis dahin nach dem Muster von `muster/web`.
 - **Eine Migration** braucht `muster` erst, wenn sich die Form von `muster_entries` ändert. Dann kommt sie ins Manifest (`migrations: [{ id: 'muster.<name>', table: 'muster_entries', upgrade }]`, `upgrade` rein: eine Zeile hinein, eine heraus), und jede Ausgabe mit `muster` bekommt einen Schritt im Schema-Ledger.
-- **Der Demo-Betrieb** hat im Manifest nur Namen und Betriebsart; wie die App `layOutMusterDemo` aufruft, entscheidet W0-03.
+- **Der Demo-Betrieb** steht im Manifest (`demo`); die Ausgabe legt ihn an, wenn ihre Adresse mit `?demo` auf einem leeren Gerät geöffnet wird (`editions/field/src/open.ts`).
 - **Funktion und Recht einer Tabelle** gehören ins Manifest, sobald der Abgleich zwischen Geräten sie braucht (Schuld TD-70).
