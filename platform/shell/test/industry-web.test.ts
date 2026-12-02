@@ -3,8 +3,10 @@ import {
   IndustryWebError,
   PLATFORM_FEATURES,
   defineIndustryWeb,
+  defineModuleWeb,
   editionPartsOf,
   industryWebProblems,
+  moduleWebProblems,
 } from '../src';
 import { fakeWeb } from './fake';
 
@@ -148,5 +150,53 @@ describe('defineIndustryWeb', () => {
     } catch (error) {
       expect((error as IndustryWebError).code).toBe('wrong_namespace');
     }
+  });
+});
+
+describe('defineModuleWeb', () => {
+  const module = { id: 'customers', place: 'customers', messages: { nav: { a: 'A' } } } as const;
+  const codes = (input: Partial<Parameters<typeof moduleWebProblems>[0]>) =>
+    moduleWebProblems({ ...module, ...input }).map((p) => p.code);
+
+  it('takes the address of its place and its own function', () => {
+    expect(
+      codes({
+        routes: [
+          { id: 'customers.list', feature: 'customers', path: 'kundschaft', Page },
+          { id: 'customers.detail', feature: 'customers', path: 'kundschaft/:customerId', Page },
+        ],
+        capture: [
+          {
+            id: 'customers.new',
+            feature: 'customers',
+            path: '/kundschaft/neu',
+            label: () => 'Neu',
+          },
+        ],
+      }),
+    ).toEqual([]);
+  });
+
+  it("refuses an address outside its place, another's function and a place it cannot fill", () => {
+    const route = (path: string, feature = 'customers') =>
+      codes({ routes: [{ id: 'customers.p', feature, path, Page }] });
+    expect(route('mehr')).toEqual(['reserved_path']);
+    expect(route('customers/liste')).toEqual(['invalid_path']);
+    expect(route('kundschaft', 'muster.entries')).toEqual(['invalid_feature']);
+    expect(route('kundschaft', 'business')).toEqual([]);
+    expect(codes({ place: 'today' })).toEqual(['unknown_place']);
+    expect(codes({ id: 'Kunden' })).toEqual(['invalid_id']);
+  });
+
+  it('is a web half of a module, without words in the lexicon', () => {
+    const web = defineModuleWeb({
+      ...module,
+      routes: [{ id: 'customers.list', feature: 'customers', path: 'kundschaft', Page }],
+    });
+    expect(web.owner).toBe('module');
+    expect(Object.isFrozen(web)).toBe(true);
+    expect(editionPartsOf([web]).terms).toEqual([]);
+    expect(editionPartsOf([web]).texts).toEqual([module.messages]);
+    expect(() => defineModuleWeb({ ...module, place: 'today' })).toThrow(IndustryWebError);
   });
 });

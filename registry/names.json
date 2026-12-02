@@ -235,6 +235,23 @@
     },
     { "kind": "event", "name": "customer_note.added", "owner": "platform", "status": "active" },
     { "kind": "feature", "name": "customers", "owner": "platform", "status": "active" },
-    { "kind": "module", "name": "customers", "owner": "platform", "status": "active" }
+    { "kind": "module", "name": "customers", "owner": "platform", "status": "active" },
+    {
+      "kind": "package",
+      "name": "@onestrand-edition/crm",
+      "owner": "edition:crm",
+      "status": "active",
+      "note": "Onestrand CRM, the edition of a business for its own customers (S-31)."
+    },
+    { "kind": "edition", "name": "crm", "owner": "edition:crm", "status": "active" },
+    { "kind": "database", "name": "crm", "owner": "edition:crm", "status": "active" },
+    { "kind": "storage_prefix", "name": "crm:", "owner": "edition:crm", "status": "active" },
+    { "kind": "backup_format", "name": "crm-backup", "owner": "edition:crm", "status": "active" },
+    {
+      "kind": "envelope_format",
+      "name": "crm-encrypted",
+      "owner": "edition:crm",
+      "status": "active"
+    }
   ]
 }

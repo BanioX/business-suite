@@ -1,6 +1,7 @@
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { defineModuleWeb } from '../src';
 import { makeWorld } from './fake';
 
 const bar = () => screen.getByRole('navigation', { name: 'Hauptnavigation' });
@@ -142,5 +143,31 @@ describe('routes of an industry', () => {
     const world = await makeWorld();
     world.show('owner', '/fake/aus');
     await screen.findByRole('heading', { name: 'Diese Seite gibt es nicht' });
+  });
+});
+
+describe('a module that fills a place', () => {
+  const ModulePage = () => <h1>Kundschaft des Moduls</h1>;
+  const moduleWeb = defineModuleWeb({
+    id: 'business',
+    place: 'customers',
+    messages: {},
+    routes: [
+      { id: 'business.customers', feature: 'business', path: 'kundschaft', Page: ModulePage },
+    ],
+  });
+
+  it('shows its page at the address of the place, and only for the role that has the place', async () => {
+    const world = await makeWorld([moduleWeb]);
+    world.show('owner', '/kundschaft');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Kundschaft des Moduls' }),
+    ).toBeTruthy();
+    cleanup();
+    world.show('staff', '/kundschaft');
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).not.toBe(
+      'Kundschaft des Moduls',
+    );
+    cleanup();
   });
 });

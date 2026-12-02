@@ -22,7 +22,7 @@ const PLATFORM_LAYERS = {
   access: ['contract', 'storage', 'features'],
   business: ['core', 'contract', 'storage', 'features', 'access'],
   // The customers of a business (P-22): contract «alpha» of W1-00, use cases with W1-02.
-  customers: ['core', 'contract', 'storage', 'features', 'access'],
+  customers: ['core', 'contract', 'storage', 'features', 'access', 'manifest'],
   i18n: [],
   manifest: ['core', 'contract', 'storage', 'features', 'access', 'business', 'i18n'],
   'web-data': ['core', 'contract', 'storage', 'business', 'manifest'],
@@ -169,6 +169,9 @@ const REACT_WEB_PARTS = {
  */
 const REACT_PARTS = {
   'web-device': { layers: ['core', 'i18n', 'storage', 'ui'], reach: ['window', 'document'] },
+  // The pages of the customers (W1-02): the logic of the package by relative path, the kit, the
+  // frames of «Heute» and the shell, which brings data, rights and the router.
+  customers: { layers: ['core', 'contract', 'i18n', 'ui', 'today', 'shell'], reach: [] },
   // The view of a document: the kit, the actions print and share of the device, the catalogue.
   // `window` is the pixel density for the pages, `document` the canvas they are drawn on.
   pdf: {

@@ -13,7 +13,7 @@ Fertige Aufträge zum Weitergeben an Agenten. Jeder Auftrag nennt Ziel, Lesestof
 | F-01 | [Fakten für Geld und Buchhaltung](f-01-fakten-zahlungsverkehr.md) | Fakten-Agent | – | zwei Durchgänge 28.11.2026; Rest vor Welle 2 ([S-30](../entscheide.md)) |
 | W1-00 | [Verträge des Auftragskerns (alpha)](w1-auftragskern.md#w1-00) | Kopf oder Plattform-Agent | W0-03 | begonnen: P-22 Kundschaft «alpha» am 29.11.2026 (`platform/customers`); offen P-21, P-23 bis P-28, P-33 |
 | W1-01 bis W1-06 | [Pakete des Auftragskerns](w1-auftragskern.md) | je ein Plattform-Agent, parallel | W1-00 | offen; zuerst W1-02 (Kundschaft), W1-04 (Auftrag und Status), W1-06 (Kalender) für A-01 ([S-31](../entscheide.md)) |
-| A-01 | [Ausgabe «Onestrand CRM»](a-01-onestrand-crm.md) | Plattform-Agent | W1-00, W1-02 (Stufe 1) | offen ([S-31](../entscheide.md)) |
+| A-01 | [Ausgabe «Onestrand CRM»](a-01-onestrand-crm.md) | Plattform-Agent | W1-00, W1-02 (Stufe 1) | Stufe 1 gebaut 2.12.2026 (`editions/crm`); offen: Einlesen der Tabelle, Stufen 2 bis 4, Cloudflare-Projekt ([S-31](../entscheide.md)) |
 | Facility | [Branche Facility](branche-facility.md) | Branchen-Agent | W1-00 | offen |
 | Maler | [Branche Maler und Gipser](branche-maler.md) | Branchen-Agent | W1, Rechnung aus W2 | offen |
 | Umzug | [Branche Umzug und Räumung](branche-umzug.md) | Branchen-Agent | W1, Fahrzeuge und Rechnung aus W2 | offen |

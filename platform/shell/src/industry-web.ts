@@ -91,9 +91,11 @@ export interface IndustryWebInput<TMessages extends MessageTree> {
   readonly other?: Omit<SlotEntries, 'routes' | 'navigation' | 'capture' | 'today' | 'sections'>;
 }
 
-/** An industry's web half, checked and frozen. */
+/** An industry's web half, checked and frozen; or a module's (`defineModuleWeb`), which has the same form. */
 export interface IndustryWeb {
   readonly kind: 'industry-web';
+  /** Whose half it is: an industry, or a module of the platform that fills a place of the bar. */
+  readonly owner: 'industry' | 'module';
   readonly id: string;
   readonly messages: MessageTree;
   readonly lexicon: IndustryTerms;
@@ -155,35 +157,106 @@ const RESERVED_FIRST_SEGMENTS: ReadonlySet<string> = new Set([
   'einstellungen',
 ]);
 
+/**
+ * Who a web half belongs to, and so what it may name: an industry names functions in its own
+ * namespace and addresses that start with its id; a module of the platform names its own
+ * function (`customers`, `customers.<name>`) and the address of the place it fills
+ * (`/kundschaft` for `customers`).
+ */
+interface WebOwner {
+  readonly what: 'industry' | 'module';
+  /** The first segment of every address. */
+  readonly root: string;
+  readonly ownsFeature: (feature: string) => boolean;
+}
+
+/** The id of a module of the platform: lower-case words joined by single underscores. */
+const MODULE_ID_PATTERN = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
+
 /** Every problem of an input, as data; never throws. */
 export function industryWebProblems<TMessages extends MessageTree>(
   input: IndustryWebInput<TMessages>,
+): IndustryWebProblem[] {
+  if (!ID_PATTERN.test(input.id)) {
+    return [
+      {
+        code: 'invalid_id',
+        id: input.id,
+        message: 'the id of an industry is lower-case letters and digits',
+      },
+    ];
+  }
+  return webProblems(input, {
+    what: 'industry',
+    root: input.id,
+    ownsFeature: (feature) =>
+      feature.startsWith(`${input.id}.`) || PLATFORM_FEATURES.includes(feature),
+  });
+}
+
+/** What `defineModuleWeb` takes: the input of an industry's half, and the place the module fills. */
+export interface ModuleWebInput<TMessages extends MessageTree> extends Omit<
+  IndustryWebInput<TMessages>,
+  'terms' | 'deviceModes'
+> {
+  /** The place of the bar whose page the module provides; its address is the root of every route. */
+  readonly place: PlaceId;
+}
+
+/** Every problem of a module's input, as data; never throws. */
+export function moduleWebProblems<TMessages extends MessageTree>(
+  input: ModuleWebInput<TMessages>,
+): IndustryWebProblem[] {
+  if (!MODULE_ID_PATTERN.test(input.id)) {
+    return [
+      {
+        code: 'invalid_id',
+        id: input.id,
+        message: 'the id of a module is lower-case words joined by single underscores',
+      },
+    ];
+  }
+  if (!Object.keys(PLACE_PATHS).includes(input.place) || input.place === 'today') {
+    return [
+      {
+        code: 'unknown_place',
+        id: input.id,
+        message: `"${input.place}" is no place a module fills`,
+      },
+    ];
+  }
+  return webProblems(input, {
+    what: 'module',
+    root: PLACE_PATHS[input.place].slice(1),
+    ownsFeature: (feature) =>
+      feature === input.id ||
+      feature.startsWith(`${input.id}.`) ||
+      PLATFORM_FEATURES.includes(feature),
+  });
+}
+
+function webProblems<TMessages extends MessageTree>(
+  input: Omit<IndustryWebInput<TMessages>, 'terms'>,
+  owner: WebOwner,
 ): IndustryWebProblem[] {
   const problems: IndustryWebProblem[] = [];
   const add = (code: IndustryWebProblemCode, id: string, message: string) => {
     problems.push({ code, id, message });
   };
-  if (!ID_PATTERN.test(input.id)) {
-    add('invalid_id', input.id, 'the id of an industry is lower-case letters and digits');
-    return problems;
-  }
   const ids = new Set<string>();
   const paths = new Set<string>();
   const check = (slot: string, entry: SlotEntry, path?: string, place?: string) => {
     const key = `${slot}:${entry.id}`;
     if (!entry.id.startsWith(`${input.id}.`)) {
-      add('wrong_namespace', entry.id, `an entry of ${slot} is named <industry>.<name>`);
+      add('wrong_namespace', entry.id, `an entry of ${slot} is named <${owner.what}>.<name>`);
     }
     if (!FEATURE_ID_PATTERN.test(entry.feature)) {
       add('invalid_feature', entry.id, `"${entry.feature}" is not the id of a function`);
-    } else if (
-      !entry.feature.startsWith(`${input.id}.`) &&
-      !PLATFORM_FEATURES.includes(entry.feature)
-    ) {
+    } else if (!owner.ownsFeature(entry.feature)) {
       add(
         'invalid_feature',
         entry.id,
-        `"${entry.feature}" is no function of the industry "${input.id}" or of the platform`,
+        `"${entry.feature}" is no function of the ${owner.what} "${input.id}" or of the platform`,
       );
     }
     if (ids.has(key)) {
@@ -201,12 +274,14 @@ export function industryWebProblems<TMessages extends MessageTree>(
     const pattern = slot === 'routes' ? ROUTE_PATTERN : PATH_PATTERN;
     if (!pattern.test(bare) || (slot !== 'routes' && !path.startsWith('/'))) {
       add('invalid_path', entry.id, `"${path}" is no address`);
-    } else if (RESERVED_FIRST_SEGMENTS.has(first) || first !== input.id) {
+    } else if (first !== owner.root) {
       add(
         RESERVED_FIRST_SEGMENTS.has(first) ? 'reserved_path' : 'invalid_path',
         entry.id,
-        `an address of an industry starts with its id "${input.id}"`,
+        `an address of the ${owner.what} "${input.id}" starts with "${owner.root}"`,
       );
+    } else if (owner.what === 'industry' && RESERVED_FIRST_SEGMENTS.has(first)) {
+      add('reserved_path', entry.id, `"${first}" is an address of the platform`);
     }
     if (slot === 'routes') {
       // `a/:x` and `a/:y` are one address: the router cannot tell them apart.
@@ -234,7 +309,7 @@ export function industryWebProblems<TMessages extends MessageTree>(
   }
   for (const mode of Object.keys(input.deviceModes ?? {})) {
     if (!mode.startsWith(`${input.id}.`)) {
-      add('wrong_namespace', mode, 'a device mode is named <industry>.<name>');
+      add('wrong_namespace', mode, `a device mode is named <${owner.what}>.<name>`);
     }
   }
   for (const slot of SLOT_IDS) {
@@ -256,12 +331,20 @@ export function defineIndustryWeb<const TMessages extends MessageTree>(
   if (problems.length > 0) {
     throw new IndustryWebError(problems);
   }
+  return defineIndustryHalf(input);
+}
+
+/** Freezes a checked input into a web half; the checks are the caller's. */
+function defineIndustryHalf<TMessages extends MessageTree>(
+  input: IndustryWebInput<TMessages>,
+): IndustryWeb {
   // The labels are typed against the messages of the industry; the shell calls them with the
   // catalogue of the edition, which holds those messages and more.
   const erased = <TEntry extends { label: Label<TMessages> }>(entries: readonly TEntry[]) =>
     entries as unknown as readonly (Omit<TEntry, 'label'> & { label: Label<MessageTree> })[];
   return Object.freeze({
     kind: 'industry-web',
+    owner: 'industry',
     id: input.id,
     messages: input.messages,
     lexicon: { industry: input.id, terms: input.terms ?? {} },
@@ -275,13 +358,30 @@ export function defineIndustryWeb<const TMessages extends MessageTree>(
   });
 }
 
-/** What the edition hands to `defineEdition` from the web halves of its industries. */
+/**
+ * The web half of a module of the platform (order W1-02): the same slots as an industry's, for
+ * the place of the bar the module fills. A route at the address of the place itself
+ * (`kundschaft`) is the page of the place. A module has no words of its own in the lexicon and
+ * no device mode. Throws an `IndustryWebError` with the code of the first problem.
+ */
+export function defineModuleWeb<const TMessages extends MessageTree>(
+  input: ModuleWebInput<TMessages>,
+): IndustryWeb {
+  const problems = moduleWebProblems(input);
+  if (problems.length > 0) {
+    throw new IndustryWebError(problems);
+  }
+  return Object.freeze({ ...defineIndustryHalf(input), owner: 'module' as const });
+}
+
+/** What the edition hands to `defineEdition` from the web halves of its industries and modules. */
 export function editionPartsOf(industries: readonly IndustryWeb[]): {
   readonly texts: readonly MessageTree[];
   readonly terms: readonly IndustryTerms[];
 } {
   return {
     texts: industries.map((industry) => industry.messages),
-    terms: industries.map((industry) => industry.lexicon),
+    // A module has no words of its own: the lexicon knows industries only.
+    terms: industries.filter(({ owner }) => owner === 'industry').map(({ lexicon }) => lexicon),
   };
 }

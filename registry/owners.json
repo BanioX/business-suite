@@ -206,6 +206,25 @@
         "docs/auftraege/w1-auftragskern.md"
       ]
     },
+    "W1-02": {
+      "role": "platform",
+      "write": [
+        "platform/customers/**",
+        "platform/shell/**",
+        "package.json",
+        "pnpm-lock.yaml",
+        "eslint.config.js",
+        "tools/**",
+        "registry/names.json",
+        "docs/plattform.md",
+        "docs/herkunft.md",
+        "docs/schulden.md",
+        "docs/nebenwirkungen.md",
+        "docs/lernbuch.md",
+        "docs/glossar.md",
+        "docs/auftraege/w1-auftragskern.md"
+      ]
+    },
     "A-01": {
       "role": "platform",
       "write": [

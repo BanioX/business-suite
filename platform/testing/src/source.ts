@@ -130,6 +130,8 @@ function tokensOf(source: string): Token[] {
   /** The last character of code that is not white space, and the code since the last literal. */
   let last = '';
   let recent = '';
+  /** Where the last comment ended: a `/*` right there follows a comment, it is not glued to code. */
+  let commentEnd = -1;
   let index = 0;
 
   const flush = () => {
@@ -230,7 +232,7 @@ function tokensOf(source: string): Token[] {
       flush();
       tokens.push({ type: 'comment', raw: source.slice(index, stop), block: false });
       index = stop;
-    } else if (char === '/' && next === '*' && !GLUED.test(before)) {
+    } else if (char === '/' && next === '*' && (index === commentEnd || !GLUED.test(before))) {
       const end = source.indexOf('*/', index + 2);
       if (end < 0) {
         // No end: not a comment. Dropping the rest of the file would hide whatever it holds.
@@ -240,6 +242,7 @@ function tokensOf(source: string): Token[] {
         flush();
         tokens.push({ type: 'comment', raw: source.slice(index, end + 2), block: true });
         index = end + 2;
+        commentEnd = index;
       }
     } else if (
       char === '/' &&

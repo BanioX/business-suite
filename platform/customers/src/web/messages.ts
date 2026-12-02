@@ -1,0 +1,131 @@
+/**
+ * The catalogue of the customers in de-CH (`@onestrand/i18n`, rules 8 and 9): a name and a
+ * sentence for the module and the function (as `registerTexts` asks), the action under
+ * «＋ Erfassen» and the texts of the screens. Every sentence speaks to one person with «du». What
+ * a person types (names, notes) is data and never stands here.
+ */
+export const customersMessages = {
+  modules: {
+    customers: {
+      name: 'Kundschaft',
+      summary: 'Firmen und Personen, für die du arbeitest, mit Kontakten und Notizen.',
+    },
+  },
+  features: {
+    customers: {
+      name: 'Kundschaft',
+      summary: 'Du führst deine Kundschaft mit Kontakten, Notizen und dem nächsten Schritt.',
+    },
+  },
+  questions: {
+    keeps_customers: {
+      text: 'Führst du deine Kundschaft in der App?',
+      answers: { yes: 'Ja', no: 'Nein' },
+    },
+  },
+  capture: {
+    'customers.new': 'Kundschaft erfassen',
+  },
+  screens: {
+    'customers.words': {
+      kinds: {
+        company: 'Firma',
+        private: 'Privatperson',
+        management: 'Verwaltung',
+        public: 'Öffentliche Stelle',
+      },
+      notes: {
+        note: 'Notiz',
+        call: 'Anruf',
+        meeting: 'Treffen',
+        email: 'E-Mail',
+        visit: 'Besuch',
+      },
+      languages: { de: 'Deutsch', fr: 'Französisch', it: 'Italienisch', en: 'Englisch' },
+    },
+    'customers.list': {
+      title: 'Kundschaft',
+      add: 'Neu',
+      search: 'Suchen',
+      searchHint: 'Name, Ort, Kontakt oder Nummer',
+      emptyTitle: 'Noch keine Kundschaft',
+      emptyText: 'Erfasse deine erste Kundschaft. Name und Telefon genügen.',
+      noMatch: 'Niemand passt zu dieser Suche.',
+      loading: 'Die Kundschaft wird gelesen.',
+      failed: 'Die Kundschaft lässt sich nicht lesen.',
+      due: 'Nächster Schritt',
+    },
+    'customers.form': {
+      newTitle: 'Kundschaft erfassen',
+      editTitle: 'Kundschaft bearbeiten',
+      back: 'Kundschaft',
+      kind: 'Art',
+      companyName: 'Name der Firma',
+      familyName: 'Nachname',
+      givenName: 'Vorname',
+      phone: 'Telefon',
+      email: 'E-Mail',
+      more: 'Mehr Angaben',
+      less: 'Weniger Angaben',
+      street: 'Strasse und Nummer',
+      postalCode: 'PLZ',
+      city: 'Ort',
+      sector: 'Branche',
+      sectorHint: 'Was die Kundschaft macht, in deinen Worten.',
+      reference: 'Eigene Nummer',
+      language: 'Sprache der Dokumente',
+      save: 'Speichern',
+      saved: 'Die Kundschaft ist gespeichert.',
+      missing: 'Schreib einen Namen.',
+      badEmail: 'Diese E-Mail-Adresse stimmt nicht.',
+    },
+    'customers.detail': {
+      back: 'Kundschaft',
+      gone: 'Diese Kundschaft gibt es nicht mehr.',
+      archived: 'Diese Kundschaft ist archiviert.',
+      edit: 'Bearbeiten',
+      archive: 'Archivieren',
+      archivedDone: 'Die Kundschaft ist archiviert.',
+      reactivate: 'Zurückholen',
+      reactivated: 'Die Kundschaft ist wieder in der Liste.',
+      call: 'Anrufen',
+      mail: 'E-Mail schreiben',
+      nextStep: 'Nächster Schritt',
+      noNextStep: 'Kein nächster Schritt geplant.',
+      stepTitle: 'Was als Nächstes',
+      stepDue: 'Bis wann',
+      stepSave: 'Schritt setzen',
+      stepDone: 'Erledigt',
+      stepSaved: 'Der nächste Schritt ist gesetzt.',
+      stepCleared: 'Der Schritt ist erledigt.',
+      stepMissing: 'Schreib, was als Nächstes kommt, und wähle einen Tag.',
+      notes: 'Verlauf',
+      noNotes: 'Noch keine Notiz.',
+      noteKind: 'Art',
+      noteText: 'Notiz',
+      noteSave: 'Notiz speichern',
+      noteSaved: 'Die Notiz ist gespeichert.',
+      noteMissing: 'Schreib eine Notiz.',
+      contacts: 'Kontakte',
+      noContacts: 'Noch kein Kontakt.',
+      contactAdd: 'Kontakt hinzufügen',
+      contactGivenName: 'Vorname',
+      contactFamilyName: 'Nachname',
+      contactPosition: 'Funktion',
+      contactPhone: 'Telefon',
+      contactEmail: 'E-Mail',
+      contactPrimary: 'Hauptkontakt',
+      contactSave: 'Kontakt speichern',
+      contactSaved: 'Der Kontakt ist gespeichert.',
+      contactMissing: 'Schreib den Nachnamen.',
+      contactRemove: 'Entfernen',
+      contactRemoved: 'Der Kontakt ist entfernt.',
+      primary: 'Hauptkontakt',
+    },
+    'customers.today': {
+      title: 'Nächste Schritte',
+    },
+  },
+};
+
+export type CustomersMessages = typeof customersMessages;

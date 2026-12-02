@@ -30,6 +30,12 @@ function Gated({ entry }: { entry: RouteEntry }) {
   return allowed ? <entry.Page /> : <NotFoundPage />;
 }
 
+/** The page a module gives its place: while its function is off, the place shows its plain page. */
+function PlacePageOf({ place, entry }: { place: PlaceId; entry: RouteEntry }) {
+  const allowed = useCan(entry.feature, entry.level ?? 'view');
+  return allowed ? <entry.Page /> : <PlacePage place={place} />;
+}
+
 /** A place of the bar exists only for the role that has it; for the other role the address is unknown. */
 function PlaceRoute({ place, children }: { place: PlaceId; children?: ReactNode }) {
   const { access } = useAppData();
@@ -60,10 +66,22 @@ function SettingsRoute({ page }: { page: (typeof SETTINGS_PAGES)[number] }) {
 
 /** The routes of the shell: the places, the settings, the pages of the industries, and the page for what is not there. */
 export function createShellRoutes(industries: readonly IndustryWeb[]): RouteObject[] {
-  const place = (id: PlaceId): RouteObject => ({
-    path: PLACE_PATHS[id].slice(1),
-    element: <PlaceRoute place={id} />,
-  });
+  const placeAddresses: ReadonlySet<string> = new Set(
+    Object.values(PLACE_PATHS).map((path) => path.slice(1)),
+  );
+  const routes = industries.flatMap((industry) => industry.routes);
+  // A module that fills a place gives a route at the address of the place: that is its page.
+  const place = (id: PlaceId): RouteObject => {
+    const page = routes.find((entry) => entry.path === PLACE_PATHS[id].slice(1));
+    return {
+      path: PLACE_PATHS[id].slice(1),
+      element: (
+        <PlaceRoute place={id}>
+          {page === undefined ? undefined : <PlacePageOf place={id} entry={page} />}
+        </PlaceRoute>
+      ),
+    };
+  };
   return [
     {
       path: '/',
@@ -96,9 +114,9 @@ export function createShellRoutes(industries: readonly IndustryWeb[]): RouteObje
           path: page.path.slice(1),
           element: <SettingsRoute page={page} />,
         })),
-        ...industries.flatMap((industry) =>
-          industry.routes.map((entry) => ({ path: entry.path, element: <Gated entry={entry} /> })),
-        ),
+        ...routes
+          .filter((entry) => !placeAddresses.has(entry.path))
+          .map((entry) => ({ path: entry.path, element: <Gated entry={entry} /> })),
         { path: '*', element: <NotFoundPage /> },
       ],
     },

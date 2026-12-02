@@ -34,3 +34,14 @@ Danach zeigt bs.onestrand.ch jeden Stand von `main`; mit `?demo` am Ende legt di
 - **Domain wird nicht angeboten:** Die Zone `onestrand.ch` ist bei Cloudflare noch nicht «Active» (Schritt 5) oder liegt in einem anderen Konto.
 - **onestrand.ch zeigt nach dem Umzug nichts:** In Cloudflare unter DNS fehlen die Einträge auf GitHub (Schritt 3); nachtragen, auf DNS only.
 - **Kosten:** Workers im Gratis-Plan; ein Build pro Push auf `main` liegt weit unter der Grenze. Was Geld kostet, fragt Claude vorher.
+
+## Onestrand CRM (crm.onestrand.ch, Vorschlag)
+
+Die zweite Ausgabe ([S-31](entscheide.md)) liegt im selben Repo und bekommt ein eigenes Cloudflare-Projekt, weil die Adresse den Speicher im Browser bestimmt. Name und Adresse sind Vorschläge und warten auf Albans Bestätigung (S-31, Punkt 5); danach werden sie nie umbenannt.
+
+1. Cloudflare → **Workers & Pages** → **Create** → **Import a repository** → `BanioX/business-suite`.
+2. Projektname **`onestrand-crm`**.
+3. **Deploy command:** `npx wrangler deploy --config editions/crm/wrangler.jsonc`. Build-Befehl und Pfad leer lassen: Der Bau steht in [`editions/crm/wrangler.jsonc`](../editions/crm/wrangler.jsonc).
+4. Production branch `main`, speichern. Nach dem ersten Bau läuft die App unter `onestrand-crm.<konto>.workers.dev`; mit `?demo` zeigt sie einen Beispielbetrieb.
+5. Sobald `onestrand.ch` bei Cloudflare aktiv ist (Abschnitt oben): im Projekt **Domains** → **Add Domain** → `crm.onestrand.ch`.
+

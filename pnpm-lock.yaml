@@ -39,6 +39,88 @@ importers:
         specifier: ^5.1.0
         version: 5.1.1(@types/node@24.19.2)(@vitest/coverage-v8@5.1.1)(jsdom@31.0.1(@napi-rs/canvas@1.2.1))(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(terser@5.51.4))
 
+  editions/crm:
+    dependencies:
+      '@onestrand/access':
+        specifier: workspace:*
+        version: link:../../platform/access
+      '@onestrand/business':
+        specifier: workspace:*
+        version: link:../../platform/business
+      '@onestrand/core':
+        specifier: workspace:*
+        version: link:../../platform/core
+      '@onestrand/customers':
+        specifier: workspace:*
+        version: link:../../platform/customers
+      '@onestrand/manifest':
+        specifier: workspace:*
+        version: link:../../platform/manifest
+      '@onestrand/shell':
+        specifier: workspace:*
+        version: link:../../platform/shell
+      '@onestrand/storage':
+        specifier: workspace:*
+        version: link:../../platform/storage
+      '@onestrand/ui':
+        specifier: workspace:*
+        version: link:../../platform/ui
+      '@onestrand/web-data':
+        specifier: workspace:*
+        version: link:../../platform/web-data
+      '@onestrand/web-device':
+        specifier: workspace:*
+        version: link:../../platform/web-device
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@axe-core/playwright':
+        specifier: ^4.14.1
+        version: 4.14.1(playwright-core@1.63.0)
+      '@onestrand/pdf':
+        specifier: workspace:*
+        version: link:../../platform/pdf
+      '@onestrand/testing':
+        specifier: workspace:*
+        version: link:../../platform/testing
+      '@playwright/test':
+        specifier: 1.63.0
+        version: 1.63.0
+      '@tailwindcss/vite':
+        specifier: ^4.3.4
+        version: 4.3.5(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(terser@5.51.4))
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.1))(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@testing-library/user-event':
+        specifier: ^14.6.8
+        version: 14.6.13(@testing-library/dom@10.4.2)
+      '@types/react':
+        specifier: ^19.3.0
+        version: 19.3.1
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.1)
+      fake-indexeddb:
+        specifier: ^6.2.8
+        version: 6.2.8
+      jsdom:
+        specifier: ^31.0.0
+        version: 31.0.1(@napi-rs/canvas@1.2.1)
+      tailwindcss:
+        specifier: ^4.3.4
+        version: 4.3.5
+      vite:
+        specifier: ^8.3.6
+        version: 8.3.8(@types/node@24.19.2)(jiti@2.7.0)(terser@5.51.4)
+      vite-plugin-pwa:
+        specifier: ^1.3.0
+        version: 1.3.0(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0)(terser@5.51.4))(workbox-build@7.4.1)(workbox-window@7.4.1)
+
   editions/field:
     dependencies:
       '@onestrand-industry/muster':
@@ -402,12 +484,67 @@ importers:
       '@onestrand/features':
         specifier: workspace:*
         version: link:../features
+      '@onestrand/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@onestrand/manifest':
+        specifier: workspace:*
+        version: link:../manifest
+      '@onestrand/shell':
+        specifier: workspace:*
+        version: link:../shell
       '@onestrand/storage':
         specifier: workspace:*
         version: link:../storage
+      '@onestrand/today':
+        specifier: workspace:*
+        version: link:../today
+      '@onestrand/ui':
+        specifier: workspace:*
+        version: link:../ui
+      lucide-react:
+        specifier: ^1.70.0
+        version: 1.80.0(@types/react@19.3.1)(react@19.3.1)
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-router:
+        specifier: ^8.5.1
+        version: 8.5.3(@types/react-dom@19.3.0(@types/react@19.3.1))(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+    devDependencies:
+      '@onestrand/business':
+        specifier: workspace:*
+        version: link:../business
+      '@onestrand/testing':
+        specifier: workspace:*
+        version: link:../testing
+      '@onestrand/web-data':
+        specifier: workspace:*
+        version: link:../web-data
+      '@onestrand/web-device':
+        specifier: workspace:*
+        version: link:../web-device
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.1))(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@testing-library/user-event':
+        specifier: ^14.6.8
+        version: 14.6.13(@testing-library/dom@10.4.2)
+      '@types/react':
+        specifier: ^19.3.0
+        version: 19.3.1
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.1)
+      jsdom:
+        specifier: ^31.0.0
+        version: 31.0.1(@napi-rs/canvas@1.2.1)
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
 
   platform/features:
     dependencies:

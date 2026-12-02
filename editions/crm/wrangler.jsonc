@@ -1,0 +1,13 @@
+// The Cloudflare project of «Onestrand CRM» (decision S-31, point 5: name and address wait on
+// Alban's confirmation; proposal `onestrand-crm`, crm.onestrand.ch). Never renamed once shipped.
+// In the project: deploy command `npx wrangler deploy --config editions/crm/wrangler.jsonc`,
+// build command and path empty. The build runs from this folder and writes ./dist.
+{
+  "name": "onestrand-crm",
+  "compatibility_date": "2026-11-01",
+  "build": { "command": "pnpm --filter @onestrand-edition/crm build" },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+}
