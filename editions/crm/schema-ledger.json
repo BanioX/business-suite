@@ -1,0 +1,10 @@
+[
+  {
+    "tables": [
+      { "name": "people", "indexes": [] },
+      { "name": "customers", "indexes": ["name"] },
+      { "name": "customer_contacts", "indexes": ["customerId"] },
+      { "name": "customer_notes", "indexes": ["customerId", "at"] }
+    ]
+  }
+]

@@ -109,4 +109,4 @@ Stand je Stufe, Vorschaubilder, Plattform-Anträge, die Namen für das Register,
 
 ## Stand
 
-offen
+**Stufe 1 gebaut, 2.12.2026** (ohne Einlesen der Tabelle, Schuld TD-324): Ausgabe `editions/crm` mit Kundschaft, Kontakten, Notizen, nächstem Schritt in «Heute», Suche, Demo-Betrieb unter `?demo`. Dazu in der Plattform: Use Cases der Kundschaft (W1-02) und `defineModuleWeb` in der Shell, damit ein Modul die Seite seines Ortes bringt. E2E grün in vier Ansichten, hell und dunkel, mit axe und offline. Wartet auf Alban: das Cloudflare-Projekt und die Adresse (S-31, Punkt 5).
