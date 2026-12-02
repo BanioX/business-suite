@@ -169,6 +169,9 @@ const REACT_WEB_PARTS = {
  */
 const REACT_PARTS = {
   'web-device': { layers: ['core', 'i18n', 'storage', 'ui'], reach: ['window', 'document'] },
+  // The pages of the customers (W1-02): the logic of the package by relative path, the kit, the
+  // frames of «Heute» and the shell, which brings data, rights and the router.
+  customers: { layers: ['core', 'contract', 'i18n', 'ui', 'today', 'shell'], reach: [] },
   // The view of a document: the kit, the actions print and share of the device, the catalogue.
   // `window` is the pixel density for the pages, `document` the canvas they are drawn on.
   pdf: {

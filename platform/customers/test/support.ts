@@ -55,11 +55,11 @@ export function startFor(world: World, actor: Id): RunningEdition {
 
 /** Calls an operation of a started edition by its name. */
 export function call(running: RunningEdition, name: string, input: unknown): Promise<unknown> {
-  const useCase = running.useCases[name];
-  if (useCase === undefined) {
+  const run = running.useCases[name];
+  if (run === undefined) {
     throw new Error(`The edition has no operation ${name}`);
   }
-  return useCase(input);
+  return run(input);
 }
 
 /** The code of the `CommandError` a call is refused with; undefined if it went through. */
