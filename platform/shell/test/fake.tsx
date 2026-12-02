@@ -376,7 +376,8 @@ export interface World {
   readonly onDeviceChange: ReturnType<typeof vi.fn>;
 }
 
-export async function makeWorld(): Promise<World> {
+/** `moreWebs`: further web halves beside the fake industry, such as a module that fills a place. */
+export async function makeWorld(moreWebs: readonly IndustryWeb[] = []): Promise<World> {
   const web = fakeWeb();
   const edition = defineEdition({
     id: 'sample',
@@ -504,7 +505,7 @@ export async function makeWorld(): Promise<World> {
 
   const show: World['show'] = (who, path = '/', deviceOverride, extra = {}) => {
     const { actor, running, loadAccess } = providerFor(who);
-    const router = createShellRouter([web], { memory: [path] });
+    const router = createShellRouter([web, ...moreWebs], { memory: [path] });
     return render(
       <EditionShell
         businessId={businessId}
@@ -520,7 +521,7 @@ export async function makeWorld(): Promise<World> {
         rights={composed.rights}
         device={deviceOverride ?? createBrowserDevice()}
         loadAccess={loadAccess}
-        industries={[web]}
+        industries={[web, ...moreWebs]}
         appName="Beispiel"
         router={router}
         directory={directory}
