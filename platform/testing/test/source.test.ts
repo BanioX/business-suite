@@ -140,6 +140,14 @@ describe('withoutComments', () => {
     }
   });
 
+  it('reads a «/*» right after a block comment the same way with the comment as without it', () => {
+    // Found by the property below (counterexample «/**//*`/»): the slash that closed the first
+    // comment made the second «/*» look glued to code, so a template that followed was lost.
+    const text = '/**//*`/';
+    expect(literalsOf(withoutComments(text))).toEqual(literalsOf(text));
+    expect(literalsOf(text)).toEqual(['/']);
+  });
+
   it('changes nothing in a text without a slash, and never throws', () => {
     const noSlash = fc.string({ unit: 'binary' }).map((text) => text.replaceAll('/', ''));
     fc.assert(
