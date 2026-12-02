@@ -25,6 +25,8 @@ Die Plattform ist aus der Ausgabe für die Gastronomie herausgelöst (`BanioX/Ra
 <!-- provenance:generated:start -->
 | Datei der Suite | Quelle | Commit | Art | Was geändert wurde |
 | --- | --- | --- | --- | --- |
+| `editions/crm/test/setup.ts` | BanioX/Randen `apps/web/src/test-setup.ts` | `e0f0907` | unverändert | – |
+| `editions/crm/vite.config.ts` | BanioX/Randen `apps/web/vite.config.ts` | `e0f0907` | angepasst | the theme is written to a CSS file at build, the preview applies the _headers file (parser of the test kit), jsPDF parts and the worker of pdf.js are handled, no Dexie chunk, the app is the edition of the suite |
 | `editions/field/test/setup.ts` | BanioX/Randen `apps/web/src/test-setup.ts` | `e0f0907` | unverändert | – |
 | `editions/field/vite.config.ts` | BanioX/Randen `apps/web/vite.config.ts` | `e0f0907` | angepasst | the theme is written to a CSS file at build, the preview applies the _headers file (parser of the test kit), jsPDF parts and the worker of pdf.js are handled, no Dexie chunk, the app is the edition of the suite |
 | `industries/muster/web/test/setup.ts` | BanioX/Randen `apps/web/src/test-setup.ts` | `e0f0907` | unverändert | – |
@@ -56,6 +58,7 @@ Die Plattform ist aus der Ausgabe für die Gastronomie herausgelöst (`BanioX/Ra
 | `platform/core/test/money.test.ts` | BanioX/Randen `packages/core/test/money.test.ts` | `e0f0907` | unverändert | – |
 | `platform/core/test/quantities.test.ts` | BanioX/Randen `packages/core/test/units.test.ts` | `e0f0907` | angepasst | units come from the register, cases for time, length and area added, temperature left out |
 | `platform/core/test/small-rules.test.ts` | BanioX/Randen `packages/core/test/small-rules.test.ts` | `e0f0907` | angepasst | months and years only; expiry and unit labels left out |
+| `platform/customers/test/setup.ts` | BanioX/Randen `apps/web/src/test-setup.ts` | `e0f0907` | unverändert | – |
 | `platform/ledger/test/support.ts` | BanioX/Randen `packages/core/src/testing/index.ts` | `e0f0907` | angepasst | only the counting ids; the clock that is moved by minutes, the sample ledgers and the storages of the tests are new |
 | `platform/pdf/src/colors.ts` | BanioX/Randen `apps/web/src/ui/pdf/kit.ts` | `e0f0907` | angepasst | the colours come from the theme of the edition (light palette, print is always light) instead of fixed brand colours; neutral names |
 | `platform/pdf/src/create.ts` | BanioX/Randen `apps/web/src/ui/pdf/create.ts` | `e0f0907` | angepasst | jsPDF is imported statically (a pure package imports with statements only; the edition loads this package when the first PDF is built); no label format; the file carries the day, not the time, so equal data gives equal bytes |
